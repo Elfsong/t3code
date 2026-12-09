@@ -127,6 +127,27 @@ describe("Antigravity usage limits", () => {
       }).pipe(Effect.scoped),
     );
 
+    it.effect("falls back to agy's shared keyring sign-in when the instance has none", () =>
+      Effect.gen(function* () {
+        if (yield* HostProcess.isWindows) return;
+        const limits = yield* probeWith({
+          signedIn: false,
+          script: [
+            // The keyring read needs the user's own HOME and no SSH marker.
+            `[ -z "$HOME" ] || exit 7`,
+            `[ -z "$SSH_CONNECTION" ] || exit 6`,
+            `printf '%s' ${shellQuote(JSON.stringify(USAGE_OUTPUT))}`,
+          ].join("\n"),
+        });
+        expect(limits.unavailable).toBeUndefined();
+        expect(limits.windows.map((window) => window.id)).toEqual([
+          "gemini-5h",
+          "gemini-weekly",
+          "3p-5h",
+        ]);
+      }).pipe(Effect.scoped),
+    );
+
     it.effect("groups Gemini 5-hour and weekly ahead of Claude and GPT windows", () =>
       Effect.gen(function* () {
         if (yield* HostProcess.isWindows) return;
