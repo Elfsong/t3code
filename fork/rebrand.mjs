@@ -38,18 +38,44 @@ const EXCLUDE = [
   /^skills\//,
 ];
 
-const BINARY = /\.(png|jpe?g|gif|webp|ico|icns|woff2?|ttf|otf|mp[34]|mov|zip|gz|wasm|sqlite|pdf|car|jar|keystore)$/i;
+const BINARY =
+  /\.(png|jpe?g|gif|webp|ico|icns|woff2?|ttf|otf|mp[34]|mov|zip|gz|wasm|sqlite|pdf|car|jar|keystore)$/i;
 
 // The upstream T3 mark as one SVG path, and a plain geometric T4 in the same bounding box
 // (x 15.5309..109.925, y 37..93.96) so every viewBox and layout keeps working.
 const T3_PATH = /M33\.4509 93V47\.56H15\.5309[^"'<>]*?86\.7253 93\.96Z/g;
 const T4_PATH = (() => {
   const polys = [
-    [[0, 0], [44, 0], [44, 12], [0, 12]],
-    [[16, 12], [28, 12], [28, 60], [16, 60]],
-    [[76, 0], [88, 0], [88, 60], [76, 60]],
-    [[50, 36], [100, 36], [100, 48], [50, 48]],
-    [[74, 0], [88, 0], [63, 36], [50, 36]],
+    [
+      [0, 0],
+      [44, 0],
+      [44, 12],
+      [0, 12],
+    ],
+    [
+      [16, 12],
+      [28, 12],
+      [28, 60],
+      [16, 60],
+    ],
+    [
+      [76, 0],
+      [88, 0],
+      [88, 60],
+      [76, 60],
+    ],
+    [
+      [50, 36],
+      [100, 36],
+      [100, 48],
+      [50, 48],
+    ],
+    [
+      [74, 0],
+      [88, 0],
+      [63, 36],
+      [50, 36],
+    ],
   ];
   const f = (n) => Number(n.toFixed(4)).toString();
   return polys
@@ -72,7 +98,18 @@ const RULES = [
 // Only files that mention a pattern; a full ls-files listing overflows the spawn buffer.
 const files = execFileSync(
   "git",
-  ["grep", "-lzI", "-e", NAME_FROM, "-e", "M33.4509 93V47.56", "-e", 'aria-label="T3"', "-e", 'accessibilityLabel="T3"'],
+  [
+    "grep",
+    "-lzI",
+    "-e",
+    NAME_FROM,
+    "-e",
+    "M33.4509 93V47.56",
+    "-e",
+    'aria-label="T3"',
+    "-e",
+    'accessibilityLabel="T3"',
+  ],
   { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
 )
   .split("\0")

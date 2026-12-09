@@ -7,13 +7,13 @@ T4 changes for that lives in this folder or is produced by it, so syncing with u
 
 ## What the fork changes
 
-| Change | How |
-| --- | --- |
-| "T3 Code" → "T4" in product copy, translations, docs/user, desktop metadata | `fork/rebrand.mjs` (codemod) |
-| T3 wordmark SVG path → geometric T4 mark, same bounding box | `fork/rebrand.mjs` |
-| App icons and favicons (`assets/{dev,nightly,prod}`, `apps/web/public`) | `fork/generate-placeholder-icons.py` |
-| i18n catalog keys follow the rewritten English source | `fork/remap-i18n.mjs` |
-| Unofficial notice in README and the desktop About panel | hand edits (`README.md` header, `apps/desktop/src/app/ForkNotice.ts`) |
+| Change                                                                      | How                                                                   |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| "T3 Code" → "T4" in product copy, translations, docs/user, desktop metadata | `fork/rebrand.mjs` (codemod)                                          |
+| T3 wordmark SVG path → geometric T4 mark, same bounding box                 | `fork/rebrand.mjs`                                                    |
+| App icons and favicons (`assets/{dev,nightly,prod}`, `apps/web/public`)     | `fork/generate-placeholder-icons.py`                                  |
+| i18n catalog keys follow the rewritten English source                       | `fork/remap-i18n.mjs`                                                 |
+| Unofficial notice in README and the desktop About panel                     | hand edits (`README.md` header, `apps/desktop/src/app/ForkNotice.ts`) |
 
 Deliberately left alone: the MIT `LICENSE` and its copyright line, `TRADEMARK.md`, upstream's
 website (`apps/marketing`, not deployed by T4), contributor docs (`AGENTS.md`, `docs/internals`,
