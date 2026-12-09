@@ -195,10 +195,7 @@ function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
           "truncate [text-box:trim-both_cap_alphabetic] supports-[text-box:trim-both_cap_alphabetic]:py-1",
           onBackdrop ? "text-white/70" : "text-muted-foreground",
         )}
-      >
-        {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product wordmark */}
-        {"Code"}
-      </span>
+      ></span>
     </span>
   );
 }

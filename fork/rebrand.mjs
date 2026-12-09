@@ -95,6 +95,12 @@ const RULES = [
   [T3_PATH, T4_PATH],
   [/aria-label="T3"/g, 'aria-label="T4"'],
   [/accessibilityLabel="T3"/g, 'accessibilityLabel="T4"'],
+  // Upstream sets "Code" next to the T3 mark; the T4 mark stands alone.
+  [
+    /\n\s*\{\/\* oxlint-disable-next-line t3code\/no-untranslated-copy -- product wordmark \*\/\}\n\s*(?:<span[^>]*>Code<\/span>|\{"Code"\})(?=\n)/g,
+    "",
+  ],
+  [/const WORDMARK_SUFFIX = "Code";/g, 'const WORDMARK_SUFFIX = "";'],
 ];
 
 // Only files that mention a pattern; a full ls-files listing overflows the spawn buffer.
@@ -111,6 +117,10 @@ const files = execFileSync(
     'aria-label="T3"',
     "-e",
     'accessibilityLabel="T3"',
+    "-e",
+    "product wordmark",
+    "-e",
+    'WORDMARK_SUFFIX = "Code"',
   ],
   { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
 )
