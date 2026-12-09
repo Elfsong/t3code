@@ -66,3 +66,13 @@ node fork/rebrand.mjs --check    # must print "would rewrite 0 files"
 
 Conflicts in rebranded files are always resolved the same way: take upstream's version and let
 the codemod rewrite it again.
+
+## Packaging a local build
+
+```bash
+T3CODE_DESKTOP_REUSE_RESOURCE_MONITOR=1 vp run dist:desktop:dmg:arm64
+```
+
+- The build needs Rust for the native resource monitor. Without it, copy `t3-resource-monitor` from an installed T3 Code app into `native/resource-monitor/target/aarch64-apple-darwin/release/` and set `T3CODE_DESKTOP_REUSE_RESOURCE_MONITOR=1`, as above.
+- Output lands in `release/` as `T4-<version>-arm64.dmg`, ad-hoc signed. Other Macs will block it until you right-click → Open (or run `xattr -dr com.apple.quarantine`), because it is not notarized.
+- With no `T3CODE_DESKTOP_UPDATE_REPOSITORY`, the app has no update feed. SSH environments download the upstream `t3` CLI release matching the package version.
