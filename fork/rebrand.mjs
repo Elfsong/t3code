@@ -19,6 +19,7 @@ export const NAME_TO = "T4";
 const EXCLUDE = [
   /^fork\//,
   /\/ForkNotice\.ts$/,
+  /\/ForkCatalogImport\.ts$/,
   // Speech vocabulary fixture: its spoken input spells the upstream name out phonetically.
   /^apps\/server\/src\/speech\/SpeechService\.test\.ts$/,
   /^TRADEMARK\.md$/,
@@ -135,6 +136,8 @@ const TARGETED = {
   ],
   "scripts/build-desktop-artifact.ts": [
     ['const DESKTOP_APP_ID = "com.t3tools.t3code";', `const DESKTOP_APP_ID = "${BUNDLE_ID}";`],
+    ['artifactName: "T3-Code-${version}-${arch}.${ext}"', 'artifactName: "T4-${version}-${arch}.${ext}"'],
+    ['"T3-Code-Nightly-${arch}.${ext}" : "T3-Code-${arch}.${ext}"', '"T4-Nightly-${arch}.${ext}" : "T4-${arch}.${ext}"'],
   ],
   "apps/desktop/scripts/electron-launcher.mjs": [
     ["`com.t3tools.t3code.dev.${", `\`${BUNDLE_ID}.dev.\${`],
