@@ -103,6 +103,68 @@ const RULES = [
   [/const WORDMARK_SUFFIX = "Code";/g, 'const WORDMARK_SUFFIX = "";'],
 ];
 
+// T4 keeps its own state so it can run beside an installed T3 Code: data home ~/.t4, its own
+// Electron profile and bundle id. Each rule is pinned to the files that own it.
+// Remote SSH hosts keep upstream's ~/.t3 layout. Import T3 data with fork/import-t3-config.mjs.
+const BUNDLE_ID = "io.github.elfsong.t4";
+const TARGETED = {
+  "apps/desktop/src/app/DesktopStatePaths.ts": [
+    ['input.joinPath(input.homeDirectory, ".t3")', 'input.joinPath(input.homeDirectory, ".t4")'],
+  ],
+  "apps/server/src/os-jank.ts": [
+    [
+      'join(yield* HostProcess.HomeDirectory, ".t3")',
+      'join(yield* HostProcess.HomeDirectory, ".t4")',
+    ],
+  ],
+  "apps/server/src/cli/browser.ts": [['path.join(home, ".t3")', 'path.join(home, ".t4")']],
+  "scripts/dev-runner.ts": [
+    ['path.join(NodeOS.homedir(), ".t3")', 'path.join(NodeOS.homedir(), ".t4")'],
+    [
+      'path.join(yield* HostProcess.HomeDirectory, ".t3")',
+      'path.join(yield* HostProcess.HomeDirectory, ".t4")',
+    ],
+    [
+      'path.join(yield* HostProcess.HomeDirectory, ".t3", "userdata"',
+      'path.join(yield* HostProcess.HomeDirectory, ".t4", "userdata"',
+    ],
+  ],
+  "apps/desktop/src/app/DesktopUserData.ts": [
+    ['current: "t3code-dev"', 'current: "t4-dev"'],
+    ['current: "t3code-v2"', 'current: "t4"'],
+  ],
+  "scripts/build-desktop-artifact.ts": [
+    ['const DESKTOP_APP_ID = "com.t3tools.t3code";', `const DESKTOP_APP_ID = "${BUNDLE_ID}";`],
+  ],
+  "apps/desktop/scripts/electron-launcher.mjs": [
+    ["`com.t3tools.t3code.dev.${", `\`${BUNDLE_ID}.dev.\${`],
+    [': "com.t3tools.t3code";', `: "${BUNDLE_ID}";`],
+  ],
+  "apps/desktop/src/app/DesktopEnvironment.ts": [
+    [
+      'isDevelopment ? "com.t3tools.t3code.dev" : "com.t3tools.t3code"',
+      `isDevelopment ? "${BUNDLE_ID}.dev" : "${BUNDLE_ID}"`,
+    ],
+  ],
+  // Tests that pin the paths above.
+  "apps/desktop/src/app/DesktopAppIdentity.test.ts": [
+    ["Application Support/t3code-v2", "Application Support/t4"],
+  ],
+  "apps/desktop/src/app/DesktopClerk.test.ts": [
+    ["/tmp/app-data/t3code-v2", "/tmp/app-data/t4"],
+    ["/tmp/app-data/t3code-dev", "/tmp/app-data/t4-dev"],
+  ],
+  "apps/desktop/src/app/DesktopEnvironment.test.ts": [["/Users/alice/.t3/", "/Users/alice/.t4/"]],
+  "scripts/dev-runner.test.ts": [
+    ['homeFor("~/.t3")', 'homeFor("~/.t4")'],
+    ['homeFor("/home/dev/.t3/")', 'homeFor("/home/dev/.t4/")'],
+    ['path.join(home, ".t3", "userdata"', 'path.join(home, ".t4", "userdata"'],
+  ],
+  "apps/desktop/src/app/DesktopUserData.test.ts": [
+    ['path.join(directory, "t3code-v2")', 'path.join(directory, "t4")'],
+  ],
+};
+
 // Only files that mention a pattern; a full ls-files listing overflows the spawn buffer.
 const files = execFileSync(
   "git",
@@ -126,6 +188,7 @@ const files = execFileSync(
 )
   .split("\0")
   .filter((f) => f && !BINARY.test(f) && !EXCLUDE.some((re) => re.test(f)));
+for (const file of Object.keys(TARGETED)) if (!files.includes(file)) files.push(file);
 
 let changed = 0;
 for (const file of files) {
@@ -139,6 +202,11 @@ for (const file of files) {
   if (text.includes("\0")) continue;
   let next = text;
   for (const [from, to] of RULES) next = next.replace(from, to);
+  for (const [from, to] of TARGETED[file] ?? []) {
+    if (!next.includes(from) && !next.includes(to))
+      console.warn(`${file}: rule no longer matches: ${from}`);
+    next = next.replaceAll(from, to);
+  }
   if (next !== text) {
     changed++;
     if (check) console.log(file);
