@@ -19,6 +19,8 @@ export const NAME_TO = "T4";
 const EXCLUDE = [
   /^fork\//,
   /\/ForkNotice\.ts$/,
+  // Speech vocabulary fixture: its spoken input spells the upstream name out phonetically.
+  /^apps\/server\/src\/speech\/SpeechService\.test\.ts$/,
   /^TRADEMARK\.md$/,
   /^LICENSE$/,
   /^README\.md$/,
