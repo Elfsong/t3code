@@ -164,7 +164,7 @@ export function planGpuWorkerConnection(input: {
 const gpuLabel = (worker: DesktopSshGpuWorker) =>
   worker.gpuType === null
     ? null
-    : worker.gpuCount !== null && worker.gpuCount > 1
+    : worker.gpuCount !== null && worker.gpuCount > 0
       ? `${worker.gpuCount} × ${worker.gpuType}`
       : worker.gpuType;
 
@@ -172,10 +172,15 @@ const gpuLabel = (worker: DesktopSshGpuWorker) =>
 export const savedGpuWorkerSpecs = (environment: WorkerEnvironment) =>
   workerRoutes(environment).find(({ hop }) => hop.specs !== undefined)?.hop.specs ?? null;
 
-/** A machine's size in the few characters a map card has, such as "B200 · 30C · 350G". */
+/** A machine's size in the few characters a map card has, such as "1×B200 · 30C · 350G". */
 export function compactMachineSpecs(specs: DesktopSshMachineSpecs): string | null {
   const parts = [
-    specs.gpu?.replace(/nvidia[-_ ]*/giu, "").replace(/\s*×\s*/gu, "×") ?? null,
+    // A name saved without a count is one GPU.
+    specs.gpu
+      ?.split(", ")
+      .map((gpu) => gpu.replace(/nvidia[-_ ]*/giu, "").replace(/\s*×\s*/gu, "×"))
+      .map((gpu) => (/^\d+×/u.test(gpu) ? gpu : `1×${gpu}`))
+      .join(", ") ?? null,
     specs.cpu === null ? null : `${specs.cpu}C`,
     specs.memoryGb === null ? null : `${specs.memoryGb}G`,
   ].filter((part) => part !== null);

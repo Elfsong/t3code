@@ -120,7 +120,7 @@ export function parseHostSpecs(stdout: string): DesktopSshMachineSpecs | null {
   for (const name of (said.get("gpus") ?? "").split(";")) {
     if (name.trim() !== "") counts.set(name.trim(), (counts.get(name.trim()) ?? 0) + 1);
   }
-  const gpu = [...counts].map(([name, count]) => (count > 1 ? `${count} × ${name}` : name));
+  const gpu = [...counts].map(([name, count]) => `${count} × ${name}`);
   if (cpu === null && memoryBytes === null && gpu.length === 0) return null;
   return {
     cpu,
