@@ -5,6 +5,9 @@ import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
+import * as Sink from "effect/Sink";
+import * as Stream from "effect/Stream";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import { HttpClient, HttpClientResponse, UrlParams } from "effect/http";
 import { describe, expect, it } from "vite-plus/test";
 
@@ -75,7 +78,7 @@ describe("claudeResetCreditsToContract", () => {
 effectIt.layer(NodeServices.layer)("readClaudeResetCredits", (it) => {
   it.effect("reads the grants with the CLI's request", () =>
     Effect.gen(function* () {
-      const { configDir } = yield* writeLogin;
+      const { configDir, accountConfigPath } = yield* writeLogin;
       const client = HttpClient.make((request) => {
         expect(request.method).toBe("GET");
         expect(request.url).toBe("https://api.anthropic.com/api/oauth/usage");
@@ -92,7 +95,11 @@ effectIt.layer(NodeServices.layer)("readClaudeResetCredits", (it) => {
           ),
         );
       });
-      const credits = yield* ClaudeResetCredits.readClaudeResetCredits(configDir, "2.1.0").pipe(
+      const credits = yield* ClaudeResetCredits.readClaudeResetCredits(
+        configDir,
+        accountConfigPath,
+        "2.1.0",
+      ).pipe(
         Effect.provideService(HostProcess.Platform, "linux"),
         Effect.provideService(HttpClient.HttpClient, client),
       );
@@ -173,6 +180,61 @@ effectIt.layer(NodeServices.layer)("consumeClaudeResetCredit", (it) => {
           );
         }
       }
+    }),
+  );
+});
+
+effectIt.layer(NodeServices.layer)("macOS Keychain sign-in", (it) => {
+  it.effect("reads the token of the config directory's own item", () =>
+    Effect.gen(function* () {
+      const path = yield* Path.Path;
+      const { configDir } = yield* writeLogin;
+      const commands: Array<ReadonlyArray<string>> = [];
+      const spawner = ChildProcessSpawner.make((command) =>
+        Effect.sync(() => {
+          if (command._tag === "StandardCommand") commands.push(command.args.map(String));
+          return ChildProcessSpawner.makeHandle({
+            pid: ChildProcessSpawner.ProcessId(1),
+            exitCode: Effect.succeed(ChildProcessSpawner.ExitCode(0)),
+            exitStatus: Effect.succeed({ _tag: "Exited", code: ChildProcessSpawner.ExitCode(0) }),
+            isRunning: Effect.succeed(false),
+            kill: () => Effect.void,
+            unref: Effect.succeed(Effect.void),
+            stdin: Sink.drain,
+            stdout: Stream.make(
+              new TextEncoder().encode('{"claudeAiOauth":{"accessToken":"keychain-token"}}\n'),
+            ),
+            stderr: Stream.empty,
+            all: Stream.empty,
+            getInputFd: () => Sink.drain,
+            getOutputFd: () => Stream.empty,
+          });
+        }),
+      );
+      const client = HttpClient.make((request) => {
+        expect(request.headers.authorization).toBe("Bearer keychain-token");
+        return Effect.succeed(
+          HttpClientResponse.fromWeb(
+            request,
+            Response.json({
+              cedar_ember: { eligible: true, next_grant_id: "grant_a", grants: [grant({})] },
+            }),
+          ),
+        );
+      });
+      const read = (accountConfigPath: string) =>
+        ClaudeResetCredits.readClaudeResetCredits(configDir, accountConfigPath, "2.1.0").pipe(
+          Effect.provideService(HostProcess.Platform, "darwin"),
+          Effect.provideService(HttpClient.HttpClient, client),
+          Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
+        );
+      const credits = yield* read(path.join(path.dirname(configDir), ".claude.json"));
+      expect(credits).toMatchObject({ availableCount: 1, nextCreditId: "grant_a" });
+      yield* read(path.join(configDir, ".claude.json"));
+      expect(commands.map((args) => args[2])).toEqual([
+        "Claude Code-credentials",
+        ClaudeResetCredits.claudeKeychainService(configDir, false),
+      ]);
     }),
   );
 });

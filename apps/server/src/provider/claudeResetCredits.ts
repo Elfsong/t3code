@@ -1,3 +1,7 @@
+// @effect-diagnostics nodeBuiltinImport:off - `node:crypto` names Claude Code's keychain item.
+import * as NodeCrypto from "node:crypto";
+
+import { spawnAndCollect } from "@t3tools/provider-core/server/snapshotProbe";
 import type {
   ProviderConsumeResetCreditOutcome,
   ServerProviderResetCreditOption,
@@ -10,6 +14,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
+import * as ChildProcess from "effect/process/ChildProcess";
 import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
 
 const API_BASE = "https://api.anthropic.com";
@@ -21,6 +26,7 @@ const COMPLETE_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[
 const Credentials = Schema.Struct({
   claudeAiOauth: Schema.optional(Schema.Struct({ accessToken: Schema.optional(Schema.String) })),
 });
+const decodeCredentialsJson = Schema.decodeEffect(Schema.fromJsonString(Credentials));
 const Config = Schema.Struct({
   oauthAccount: Schema.optional(
     Schema.Struct({
@@ -191,12 +197,38 @@ const readJson = Effect.fn("claudeResetCredits.readJson")(function* <S extends S
   );
 });
 
+// T4 fork: on macOS Claude Code keeps its sign-in in the Keychain, one item per config directory.
+export const claudeKeychainService = (configDir: string, isDefaultDir: boolean) =>
+  isDefaultDir
+    ? "Claude Code-credentials"
+    : `Claude Code-credentials-${NodeCrypto.createHash("sha256").update(configDir).digest("hex").slice(0, 8)}`;
+
+const readKeychainCredentials = Effect.fn("claudeResetCredits.readKeychainCredentials")(function* (
+  configDir: string,
+  accountConfigPath: string,
+) {
+  const path = yield* Path.Path;
+  // Only a custom config directory holds its own .claude.json; the default one's is in HOME.
+  const service = claudeKeychainService(configDir, path.dirname(accountConfigPath) !== configDir);
+  const result = yield* spawnAndCollect(
+    "security",
+    ChildProcess.make("/usr/bin/security", ["find-generic-password", "-s", service, "-w"]),
+  ).pipe(Effect.scoped);
+  return result.code === 0 ? yield* decodeCredentialsJson(result.stdout) : {};
+});
+
 const readAccessToken = Effect.fn("claudeResetCredits.readAccessToken")(function* (
   configDir: string,
+  accountConfigPath: string,
 ) {
-  if ((yield* HostProcess.Platform) === "darwin") return undefined;
   const path = yield* Path.Path;
-  const credentials = yield* readJson(Credentials, path.join(configDir, ".credentials.json"));
+  const keychain =
+    (yield* HostProcess.Platform) === "darwin"
+      ? yield* readKeychainCredentials(configDir, accountConfigPath)
+      : {};
+  const credentials = keychain.claudeAiOauth
+    ? keychain
+    : yield* readJson(Credentials, path.join(configDir, ".credentials.json"));
   return credentials.claudeAiOauth?.accessToken?.trim() || undefined;
 });
 
@@ -208,8 +240,8 @@ const withClaudeHeaders = (token: string, version: string) =>
   });
 
 export const readClaudeResetCredits = Effect.fn("readClaudeResetCredits")(
-  function* (configDir: string, version: string) {
-    const token = yield* readAccessToken(configDir);
+  function* (configDir: string, accountConfigPath: string, version: string) {
+    const token = yield* readAccessToken(configDir, accountConfigPath);
     if (!token) return undefined;
     const client = yield* HttpClient.HttpClient;
     const response = yield* client.execute(
@@ -267,7 +299,7 @@ export const consumeClaudeResetCredit = Effect.fn("consumeClaudeResetCredit")(fu
   if (!GRANT_ID.test(input.grantId) || !REQUEST_ID.test(input.requestId)) {
     return yield* new ClaudeResetCreditError({ reason: "malformedCredit" });
   }
-  const token = yield* readAccessToken(input.configDir).pipe(
+  const token = yield* readAccessToken(input.configDir, input.accountConfigPath).pipe(
     Effect.mapError((cause) => new ClaudeResetCreditError({ reason: "loginUnreadable", cause })),
   );
   const config = yield* readJson(Config, input.accountConfigPath).pipe(
