@@ -90,7 +90,7 @@ export function EffortGlyph(props: { count: number; filled: number; size?: Compo
   );
 }
 
-/** One bolt for Fast. Ultrafast adds an outlined echo behind it, cut away by the surface color. */
+/** One bolt for Fast, two for Ultrafast. */
 export function FastBolt(props: { ultra: boolean }) {
   if (!props.ultra) {
     return (
@@ -98,12 +98,9 @@ export function FastBolt(props: { ultra: boolean }) {
     );
   }
   return (
-    <span aria-hidden="true" className="relative h-3 w-3.75 shrink-0">
-      <ZapIcon className="absolute top-0 left-0.75 size-3" />
-      <ZapIcon
-        strokeWidth={4}
-        className="absolute top-0 left-0 size-3 fill-current stroke-(--chat-composer-glass-surface) [paint-order:stroke]"
-      />
+    <span aria-hidden="true" className="inline-flex shrink-0">
+      <ZapIcon className="size-3 fill-current" />
+      <ZapIcon className="-ml-px size-3 fill-current" />
     </span>
   );
 }

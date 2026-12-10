@@ -4,8 +4,8 @@ export type Icon = React.FC<SVGProps<SVGSVGElement>>;
 
 export const UltrafastIcon: Icon = (props) => (
   <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
-    <path d="m17 2-10 12h7l-1 8 10-12h-7l1-8Z" opacity="0.4" />
-    <path d="m11 2-10 12h7l-1 8 10-12h-7l1-8Z" />
+    <path d="M8 3 1 14h5l-1 7 7-11H7l1-7Z" />
+    <path d="M19 3 12 14h5l-1 7 7-11h-5l1-7Z" />
   </svg>
 );
 
