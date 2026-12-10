@@ -6,6 +6,7 @@ import type {
   DesktopSshEnvironmentBootstrap,
   DesktopSshEnvironmentEnsureOptions,
   DesktopSshEnvironmentTarget,
+  DesktopSshHop,
 } from "@t3tools/contracts";
 import { waitForHttpReady as waitForHttpReadyShared } from "@t3tools/shared/httpReadiness";
 import { cliReleaseDownloadBaseUrl } from "@t3tools/shared/cliRelease";
@@ -38,6 +39,8 @@ import {
   controlMasterArgs,
   findLiveControlPath,
   getLastNonEmptyOutputLine,
+  hopSshArgs,
+  remoteServerHomeName,
   remoteStateKey,
   resolveSshCommand,
   resolveSshTarget,
@@ -646,8 +649,8 @@ const REMOTE_LAUNCH_SCRIPT = `set -eu
 @@T3_NODE_ENV_SCRIPT@@
 STATE_KEY="$1"
 LAUNCHER_ID="\${2:-}"
-STATE_DIR="$HOME/.t3/ssh-launch/$STATE_KEY"
-DEFAULT_SERVER_HOME="$HOME/.t3"
+STATE_DIR="$HOME/@@T3_SERVER_HOME@@/ssh-launch/$STATE_KEY"
+DEFAULT_SERVER_HOME="$HOME/@@T3_SERVER_HOME@@"
 DEFAULT_RUNTIME_FILE="$DEFAULT_SERVER_HOME/userdata/server-runtime.json"
 PORT_FILE="$STATE_DIR/port"
 PID_FILE="$STATE_DIR/pid"
@@ -1072,7 +1075,7 @@ if [ -z "$REMOTE_PORT" ]; then
   # earlier launch can still hold the old log open and keep writing to it.
   rm -f "$LOG_FILE"
   (umask 077 && : >"$LOG_FILE")
-  nohup env T3CODE_NO_BROWSER=1 "$RUNNER_FILE" serve --host 127.0.0.1 --port "$REMOTE_PORT" --base-dir "$DEFAULT_SERVER_HOME" >>"$LOG_FILE" 2>&1 < /dev/null &
+  nohup env T3CODE_NO_BROWSER=1 @@T3_SERVER_LABEL_ENV@@"$RUNNER_FILE" serve --host 127.0.0.1 --port "$REMOTE_PORT" --base-dir "$DEFAULT_SERVER_HOME" >>"$LOG_FILE" 2>&1 < /dev/null &
   REMOTE_PID="$!"
   printf '%s\\n' "$REMOTE_PID" >"$PID_FILE"
   printf '%s\\n' "$REMOTE_PORT" >"$PORT_FILE"
@@ -1121,8 +1124,8 @@ printf '{"remotePort":%s,"serverKind":"%s"}\\n' "$REMOTE_PORT" "\${REMOTE_MANAGE
 `;
 
 const REMOTE_PAIRING_SCRIPT = `set -eu
-STATE_DIR="$HOME/.t3/ssh-launch/@@T3_STATE_KEY@@"
-DEFAULT_SERVER_HOME="$HOME/.t3"
+STATE_DIR="$HOME/@@T3_SERVER_HOME@@/ssh-launch/@@T3_STATE_KEY@@"
+DEFAULT_SERVER_HOME="$HOME/@@T3_SERVER_HOME@@"
 RUNNER_FILE="$STATE_DIR/run-t3.sh"
 @@T3_ENSURE_T3_HOME_SCRIPT@@
 mkdir -p "$STATE_DIR"
@@ -1135,7 +1138,7 @@ PAIRING_BASE_DIR="$DEFAULT_SERVER_HOME"
 `;
 
 const REMOTE_STOP_SCRIPT = `set -eu
-STATE_DIR="$HOME/.t3/ssh-launch/@@T3_STATE_KEY@@"
+STATE_DIR="$HOME/@@T3_SERVER_HOME@@/ssh-launch/@@T3_STATE_KEY@@"
 PID_FILE="$STATE_DIR/pid"
 PORT_FILE="$STATE_DIR/port"
 MANAGED_FILE="$STATE_DIR/managed"
@@ -1167,7 +1170,7 @@ printf '{"stopped":true}\\n'
 `;
 
 const REMOTE_LOG_TAIL_SCRIPT = `set -eu
-STATE_DIR="$HOME/.t3/ssh-launch/@@T3_STATE_KEY@@"
+STATE_DIR="$HOME/@@T3_SERVER_HOME@@/ssh-launch/@@T3_STATE_KEY@@"
 LOG_FILE="$STATE_DIR/server.log"
 if [ -f "$LOG_FILE" ]; then
   tail -n 80 "$LOG_FILE" 2>/dev/null || true
@@ -1236,8 +1239,19 @@ export function buildRemoteNodeEnvScript(input?: RemoteT3RunnerOptions): string 
   );
 }
 
-export function buildRemoteLaunchScript(input?: RemoteT3RunnerOptions): string {
+export function buildRemoteLaunchScript(
+  input?: RemoteT3RunnerOptions,
+  hop?: DesktopSshHop,
+): string {
+  // A hop's machine name is a pod name that changes with every worker; its home outlives them.
+  const serverLabel = (hop?.serverLabel ?? "")
+    .replace(/\p{Cc}+/gu, " ")
+    .trim()
+    .slice(0, 64);
   return applyScriptPlaceholders(REMOTE_LAUNCH_SCRIPT, {
+    T3_SERVER_HOME: hop?.serverHome ?? ".t3",
+    T3_SERVER_LABEL_ENV:
+      serverLabel === "" ? "" : `T3CODE_ENVIRONMENT_LABEL=${shellSingleQuote(serverLabel)} `,
     T3_UPDATE_MARKER_FILE: DESKTOP_UPDATE_IN_PROGRESS_MARKER_FILE,
     T3_UPDATE_TTL_MS: String(DESKTOP_UPDATE_IN_PROGRESS_TTL_MS),
     T3_UPDATE_TTL_SECONDS: String(DESKTOP_UPDATE_IN_PROGRESS_TTL_MS / 1000),
@@ -1260,8 +1274,13 @@ export function buildRemoteLaunchScript(input?: RemoteT3RunnerOptions): string {
   });
 }
 
-function buildRemotePairingScript(stateKey: string, input?: RemoteT3RunnerOptions): string {
+function buildRemotePairingScript(
+  stateKey: string,
+  serverHome: string,
+  input?: RemoteT3RunnerOptions,
+): string {
   return applyScriptPlaceholders(REMOTE_PAIRING_SCRIPT, {
+    T3_SERVER_HOME: serverHome,
     T3_STATE_KEY: stateKey,
     T3_ENSURE_T3_HOME_SCRIPT: REMOTE_ENSURE_T3_HOME_SCRIPT,
     T3_RUNNER_SCRIPT: stripTrailingNewlines(buildRemoteT3RunnerScript(input)),
@@ -1272,16 +1291,22 @@ function buildRemotePairingScript(stateKey: string, input?: RemoteT3RunnerOption
 const validLauncherId = (launcherId: string | null | undefined) =>
   typeof launcherId === "string" && /^[0-9a-f]{32}$/u.test(launcherId) ? launcherId : null;
 
-function buildRemoteStopScript(stateKey: string, launcherId: string | null): string {
+function buildRemoteStopScript(
+  stateKey: string,
+  serverHome: string,
+  launcherId: string | null,
+): string {
   return applyScriptPlaceholders(REMOTE_STOP_SCRIPT, {
+    T3_SERVER_HOME: serverHome,
     T3_STATE_KEY: stateKey,
     T3_LAUNCHER_ID: launcherId ?? "",
     T3_MANAGED_SERVER_RUNNING_SCRIPT: REMOTE_MANAGED_SERVER_RUNNING_SCRIPT,
   });
 }
 
-function buildRemoteLogTailScript(stateKey: string): string {
+function buildRemoteLogTailScript(stateKey: string, serverHome: string): string {
   return applyScriptPlaceholders(REMOTE_LOG_TAIL_SCRIPT, {
+    T3_SERVER_HOME: serverHome,
     T3_STATE_KEY: stateKey,
   });
 }
@@ -1317,7 +1342,7 @@ export const launchOrReuseRemoteServer = Effect.fn("ssh/tunnel.launchOrReuseRemo
     });
     const result = yield* runSshCommand(target, {
       remoteCommandArgs: remoteLoginShellArgs(launchArgs),
-      stdin: buildRemoteLaunchScript(runner),
+      stdin: buildRemoteLaunchScript(runner, target.hop),
       timeoutMs: isNodeScriptRunner(runner)
         ? REMOTE_LAUNCH_TIMEOUT_MS
         : REMOTE_ARCHIVE_LAUNCH_TIMEOUT_MS,
@@ -1378,7 +1403,7 @@ export const issueRemotePairingToken = Effect.fn("ssh/tunnel.issueRemotePairingT
   });
   const result = yield* runSshCommand(target, {
     remoteCommandArgs: remoteLoginShellArgs(),
-    stdin: buildRemotePairingScript(stateKey, runner),
+    stdin: buildRemotePairingScript(stateKey, remoteServerHomeName(target), runner),
     ...(isNodeScriptRunner(runner) ? {} : { timeoutMs: REMOTE_ARCHIVE_LAUNCH_TIMEOUT_MS }),
     ...(input?.authSecret === undefined ? {} : { authSecret: input.authSecret }),
     ...(input?.batchMode === undefined ? {} : { batchMode: input.batchMode }),
@@ -1431,7 +1456,11 @@ const stopRemoteServer = Effect.fn("ssh/tunnel.stopRemoteServer")(function* (
   });
   yield* runSshCommand(target, {
     remoteCommandArgs: ["sh", "-s"],
-    stdin: buildRemoteStopScript(stateKey, validLauncherId(launcherId)),
+    stdin: buildRemoteStopScript(
+      stateKey,
+      remoteServerHomeName(target),
+      validLauncherId(launcherId),
+    ),
     ...(input?.authSecret === undefined ? {} : { authSecret: input.authSecret }),
     ...(input?.batchMode === undefined ? {} : { batchMode: input.batchMode }),
     ...(input?.interactiveAuth === undefined ? {} : { interactiveAuth: input.interactiveAuth }),
@@ -1452,7 +1481,7 @@ const readRemoteServerLogTail = Effect.fn("ssh/tunnel.readRemoteServerLogTail")(
 > {
   const result = yield* runSshCommand(target, {
     remoteCommandArgs: ["sh", "-s"],
-    stdin: buildRemoteLogTailScript(yield* remoteStateKey(target)),
+    stdin: buildRemoteLogTailScript(yield* remoteStateKey(target), remoteServerHomeName(target)),
     timeoutMs: 10_000,
     ...(input?.authSecret === undefined ? {} : { authSecret: input.authSecret }),
     ...(input?.batchMode === undefined ? {} : { batchMode: input.batchMode }),
@@ -1570,6 +1599,8 @@ const startSshTunnel = Effect.fn("ssh/tunnel.startSshTunnel")(function* (input: 
   readonly authOptions: SshAuth.SshAuthOptions;
   /** Forward through this live ControlMaster instead of signing in again. */
   readonly controlPath: string | null;
+  /** The port on the SSH host that carries a hop target's forward on to the hop. */
+  readonly hopRelayPort: number | null;
   readonly remoteServerKind: "external" | "managed" | null;
   readonly scope: Scope.Closeable;
 }): Effect.fn.Return<
@@ -1626,30 +1657,66 @@ const startSshTunnel = Effect.fn("ssh/tunnel.startSshTunnel")(function* (input: 
     hostSpec,
   ];
   const { controlPath, scope } = input;
+  const { hop } = input.resolvedTarget;
   // The master's own GatewayPorts would otherwise decide the bind address.
   const controlMasterForward = `127.0.0.1:${input.localPort}:127.0.0.1:${input.remotePort}`;
   const { args, stdin } =
-    controlPath === null
-      ? { args: directArgs, stdin: { stream: Stream.empty, endOnDone: true } }
-      : {
-          // A mux client with -N exits once the master takes the forward, so hold a session
-          // open on stdin to keep a process whose exit means the tunnel is gone.
+    hop !== undefined && input.hopRelayPort !== null
+      ? {
+          // The host's own ssh carries the forward on to the hop. It ends with the remote cat,
+          // which ends when this process's stdin closes, so no relay outlives the tunnel.
           args: [
-            ...baseSshArgs(input.resolvedTarget, { batchMode: "yes" }),
-            ...controlMasterArgs(controlPath),
+            ...baseSshArgs(input.resolvedTarget, {
+              batchMode: input.authOptions.batchMode ?? "no",
+            }),
             "-o",
             "ExitOnForwardFailure=yes",
             "-o",
             "ControlMaster=no",
+            "-o",
+            "ControlPath=none",
+            "-o",
+            "ControlPersist=no",
+            "-o",
+            "ServerAliveInterval=15",
+            "-o",
+            "ServerAliveCountMax=3",
             "-T",
             "-L",
-            controlMasterForward,
+            `127.0.0.1:${input.localPort}:127.0.0.1:${input.hopRelayPort}`,
             "--",
             hostSpec,
-            "sh -c 'exec cat >/dev/null'",
+            ...hopSshArgs(hop, [
+              "-o",
+              "ExitOnForwardFailure=yes",
+              "-L",
+              `127.0.0.1:${input.hopRelayPort}:127.0.0.1:${input.remotePort}`,
+            ]),
+            shellSingleQuote("exec cat >/dev/null"),
           ],
           stdin: "pipe" as const,
-        };
+        }
+      : controlPath === null
+        ? { args: directArgs, stdin: { stream: Stream.empty, endOnDone: true } }
+        : {
+            // A mux client with -N exits once the master takes the forward, so hold a session
+            // open on stdin to keep a process whose exit means the tunnel is gone.
+            args: [
+              ...baseSshArgs(input.resolvedTarget, { batchMode: "yes" }),
+              ...controlMasterArgs(controlPath),
+              "-o",
+              "ExitOnForwardFailure=yes",
+              "-o",
+              "ControlMaster=no",
+              "-T",
+              "-L",
+              controlMasterForward,
+              "--",
+              hostSpec,
+              "sh -c 'exec cat >/dev/null'",
+            ],
+            stdin: "pipe" as const,
+          };
   const sshCommand = yield* resolveSshCommand;
   const tunnelCommand = [sshCommand, ...args];
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
@@ -2083,6 +2150,11 @@ const makeSshEnvironmentManager = Effect.fn("ssh/tunnel.SshEnvironmentManager.ma
       localPort,
       remotePort,
     });
+    // Below Linux's ephemeral range, so the host's outgoing connections never hold it.
+    const hopRelayPort =
+      input.resolvedTarget.hop === undefined
+        ? null
+        : yield* (yield* SecureRandom.SecureRandom).intBetween(20_000, 32_000);
     const entryScope = yield* Scope.make("sequential");
     const tunnelEntry = yield* runWithSshAuth({
       key: input.key,
@@ -2098,6 +2170,7 @@ const makeSshEnvironmentManager = Effect.fn("ssh/tunnel.SshEnvironmentManager.ma
             wsBaseUrl,
             authOptions,
             controlPath,
+            hopRelayPort,
             remoteServerKind: remoteLaunch.remoteServerKind,
             scope: entryScope,
           });
@@ -2301,6 +2374,7 @@ const makeSshEnvironmentManager = Effect.fn("ssh/tunnel.SshEnvironmentManager.ma
       ...baseResolved,
       ...(target.username !== null ? { username: target.username } : {}),
       ...(target.port !== null ? { port: target.port } : {}),
+      ...(target.hop === undefined ? {} : { hop: target.hop }),
     };
     const key = targetConnectionKey(resolvedTarget);
     yield* Effect.logDebug("ssh.environment.target.resolved", {
@@ -2382,6 +2456,7 @@ const makeSshEnvironmentManager = Effect.fn("ssh/tunnel.SshEnvironmentManager.ma
       ...baseResolved,
       ...(target.username !== null ? { username: target.username } : {}),
       ...(target.port !== null ? { port: target.port } : {}),
+      ...(target.hop === undefined ? {} : { hop: target.hop }),
     };
     const key = targetConnectionKey(resolvedTarget);
     yield* withTargetLock(

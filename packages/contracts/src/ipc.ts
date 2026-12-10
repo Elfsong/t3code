@@ -402,13 +402,58 @@ export const DesktopEnvironmentBootstrapSchema = Schema.Struct({
   bootstrapToken: Schema.optionalKey(Schema.String),
 });
 
+/** T4 fork: a machine's size as whoever limits it says, since a container sees its host's. */
+export const DesktopSshMachineSpecsSchema = Schema.Struct({
+  cpu: Schema.NullOr(Schema.Number),
+  memoryGb: Schema.NullOr(Schema.Number),
+  /** Its GPUs by name, such as "2 × NVIDIA-B200". */
+  gpu: Schema.NullOr(Schema.String),
+});
+export type DesktopSshMachineSpecs = typeof DesktopSshMachineSpecsSchema.Type;
+
+// T4 fork: a machine reached from the SSH host with the host's own SSH credentials, such as a
+// GPU worker attached to a devbox. It shares the host's disk, so its server keeps its own home.
+export const DesktopSshHopSchema = Schema.Struct({
+  hostname: Schema.String,
+  port: Schema.Number,
+  username: Schema.String,
+  /** A directory name under the remote $HOME, in place of `.t3`. */
+  serverHome: Schema.String,
+  /** What a server started there calls itself until it is renamed, in place of the machine's name. */
+  serverLabel: Schema.optionalKey(Schema.String),
+  /** The size it was attached with. Inside it, only its host's size can be read. */
+  specs: Schema.optionalKey(DesktopSshMachineSpecsSchema),
+});
+export type DesktopSshHop = typeof DesktopSshHopSchema.Type;
+
 export const DesktopSshEnvironmentTargetSchema = Schema.Struct({
   alias: Schema.String,
   hostname: Schema.String,
   username: Schema.NullOr(Schema.String),
   port: Schema.NullOr(Schema.Number),
+  hop: Schema.optionalKey(DesktopSshHopSchema),
 });
 export type DesktopSshEnvironmentTarget = typeof DesktopSshEnvironmentTargetSchema.Type;
+
+export const DesktopSshGpuWorkerSchema = Schema.Struct({
+  id: Schema.String,
+  hostname: Schema.String,
+  port: Schema.Number,
+  /** The account to enter the worker as; it shares the host's accounts. */
+  username: Schema.String,
+  cpu: Schema.NullOr(Schema.Number),
+  memoryGb: Schema.NullOr(Schema.Number),
+  gpuCount: Schema.NullOr(Schema.Number),
+  gpuType: Schema.NullOr(Schema.String),
+});
+export type DesktopSshGpuWorker = typeof DesktopSshGpuWorkerSchema.Type;
+
+export const DesktopSshHostInventorySchema = Schema.Struct({
+  /** Null when the host could not say. */
+  specs: Schema.NullOr(DesktopSshMachineSpecsSchema),
+  gpuWorkers: Schema.Array(DesktopSshGpuWorkerSchema),
+});
+export type DesktopSshHostInventory = typeof DesktopSshHostInventorySchema.Type;
 
 export type DesktopSshHostSource = "ssh-config" | "known-hosts";
 export const DesktopSshHostSourceSchema = Schema.Literals(["ssh-config", "known-hosts"]);
@@ -1176,6 +1221,8 @@ export interface DesktopBridge {
   setConnectionCatalog: (catalog: string, sshTunnelClaim?: string) => Promise<boolean>;
   discoverSshHosts: () => Promise<readonly DesktopDiscoveredSshHost[]>;
   resolveSshHost: (alias: string) => Promise<DesktopSshEnvironmentTarget>;
+  /** T4 fork: an SSH host's own size and the GPU workers attached to it, read on the host. */
+  inspectSshHost: (target: DesktopSshEnvironmentTarget) => Promise<DesktopSshHostInventory>;
   requestSnapShotPermissions: (includeAccessibility: boolean) => Promise<void>;
   getSnapShotState: () => Promise<DesktopSnapShotState>;
   setupSnapShot: (action: DesktopSnapShotSetupAction) => Promise<void>;

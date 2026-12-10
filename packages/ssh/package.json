@@ -15,6 +15,10 @@
       "types": "./src/config.ts",
       "import": "./src/config.ts"
     },
+    "./gpuWorkers": {
+      "types": "./src/gpuWorkers.ts",
+      "import": "./src/gpuWorkers.ts"
+    },
     "./errors": {
       "types": "./src/errors.ts",
       "import": "./src/errors.ts"

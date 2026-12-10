@@ -381,6 +381,25 @@ describe("layoutFleetGraph", () => {
   const membersOf = (stacks: ReturnType<typeof fleetStacks>) =>
     new Map(stacks.flatMap((stack) => stack.memberIds.map((member) => [member, stack.id])));
 
+  it("hangs a machine reached through another one off that machine, not off the client", () => {
+    const graph = build([
+      environment("devbox"),
+      environment("worker", "off", { routes: [{ id: "ssh", kind: "ssh", via: id("devbox") }] }),
+      environment("laptop"),
+    ]);
+    const hop = graph.edges.find((edge) => edge.to === node("worker"))!;
+    expect(hop.from).toBe(node("devbox"));
+    const layout = layoutFleetGraph(graph);
+    expectNoOverlap(layout, new Map());
+    const devbox = layout.nodes.get(node("devbox"))!;
+    const worker = layout.nodes.get(node("worker"))!;
+    const name = layout.routes.get(hop.id)!.pill;
+    expect(layout.nodes.get(node("laptop"))!.x).toBe(devbox.x);
+    expect(name.x).toBeGreaterThan(devbox.x + devbox.width);
+    expect(worker.x).toBeGreaterThan(name.x + name.width);
+    expect(layout.columns.map((column) => column.id)).toEqual(["client", "environments"]);
+  });
+
   it("places one environment, and a large setup, with nothing overlapping or out of bounds", () => {
     const one = build([environment("cups")]);
     expectNoOverlap(layoutFleetGraph(one), new Map());

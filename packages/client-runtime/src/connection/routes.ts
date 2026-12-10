@@ -245,9 +245,9 @@ export function connectionRouteLabelText(route: ConnectionRoute, resolve: M = mF
       return "VPN";
     case "ssh": {
       const profile = Option.getOrNull(route.profile);
-      return profile?._tag === "SshConnectionProfile"
-        ? `SSH ${profile.target.username ? `${profile.target.username}@` : ""}${profile.target.hostname}`
-        : "SSH";
+      if (profile?._tag !== "SshConnectionProfile") return "SSH";
+      const { hostname, username } = profile.target.hop ?? profile.target;
+      return `SSH ${username ? `${username}@` : ""}${hostname}`;
     }
     case "public":
       return routeHostname(route) ?? resolve(msg("Remote link"));
@@ -571,5 +571,10 @@ export function removedWithRelay(entry: ConnectionCatalogEntry): boolean {
 }
 
 export function sshTargetKey(target: DesktopSshEnvironmentTarget): string {
-  return JSON.stringify([target.alias, target.hostname, target.username, target.port]);
+  const host = [target.alias, target.hostname, target.username, target.port];
+  const { hop } = target;
+  // A hop is another machine behind the same SSH host, so it is another address.
+  return JSON.stringify(
+    hop === undefined ? host : [...host, hop.hostname, hop.port, hop.username, hop.serverHome],
+  );
 }

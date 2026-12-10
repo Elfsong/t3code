@@ -75,6 +75,44 @@ describe("ssh command", () => {
     );
   });
 
+  // T4 fork: a hop shares the SSH host's disk, where `.t3` is the host's own server home.
+  it.effect("runs a hop's command on the hop and refuses the host's server home", () => {
+    const spawned: Array<ReadonlyArray<string>> = [];
+    const spawner = ChildProcessSpawner.make((command) => {
+      if (ChildProcess.isStandardCommand(command)) spawned.push(command.args.map(String));
+      return Effect.succeed(makeFailedProcess({ stdout: "" }));
+    });
+    const host = { alias: "devbox", hostname: "devbox", username: null, port: null };
+    const hop = { hostname: "fd00::18", port: 10540, username: "tiger", serverHome: ".t3-gpu-1" };
+    const run = (serverHome: string) =>
+      runSshCommand(
+        { ...host, hop: { ...hop, serverHome } },
+        { remoteCommandArgs: ["sh", "-c", "'echo hi'"] },
+      ).pipe(Effect.flip);
+    return Effect.gen(function* () {
+      yield* run(".t3-gpu-1");
+      const args = spawned[0] ?? [];
+      assert.equal(args[args.indexOf("devbox") + 1], "ssh");
+      assert.deepEqual(args.slice(-4), [
+        "10540",
+        "--",
+        "tiger@fd00::18",
+        "'sh -c '\\''echo hi'\\'''",
+      ]);
+      assert.notEqual(yield* remoteStateKey({ ...host, hop }), yield* remoteStateKey(host));
+
+      yield* run(".t3");
+      assert.equal(spawned.length, 1);
+    }).pipe(
+      Effect.provide(
+        Layer.merge(
+          Layer.mergeAll(NodeServices.layer, NodeCrypto.layer),
+          Layer.succeed(ChildProcessSpawner.ChildProcessSpawner, spawner),
+        ),
+      ),
+    );
+  });
+
   // Remote servers store state under this key, so it must not change across releases.
   it.effect("derives a stable remote state key", () =>
     Effect.gen(function* () {

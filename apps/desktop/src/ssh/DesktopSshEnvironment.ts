@@ -3,6 +3,7 @@ import type {
   DesktopSshEnvironmentBootstrap,
   DesktopSshEnvironmentTarget,
   DesktopSshEnvironmentEnsureOptions,
+  DesktopSshHostInventory,
 } from "@t3tools/contracts";
 import { CLI_RELEASE_BASE_URL_ENV } from "@t3tools/shared/cliRelease";
 import * as NetService from "@t3tools/shared/Net";
@@ -18,6 +19,7 @@ import {
   SshPasswordPromptError,
   SshReadinessError,
 } from "@t3tools/ssh/errors";
+import { inspectSshHost } from "@t3tools/ssh/gpuWorkers";
 import * as SshTunnel from "@t3tools/ssh/tunnel";
 import * as Context from "effect/Context";
 import type * as Digest from "effect/crypto/Digest";
@@ -66,6 +68,9 @@ export class DesktopSshEnvironment extends Context.Service<
     readonly resolveHost: (
       alias: string,
     ) => Effect.Effect<DesktopSshEnvironmentTarget, SshCommandError | SshInvalidTargetError>;
+    readonly inspectHost: (
+      target: DesktopSshEnvironmentTarget,
+    ) => Effect.Effect<DesktopSshHostInventory, SshCommandError | SshInvalidTargetError>;
     readonly ensureEnvironment: (
       target: DesktopSshEnvironmentTarget,
       options?: DesktopSshEnvironmentEnsureOptions,
@@ -204,6 +209,9 @@ export const make = Effect.gen(function* () {
     }, Effect.provide(runtimeContext)),
     resolveHost: Effect.fn("desktop.ssh.resolveHost")(function* (alias) {
       return yield* resolveSshTarget(alias.trim());
+    }, Effect.provide(runtimeContext)),
+    inspectHost: Effect.fn("desktop.ssh.inspectHost")(function* (target) {
+      return yield* inspectSshHost(target);
     }, Effect.provide(runtimeContext)),
     ensureEnvironment: Effect.fn("desktop.ssh.ensureEnvironment")(
       function* (target, ensureOptions) {
