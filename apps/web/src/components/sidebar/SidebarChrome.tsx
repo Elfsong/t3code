@@ -1,4 +1,10 @@
-import { ArrowLeftIcon, ArrowRightIcon, ChartNoAxesColumnIcon, SettingsIcon } from "lucide-react";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ChartNoAxesColumnIcon,
+  ServerIcon,
+  SettingsIcon,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { T, useGT } from "gt-react";
 import { memo } from "react";
@@ -267,6 +273,11 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
     void navigate({ to: "/usage" });
   };
 
+  const handleEnvironmentsClick = () => {
+    closeMobileSidebar();
+    void navigate({ to: "/settings/connections" });
+  };
+
   const handleBackClick = () => {
     closeMobileSidebar();
     void navigateToMainApp();
@@ -309,6 +320,13 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
               icon={<ChartNoAxesColumnIcon />}
               label={gt`Usage`}
               onClick={handleUsageClick}
+            />
+          ) : null}
+          {!hiddenEntries.includes("environments") ? (
+            <SidebarUtilityItem
+              icon={<ServerIcon />}
+              label={gt`Environments`}
+              onClick={handleEnvironmentsClick}
             />
           ) : null}
         </>
