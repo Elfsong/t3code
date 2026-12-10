@@ -52,6 +52,24 @@ website (`apps/marketing`, not deployed by T4), contributor docs (`AGENTS.md`, `
 The icons are placeholders. Replace them by editing the generator or dropping real artwork into
 the same paths.
 
+## GPU workers on a Merlin devbox
+
+A devbox can have GPU workers attached (`mlx worker launch`). T4 lists them on the devbox with
+`mlx worker list` and connects to one through the devbox, with the devbox's own SSH key:
+Settings → Environments shows each worker under its devbox, with a Connect button until it is
+saved. The code is `packages/ssh/src/gpuWorkers.ts`, the `hop` on `DesktopSshEnvironmentTarget`,
+and `apps/web/src/components/settings/ForkGpuWorkers*`.
+
+- A worker shares the devbox's disk, so its server never uses `~/.t3`: each worker slot of a
+  devbox has its own home, `~/.t3-gpu-<n>`. The environment (threads, name, pin) follows that
+  home, so a new worker takes over the slot of one that is gone.
+- T4 starts the worker's server and stops it when it disconnects or quits. If T4 is killed
+  instead, that server runs on until T4 connects again and takes it back, or the worker is
+  released.
+- The map shows each machine's size. A server inside a Merlin container reports its host's
+  processors and memory, so SSH hosts are asked over SSH for their container limits, and a
+  worker keeps the size `mlx` listed it with.
+
 ## Syncing with upstream
 
 ```bash

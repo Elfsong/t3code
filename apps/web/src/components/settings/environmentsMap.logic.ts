@@ -29,6 +29,8 @@ export interface FleetRouteInput {
   readonly kind: ConnectionRouteKind;
   /** The route's own label when it says more than its kind, such as "Tailscale HTTPS". */
   readonly label?: string;
+  /** T4 fork: the saved environment this route passes through, as a GPU worker's does its host. */
+  readonly via?: EnvironmentId;
 }
 
 export interface FleetEnvironmentInput {
@@ -192,6 +194,7 @@ export function buildFleetGraph(input: {
     (environment, index, all) =>
       all.findIndex((other) => other.environmentId === environment.environmentId) === index,
   );
+  const saved = new Set(environments.map((environment) => environment.environmentId));
   for (const environment of environments) {
     const id = fleetEnvironmentNodeId(environment.environmentId);
     nodes.set(id, {
@@ -219,7 +222,10 @@ export function buildFleetGraph(input: {
       edges.set(edgeId, {
         id: edgeId,
         kind: "route",
-        from: FLEET_CLIENT_NODE_ID,
+        from:
+          route.via !== undefined && route.via !== environment.environmentId && saved.has(route.via)
+            ? fleetEnvironmentNodeId(route.via)
+            : FLEET_CLIENT_NODE_ID,
         to: id,
         routeId: route.id,
         routeKind: route.kind,
@@ -582,6 +588,7 @@ export function fleetNeighborhood(
     if (edge.kind === "link" && (focus.kind !== "node" || edge.to === focus.id)) {
       sources.add(edge.from);
     }
+    if (edge.kind === "route" && edge.from !== FLEET_CLIENT_NODE_ID) sources.add(edge.from);
   }
   // The client reaches the focus through whichever environment holds the link to it.
   for (const edge of graph.edges) {
@@ -1013,6 +1020,13 @@ interface BayEntry {
 }
 
 type BayItem =
+  /** T4 fork: an environment reached only through another one, on a route from it. */
+  | {
+      readonly kind: "hop";
+      readonly nodeId: string;
+      readonly label: string;
+      readonly entries: ReadonlyArray<BayEntry>;
+    }
   | {
       readonly kind: "target";
       readonly targetId: string;
@@ -1048,6 +1062,33 @@ interface FleetLane {
 }
 
 const stackLineKey = (stackId: string, sourceId: string) => `${stackId}<${sourceId}`;
+
+/** The run a route through another machine needs before its name, to bend in. */
+const HOP_LEAD = 28;
+
+/**
+ * T4 fork: environments this client reaches only through another one, which stand beside that
+ * one instead of in the column. One with links keeps its place there, where links are drawn.
+ */
+function fleetHops(
+  graph: FleetGraph,
+  folded: ReadonlySet<string>,
+): ReadonlyMap<string, ReadonlyArray<FleetRouteEdge>> {
+  const linked = new Set(graph.edges.filter(isLinkEdge).flatMap((link) => [link.from, link.to]));
+  const routesInto = new Map<string, FleetRouteEdge[]>();
+  for (const edge of graph.edges) if (edge.kind === "route") pushTo(routesInto, edge.to, edge);
+  const inColumn = (id: string) =>
+    !folded.has(id) &&
+    (routesInto.get(id)?.every((edge) => edge.from === FLEET_CLIENT_NODE_ID) ?? false);
+  const hops = new Map<string, ReadonlyArray<FleetRouteEdge>>();
+  for (const [id, routes] of routesInto) {
+    const via = routes[0]!.from;
+    if (via === FLEET_CLIENT_NODE_ID || linked.has(id) || folded.has(id) || !inColumn(via))
+      continue;
+    if (routes.every((edge) => edge.from === via)) hops.set(id, routes);
+  }
+  return hops;
+}
 
 const pushTo = <K, V>(into: Map<K, V[]>, key: K, value: V) => {
   const list = into.get(key);
@@ -1123,8 +1164,12 @@ function layoutFleetGraphAt(
   const byId = new Map(graph.nodes.map((node) => [node.id, node]));
   const folds = stacks.filter((stack) => stack.kind === "environments");
   const folded = new Set(folds.flatMap((stack) => stack.memberIds));
+  const hops = fleetHops(graph, folded);
   const hosts = graph.nodes.filter(
-    (node) => (node.kind === "environment" || node.kind === "connect") && !folded.has(node.id),
+    (node) =>
+      (node.kind === "environment" || node.kind === "connect") &&
+      !folded.has(node.id) &&
+      !hops.has(node.id),
   );
   const hostIndex = new Map(hosts.map((host, index) => [host.id, index]));
   const indexOf = (hostId: string) => hostIndex.get(hostId) ?? 0;
@@ -1140,6 +1185,14 @@ function layoutFleetGraphAt(
     pushTo(incomingOf, link.to, link);
   }
   const items: BayItem[] = [];
+  for (const [nodeId, into] of hops) {
+    items.push({
+      kind: "hop",
+      nodeId,
+      label: labelOf(nodeId),
+      entries: into.map((edge) => ({ key: edge.id, from: edge.from })),
+    });
+  }
   for (const stack of stacks) {
     if (stack.kind !== "targets") continue;
     items.push({
@@ -1164,7 +1217,9 @@ function layoutFleetGraphAt(
       entries: incoming.map((link) => ({ key: link.id, from: link.from })),
     });
   }
-  const itemId = (item: BayItem) => (item.kind === "stack" ? item.stack.id : item.targetId);
+  const itemId = (item: BayItem) =>
+    item.kind === "stack" ? item.stack.id : item.kind === "hop" ? item.nodeId : item.targetId;
+  const bayRank = (item: BayItem) => ["hop", "stack", "target"].indexOf(item.kind);
   const byName = (left: BayItem, right: BayItem) =>
     labelOrder.compare(left.label, right.label) || (itemId(left) < itemId(right) ? -1 : 1);
   const bayOf = new Map<string, BayItem[]>();
@@ -1173,8 +1228,10 @@ function layoutFleetGraphAt(
     .filter((entry) => entry.entries.length === 1)
     .toSorted(
       (left, right) =>
-        Number(right.kind === "stack") - Number(left.kind === "stack") ||
-        accessRank(left.access) - accessRank(right.access) ||
+        bayRank(left) - bayRank(right) ||
+        (left.kind === "hop" || right.kind === "hop"
+          ? 0
+          : accessRank(left.access) - accessRank(right.access)) ||
         byName(left, right),
     )) {
     pushTo(bayOf, item.entries[0]!.from, item);
@@ -1189,7 +1246,10 @@ function layoutFleetGraphAt(
   }
 
   // A machine with no links rides beside a shared row instead of pushing the hosts further apart.
-  const linked = new Set(links.flatMap((link) => [link.from, link.to]));
+  const linked = new Set([
+    ...links.flatMap((link) => [link.from, link.to]),
+    ...[...hops.values()].map((into) => into[0]!.from),
+  ]);
   const rows: FleetRow[] = [];
   let shared: FleetRow | null = null;
   for (const host of hosts) {
@@ -1311,6 +1371,9 @@ function layoutFleetGraphAt(
   const faceHeight = (item: BayItem, least: number) =>
     Math.max(least, 20 + (item.entries.length - 1) * ENTRY_PITCH);
   const itemSize = (item: BayItem, open: boolean) => {
+    if (item.kind === "hop") {
+      return { width: metrics.card, height: faceHeight(item, cardHeight(byId.get(item.nodeId)!)) };
+    }
     if (item.kind === "target") {
       return { width: metrics.target, height: faceHeight(item, TARGET.height) };
     }
@@ -1443,9 +1506,9 @@ function layoutFleetGraphAt(
 
   /** What a line into the item points at: the machine, or the stack's card, open or closed. */
   const faceOf = (item: BayItem, itemY: number, closedHeight: number) =>
-    item.kind === "target"
-      ? { top: itemY, height: closedHeight }
-      : { top: itemY + STACK.lift, height: closedHeight - STACK.lift };
+    item.kind === "stack"
+      ? { top: itemY + STACK.lift, height: closedHeight - STACK.lift }
+      : { top: itemY, height: closedHeight };
   /** Where each line into the item arrives. */
   const entryY = new Map<string, number>();
   for (const { item, y: itemY, closedHeight } of placed) {
@@ -1522,10 +1585,12 @@ function layoutFleetGraphAt(
     taken.length === 0 ? cardRight : cardRight + metrics.laneFirst + taken.length * LANE_STEP;
   // Machines an open stack pushed down can need a lane more. It comes out of the run to their
   // column while that has any to give, so the column stays where it stood.
+  // A route through another machine is named on its way in, so its run has room for the name.
+  const hopRun = hops.size === 0 ? 0 : metrics.pill + metrics.pillGap + HOP_LEAD;
   const bayX =
     room.bayX === null
-      ? fanX + metrics.linkRun
-      : Math.max(room.bayX, fanX + Math.min(metrics.linkRun, LINK_RUN_MIN));
+      ? fanX + Math.max(metrics.linkRun, hopRun)
+      : Math.max(room.bayX, fanX + Math.max(Math.min(metrics.linkRun, LINK_RUN_MIN), hopRun));
   const endX = bayX - ARROW_LENGTH;
   const lineInto = (entry: BayEntry) => {
     const trunk = trunkOf.get(entry.key);
@@ -1542,6 +1607,24 @@ function layoutFleetGraphAt(
   let width = fanX;
   for (const { item, y: itemY, size, closedHeight } of placed) {
     width = Math.max(width, bayX + size.width);
+    if (item.kind === "hop") {
+      nodes.set(item.nodeId, { x: bayX, y: itemY, ...size });
+      handles.set(item.nodeId, { x: bayX + size.width, y: itemY + size.height / 2 });
+      const nameX = bayX - metrics.pillGap - metrics.pill;
+      for (const entry of item.entries) {
+        const trunk = trunkOf.get(entry.key);
+        const targetY = entryY.get(entry.key)!;
+        const into =
+          trunk === undefined
+            ? sCurve(cardRight, centerOf(entry.from), nameX, targetY, fanX)
+            : elbowPath(cardRight, trunk.from, laneX(trunk), nameX, targetY);
+        routes.set(entry.key, {
+          d: `${into}H${bayX}`,
+          pill: { x: nameX, y: targetY - PILL.height / 2, ...PILL_SIZE },
+        });
+      }
+      continue;
+    }
     if (item.kind === "target") {
       nodes.set(item.targetId, { x: bayX, y: itemY, ...size });
       for (const entry of item.entries) {
@@ -1713,7 +1796,9 @@ function layoutFleetGraphAt(
     columns: [
       { id: "client", x: 0 },
       ...(column.length > 0 ? [{ id: "environments" as const, x: cardX }] : []),
-      ...(placed.length > 0 ? [{ id: "targets" as const, x: bayX }] : []),
+      ...(placed.some(({ item }) => item.kind !== "hop")
+        ? [{ id: "targets" as const, x: bayX }]
+        : []),
     ],
     width,
     height,

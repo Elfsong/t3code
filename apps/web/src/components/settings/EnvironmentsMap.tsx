@@ -66,6 +66,7 @@ import { peerLinkEnvironment, peerLinkListsAtom, usePeerLinkHosts } from "~/stat
 import { formatEnvironmentQueryError } from "~/state/query";
 import { relayEnvironmentDiscovery } from "~/state/relay";
 import { preparedConnectionsAtom, useEnvironmentsWithScope } from "~/state/session";
+import { useMachineSpecs } from "~/state/forkMachineSpecs";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { accessConfig } from "../auth/ConnectAgentSurface";
 import { connectionPhaseDotClassName } from "../ConnectionStatusDot";
@@ -122,6 +123,7 @@ import {
   zoomFleetView,
   nextFleetNode,
 } from "./environmentsMap.logic";
+import { gpuWorkerRouteHosts } from "./ForkGpuWorkers.logic";
 import {
   AccessMeter,
   accessLevel,
@@ -302,6 +304,7 @@ function useFleetGraph() {
   });
   const machineById = new Map(machines.map((machine) => [machine.environmentId, machine]));
   const listByHost = new Map(hosts.map((host, index) => [host.environmentId, lists[index]]));
+  const gpuWorkerHosts = gpuWorkerRouteHosts(environments);
   const inputs = environments.map((environment, index): FleetEnvironmentInput => {
     const list = listByHost.get(environment.environmentId);
     const connected = environment.connection.phase === "connected";
@@ -313,14 +316,19 @@ function useFleetGraph() {
       machine: machineById.get(environment.environmentId)?.machine ?? null,
       phase: environment.connection.phase,
       enabled: environment.entry.enabled,
-      routes: connectionRoutes(environment.entry).map((route) => ({
-        id: connectionRouteId(route.target),
-        kind: connectionRouteKind(route),
-        ...(connectionRouteKind(route) === "tailnet" &&
-        routeHttpBaseUrl(route)?.startsWith("https:") === true
-          ? { label: connectionRouteLabelText(route, m) }
-          : {}),
-      })),
+      routes: connectionRoutes(environment.entry).map((route) => {
+        const id = connectionRouteId(route.target);
+        const via = gpuWorkerHosts.get(environment.environmentId)?.get(id);
+        return {
+          id,
+          kind: connectionRouteKind(route),
+          ...(via === undefined ? {} : { via }),
+          ...(connectionRouteKind(route) === "tailnet" &&
+          routeHttpBaseUrl(route)?.startsWith("https:") === true
+            ? { label: connectionRouteLabelText(route, m) }
+            : {}),
+        };
+      }),
       activeRouteId: active === null ? null : connectionRouteId(active.target),
       refusedRouteIds: environment.refusedRouteIds,
       offersLinks,
@@ -1400,6 +1408,7 @@ const FleetScene = memo(function FleetScene({
       environment,
     ]),
   );
+  const machineSpecs = useMachineSpecs(environments);
   const links = graph.edges.filter(isLinkEdge);
   const pairs = fleetTwoWayLinks(graph);
   const labelOf = (id: string) => nodeById.get(id)?.label ?? "";
@@ -2218,7 +2227,12 @@ const FleetScene = memo(function FleetScene({
                       : "text-muted-foreground",
                   )}
                 >
-                  {status}
+                  {
+                    // T4 fork: a reachable machine shows its size in place of its link state.
+                    (node.phase === "connected" && node.outgoing !== "error"
+                      ? machineSpecs.get(node.environmentId)
+                      : undefined) ?? status
+                  }
                 </span>
               </span>
             </button>

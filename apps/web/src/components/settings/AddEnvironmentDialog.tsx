@@ -117,6 +117,8 @@ export function AddEnvironmentDialog({
         continue;
       }
       const target = profile.value.target;
+      // T4 fork: a saved GPU worker does not make its SSH host a saved environment.
+      if (target.hop !== undefined) continue;
       keys.add(target.alias);
       keys.add(formatDesktopSshTarget(target));
     }

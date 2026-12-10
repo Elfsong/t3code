@@ -13,6 +13,7 @@ import {
   DesktopSshEnvironmentEnsureInputSchema,
   DesktopSshEnvironmentEnsureResultSchema,
   DesktopSshEnvironmentTargetSchema,
+  DesktopSshHostInventorySchema,
   DesktopSshHttpBaseUrlInputSchema,
   DesktopSshPasswordPromptCancelledType,
   DesktopSshPasswordPromptResolutionInputSchema,
@@ -127,6 +128,16 @@ export const resolveSshHost = DesktopIpc.makeIpcMethod({
   handler: Effect.fn("desktop.ipc.sshEnvironment.resolveHost")(function* (alias) {
     const sshEnvironment = yield* DesktopSshEnvironment.DesktopSshEnvironment;
     return yield* sshEnvironment.resolveHost(alias);
+  }),
+});
+
+export const inspectSshHost = DesktopIpc.makeIpcMethod({
+  channel: IpcChannels.INSPECT_SSH_HOST_CHANNEL,
+  payload: DesktopSshEnvironmentTargetSchema,
+  result: DesktopSshHostInventorySchema,
+  handler: Effect.fn("desktop.ipc.sshEnvironment.inspectHost")(function* (target) {
+    const sshEnvironment = yield* DesktopSshEnvironment.DesktopSshEnvironment;
+    return yield* sshEnvironment.inspectHost(target);
   }),
 });
 

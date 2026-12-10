@@ -33,6 +33,8 @@ import {
 import * as Cause from "effect/Cause";
 
 import { isPinnedSectionBoundary } from "../../hooks/useEnvironmentPin";
+import { ForkGpuWorkerRows } from "./ForkGpuWorkers";
+import { nestGpuWorkers } from "./ForkGpuWorkers.logic";
 import { isLocalEnvironmentDisabled } from "../../localEnvironment";
 import {
   applyWslEnableSelection,
@@ -305,7 +307,11 @@ function ConnectionsSettingsContent({
   const listedEnvironments = savedEnvironments.filter(
     (environment) => !isDesktopLocalConnectionTarget(environment.entry.target),
   );
-  const hasPinnedListedEnvironments = listedEnvironments.some((environment) => environment.pinned);
+  const { topLevel: topLevelEnvironments, workersByHost: gpuWorkersByHost } =
+    nestGpuWorkers(listedEnvironments);
+  const hasPinnedListedEnvironments = topLevelEnvironments.some(
+    (environment) => environment.pinned,
+  );
   const savedUpdateStates = useAtomValue(
     environmentUpdateStatesAtom(
       environmentIdsKey(savedEnvironments.map(({ environmentId }) => environmentId)),
@@ -1286,6 +1292,23 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
   );
 
   const accessServerConfig = accessEnvironment?.serverConfig ?? null;
+  const renderGpuWorkers = (host: EnvironmentPresentation) => (
+    <ForkGpuWorkerRows
+      host={host}
+      saved={gpuWorkersByHost.get(host.environmentId) ?? []}
+      renderSaved={(worker) => (
+        <SavedBackendListRow
+          key={worker.environmentId}
+          environment={worker}
+          removingEnvironmentId={removingSavedEnvironmentId}
+          onSetEnabled={handleSetSavedBackendEnabled}
+          onSetPinned={handleSetEnvironmentPinned}
+          onRemove={handleRemoveSavedBackend}
+          onAddRoute={openAddRoute}
+        />
+      )}
+    />
+  );
   const renameDialog = renameEnvironment ? (
     <RenameEnvironmentDialog
       open
@@ -1764,8 +1787,8 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
                 </DialogTitle>
                 <DialogDescription>
                   <T>
-                    T4 will restart the local backend with Tailscale Serve enabled and ask
-                    Tailscale to proxy HTTPS traffic to this backend.
+                    T4 will restart the local backend with Tailscale Serve enabled and ask Tailscale
+                    to proxy HTTPS traffic to this backend.
                   </T>
                 </DialogDescription>
               </DialogHeader>
@@ -1902,16 +1925,18 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
               listedEnvironments.some(
                 (listed) => listed.environmentId === environment.environmentId,
               ) ? (
-                <SavedBackendListRow
-                  key={environment.environmentId}
-                  environment={environment}
-                  initialRoutesOpen
-                  removingEnvironmentId={removingSavedEnvironmentId}
-                  onSetEnabled={handleSetSavedBackendEnabled}
-                  onSetPinned={handleSetEnvironmentPinned}
-                  onRemove={handleRemoveSavedBackend}
-                  onAddRoute={openAddRoute}
-                />
+                <Fragment key={environment.environmentId}>
+                  <SavedBackendListRow
+                    environment={environment}
+                    initialRoutesOpen
+                    removingEnvironmentId={removingSavedEnvironmentId}
+                    onSetEnabled={handleSetSavedBackendEnabled}
+                    onSetPinned={handleSetEnvironmentPinned}
+                    onRemove={handleRemoveSavedBackend}
+                    onAddRoute={openAddRoute}
+                  />
+                  {renderGpuWorkers(environment)}
+                </Fragment>
               ) : null
             }
             renderConnectMachine={(environmentId) => (
@@ -1924,11 +1949,15 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
           />
         ) : (
           <>
-            {listedEnvironments.map((environment, index) => {
+            {topLevelEnvironments.map((environment, index) => {
               const showPinnedHeading = hasPinnedListedEnvironments && index === 0;
               const showOtherHeading =
                 hasPinnedListedEnvironments &&
-                isPinnedSectionBoundary(listedEnvironments, index, (candidate) => candidate.pinned);
+                isPinnedSectionBoundary(
+                  topLevelEnvironments,
+                  index,
+                  (candidate) => candidate.pinned,
+                );
               return (
                 <Fragment key={environment.environmentId}>
                   {showPinnedHeading ? (
@@ -1949,6 +1978,7 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
                     onRemove={handleRemoveSavedBackend}
                     onAddRoute={openAddRoute}
                   />
+                  {renderGpuWorkers(environment)}
                 </Fragment>
               );
             })}

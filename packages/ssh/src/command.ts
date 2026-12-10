@@ -1,4 +1,4 @@
-import type { DesktopSshEnvironmentTarget } from "@t3tools/contracts";
+import type { DesktopSshEnvironmentTarget, DesktopSshHop } from "@t3tools/contracts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Digest from "effect/crypto/Digest";
 import * as Duration from "effect/Duration";
@@ -76,7 +76,72 @@ export function parseSshResolveOutput(alias: string, stdout: string): DesktopSsh
 }
 
 export function targetConnectionKey(target: DesktopSshEnvironmentTarget): string {
-  return `${target.alias}\u0000${target.hostname}\u0000${target.username ?? ""}\u0000${target.port ?? ""}`;
+  const host = `${target.alias}\u0000${target.hostname}\u0000${target.username ?? ""}\u0000${target.port ?? ""}`;
+  const { hop } = target;
+  return hop === undefined
+    ? host
+    : `${host}\u0000hop\u0000${hop.username}@${hop.hostname}\u0000${hop.port}\u0000${hop.serverHome}`;
+}
+
+/** The server home's directory name under the remote $HOME. */
+export function remoteServerHomeName(target: DesktopSshEnvironmentTarget): string {
+  return target.hop?.serverHome ?? ".t3";
+}
+
+// Every hop field is written into a command line the SSH host's shell reads.
+const HOP_HOSTNAME = /^[A-Za-z0-9][A-Za-z0-9.:_-]*$/u;
+const HOP_NAME = /^[A-Za-z0-9._][A-Za-z0-9._-]*$/u;
+
+function invalidHopReason(hop: DesktopSshHop): string | null {
+  if (!HOP_HOSTNAME.test(hop.hostname)) return "SSH hop host is not a plain host name or address.";
+  if (!HOP_NAME.test(hop.username)) return "SSH hop user name is invalid.";
+  if (!Number.isInteger(hop.port) || hop.port < 1 || hop.port > 65_535) {
+    return "SSH hop port must be between 1 and 65535.";
+  }
+  // The hop shares the host's disk, where `.t3` is the host's own server home.
+  if (!HOP_NAME.test(hop.serverHome) || [".", "..", ".t3"].includes(hop.serverHome)) {
+    return "SSH hop server home is invalid.";
+  }
+  return null;
+}
+
+/**
+ * The command the SSH host runs to reach the hop. It signs in as the host does, and like
+ * `mlx worker login` it skips host key checks: workers are short-lived pods whose address is reused.
+ */
+export function hopSshArgs(hop: DesktopSshHop, options: ReadonlyArray<string> = []): string[] {
+  return [
+    "ssh",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "StrictHostKeyChecking=no",
+    "-o",
+    "UserKnownHostsFile=/dev/null",
+    "-o",
+    "LogLevel=ERROR",
+    "-o",
+    "ConnectTimeout=10",
+    "-o",
+    "ServerAliveInterval=15",
+    "-o",
+    "ServerAliveCountMax=3",
+    ...options,
+    "-p",
+    String(hop.port),
+    "--",
+    `${hop.username}@${hop.hostname}`,
+  ];
+}
+
+/** ssh joins a remote command with spaces for the remote shell, so the hop's is quoted once more. */
+function remoteCommandThroughHop(
+  target: DesktopSshEnvironmentTarget,
+  remoteCommandArgs: ReadonlyArray<string>,
+): ReadonlyArray<string> {
+  return target.hop === undefined || remoteCommandArgs.length === 0
+    ? remoteCommandArgs
+    : [...hopSshArgs(target.hop), shellSingleQuote(remoteCommandArgs.join(" "))];
 }
 
 export const remoteStateKey = Effect.fn("ssh/command.remoteStateKey")(function* (
@@ -94,6 +159,10 @@ function buildSshHostSpec(target: DesktopSshEnvironmentTarget): string {
   const destination = target.alias.trim() || target.hostname.trim();
   if (destination.length === 0) {
     throw new Error("SSH target is missing its alias/hostname.");
+  }
+  const hopReason = target.hop === undefined ? null : invalidHopReason(target.hop);
+  if (hopReason !== null) {
+    throw new Error(hopReason);
   }
   return target.username ? `${target.username}@${destination}` : destination;
 }
@@ -231,6 +300,12 @@ export function sshTargetLogFields(target: DesktopSshEnvironmentTarget) {
     hostname: target.hostname,
     username: target.username,
     port: target.port,
+    ...(target.hop === undefined
+      ? {}
+      : {
+          hop: `${target.hop.username}@${target.hop.hostname}:${target.hop.port}`,
+          serverHome: target.hop.serverHome,
+        }),
   };
 }
 
@@ -276,7 +351,7 @@ const runSshCommandInScope = Effect.fn("ssh/command.runSshCommand.inScope")(func
     ...(input.preHostArgs ?? []),
     "--",
     hostSpec,
-    ...(input.remoteCommandArgs ?? []),
+    ...remoteCommandThroughHop(target, input.remoteCommandArgs ?? []),
   ];
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const sshCommand = yield* resolveSshCommand;

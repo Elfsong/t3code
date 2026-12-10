@@ -51,7 +51,12 @@ export function environmentTransportLabel(
     Option.isSome(entry.profile) &&
     entry.profile.value._tag === "SshConnectionProfile"
   ) {
-    return `SSH ${formatDesktopSshTarget(entry.profile.value.target)}`;
+    const { target } = entry.profile.value;
+    return target.hop === undefined
+      ? `SSH ${formatDesktopSshTarget(target)}`
+      : resolve(
+          msg`SSH ${{ worker: formatDesktopSshTarget({ ...target.hop, alias: "" }) }} via ${{ host: target.alias }}`,
+        );
   }
   return environment.displayUrl ?? resolve(msg("Remote link"));
 }
