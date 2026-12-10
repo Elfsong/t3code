@@ -585,7 +585,17 @@ export const make = Effect.gen(function* () {
       if (!(yield* encryptionAvailable)) {
         return Option.none<string>();
       }
-      return yield* decryptDocument(document.value);
+      const decrypted = yield* decryptDocument(document.value);
+      if (Option.isSome(decrypted)) return decrypted;
+      const migrated = yield* ForkCatalogImport.decryptWithT3Key(
+        yield* decodeSecretBytes(catalogPath, document.value.document.encryptedCatalog),
+      ).pipe(
+        Effect.flatMap(Effect.fromOption),
+        Effect.tap(decodeRuntimeConnectionCatalogDocumentJson),
+        Effect.option,
+      );
+      if (Option.isSome(migrated)) yield* writeCatalog(migrated.value);
+      return migrated;
     }).pipe(Effect.withSpan("desktop.connectionCatalogStore.get")),
     set: Effect.fn("desktop.connectionCatalogStore.set")(function* (catalog) {
       if (!(yield* encryptionAvailable)) {
