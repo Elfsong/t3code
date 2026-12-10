@@ -2833,7 +2833,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
     afterPack: (yield* Path.Path).join(yield* RepoRoot, "scripts/prepare-server-compile-cache.cjs"),
     appId: DESKTOP_APP_ID,
     productName: resolveDesktopProductName(version),
-    artifactName: `T4-\${version}-t4.${forkBuild.build}-\${arch}.\${ext}`,
+    artifactName: `T4-v${forkBuild.build}.\${ext}`,
     electronLanguages: [...DESKTOP_ELECTRON_LANGUAGES],
     // runAsNode stays on: the app starts its server, helpers and the `t3` shim by running this
     // binary as Node, and that mode still accepts inspector flags.
@@ -2898,7 +2898,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       target: target === "dmg" ? [target, "zip"] : [target],
       icon: "icon.icns",
       // What Finder shows; the app itself keeps the upstream version (see fork/package.mjs).
-      bundleShortVersion: `${version}-t4.${forkBuild.build}`,
+      bundleShortVersion: `v${forkBuild.build}`,
       category: "public.app-category.developer-tools",
       extendInfo: {
         // macOS 26 offers Messages/Mail codes in every text field unless opted out.
@@ -2955,7 +2955,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
   if (platform === "mac" && target === "dmg") {
     buildConfig.dmg = {
       // Finder caches DMG backgrounds by volume name; give each installer its own.
-      title: `${resolveDesktopProductName(version)} ${version}-t4.${forkBuild.build} Installer`,
+      title: `T4 v${forkBuild.build}`,
       background: `dmg/dmg-background-${updateChannel}.png`,
       window: {
         width: 640,

@@ -99,7 +99,7 @@ export const make = Effect.gen(function* () {
     );
     yield* electronApp.setAboutPanelOptions({
       applicationName: environment.displayName,
-      applicationVersion: `${environment.appVersion}-t4.${forkBuild.build}`,
+      applicationVersion: `v${forkBuild.build}`,
       version: Option.getOrElse(commitHash, () => "unknown"),
       credits: FORK_NOTICE,
     });
