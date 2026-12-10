@@ -1,27 +1,17 @@
 <p align="center">
-  <a href="https://t3.codes">
-    <img src="./assets/prod/t3-black-web-icon-192x192.png" width="80" height="80" alt="T3 Code logo" />
-  </a>
+  <img src="./assets/prod/t3-black-web-icon-192x192.png" width="80" height="80" alt="T4 logo" />
 </p>
 
-<h1 align="center">T3 Code</h1>
+<h1 align="center">T4</h1>
 
-<p align="center">The open-source control plane for coding agents.</p>
+<p align="center">An unofficial fork of T3 Code.</p>
 
-<p align="center">
-  <a href="https://t3.codes/download"><strong>Download</strong></a> ·
-  <a href="https://apps.apple.com/us/app/t3-code-remote-claude-more/id6787819824">iOS</a> ·
-  <a href="https://play.google.com/store/apps/details?id=com.t3tools.t3code">Android</a> ·
-  <a href="https://app.t3.codes">Web</a> ·
-  <a href="./docs/README.md">Docs</a> ·
-  <a href="https://discord.gg/jn4EGJjrvv">Discord</a>
-</p>
-
-<p align="center">
-  <a href="https://t3.codes">
-    <img src="./.github/readme/hero.webp" width="100%" alt="T3 Code on desktop with a finished Claude thread, next to the phone app asking to approve a command from Codex" />
-  </a>
-</p>
+> [!IMPORTANT]
+> **T4 is an unofficial fork based on the [T3 Code](https://github.com/pingdotgg/t3code) source code.** It is not affiliated with, endorsed by, or maintained by T3 Tools, Inc. "T3 Code" and the T3 logos are trademarks of T3 Tools, Inc. (see [TRADEMARK.md](./TRADEMARK.md)); T4 does not use them. The source code stays under the upstream [MIT License](./LICENSE).
+>
+> Links below that point to t3.codes, the app stores, or Discord are upstream's official channels, not T4's. How this fork tracks upstream is described in [fork/README.md](./fork/README.md).
+>
+> The rest of this README is upstream's and describes T3 Code.
 
 T3 Code runs the coding agents on your machine and gives them one fast interface. Start a thread at your desk, then approve the next step from your phone.
 

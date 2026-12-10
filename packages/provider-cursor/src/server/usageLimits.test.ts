@@ -2,10 +2,42 @@ import { describe, expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientResponse from "effect/http/HttpClientResponse";
-import { cursorUsageResponseToLimits, readCursorUsageLimits } from "./usageLimits.ts";
+import {
+  cursorBudgetLimits,
+  cursorUsageResponseToLimits,
+  parseCursorMonthlyBudget,
+  readCursorUsageLimits,
+} from "./usageLimits.ts";
 
 describe("Cursor usage limits", () => {
   const checkedAt = "2026-09-16T00:00:00.000Z";
+
+  it("parses the monthly budget setting", () => {
+    expect(parseCursorMonthlyBudget("1000")).toBe(1000);
+    expect(parseCursorMonthlyBudget(" 12.5 ")).toBe(12.5);
+    expect(parseCursorMonthlyBudget("")).toBeUndefined();
+    expect(parseCursorMonthlyBudget("0")).toBeUndefined();
+    expect(parseCursorMonthlyBudget(undefined)).toBeUndefined();
+  });
+
+  it("shows this cycle's spend against the monthly budget", () => {
+    const limits = cursorBudgetLimits({
+      spentUsd: 250,
+      budgetUsd: 1000,
+      response: { billingCycleStart: "1787284386000", billingCycleEnd: "1789876386000" },
+      checkedAt,
+    });
+    expect(limits.windows).toEqual([
+      {
+        id: "monthlyBudget",
+        kind: "monthly",
+        label: "Budget · $250.00 of $1,000.00",
+        usedPercent: 25,
+        resetsAt: "2026-09-20T03:53:06.000Z",
+        windowDurationMins: 43200,
+      },
+    ]);
+  });
 
   it("uses the advertised percentages and billing-cycle reset", () => {
     const limits = cursorUsageResponseToLimits(

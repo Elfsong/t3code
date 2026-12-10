@@ -262,10 +262,14 @@ function SidebarUpdateControl() {
     isDownloading,
     showCheckIcon,
   });
-  const idleTooltip =
+  const appIdleTooltip =
     !showUpdateDetails && !showCheckIcon
       ? getDesktopUpdateIdleTooltip(state, updatesDenial, messages)
       : null;
+  const idleTooltip =
+    appIdleTooltip && !canCheckForUpdate(state)
+      ? { title: gt`Check provider updates`, detail: appIdleTooltip.detail }
+      : appIdleTooltip;
   const tooltip = runsEverything
     ? everything.summary
     : showUpdateDetails
@@ -281,7 +285,8 @@ function SidebarUpdateControl() {
       ? false
       : showUpdateDetails
         ? isDesktopUpdateButtonDisabled(state)
-        : !canCheckForUpdate(state);
+        : // T4 fork: with no app update feed the button still checks provider CLIs.
+          false;
   const isInteractionDisabled = disabled || isActionPending || isRunningEverything;
   const showReleaseNotesPopover =
     !isRunningEverything && shouldUseSidebarUpdateReleaseNotesPopover(showUpdateDetails, state);
@@ -354,6 +359,13 @@ function SidebarUpdateControl() {
     if (!prefersReducedMotion) {
       setIsCheckAnimationLatched(true);
       setCheckAnimationKey((key) => key + 1);
+    }
+    if (!canCheckForUpdate(state)) {
+      setProviderCheck("button");
+      void checkProviderUpdates()
+        .finally(() => setProviderCheck(null))
+        .then(() => setIsActionPending(false));
+      return;
     }
     const appCheck = bridge
       .checkForUpdate()

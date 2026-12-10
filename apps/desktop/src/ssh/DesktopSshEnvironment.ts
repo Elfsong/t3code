@@ -95,8 +95,15 @@ export const resolveDesktopSshCliRunner = (
     };
   }
   const releaseBaseUrl = env[CLI_RELEASE_BASE_URL_ENV]?.trim() || undefined;
+  // T4 fork: an unpackaged Electron reports its own version, which names no t3 release, so dev
+  // runs fall back to the server package version. T4_SSH_SERVER_VERSION pins a released one.
+  const archiveVersion =
+    env.T4_SSH_SERVER_VERSION?.trim() ||
+    (environment.isDevelopment && environment.appVersion === process.versions.electron
+      ? serverPackageJson.version
+      : environment.appVersion);
   return {
-    archiveVersion: environment.appVersion,
+    archiveVersion,
     ...(releaseBaseUrl === undefined ? {} : { releaseBaseUrl }),
   };
 };
@@ -151,7 +158,7 @@ function toSshPasswordPromptError(
       break;
     case "DesktopSshPromptWindowUnavailableError":
     case "DesktopSshPromptPresentationError":
-      message = "T3 Code window is not available for SSH authentication.";
+      message = "T4 window is not available for SSH authentication.";
       break;
     case "DesktopSshPromptTimedOutError":
       message = `SSH authentication timed out for ${cause.destination}.`;

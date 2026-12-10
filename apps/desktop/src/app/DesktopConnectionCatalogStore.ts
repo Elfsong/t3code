@@ -29,6 +29,7 @@ import * as Schema from "effect/Schema";
 import * as ElectronSafeStorage from "../electron/ElectronSafeStorage.ts";
 import * as DesktopSavedEnvironments from "../settings/DesktopSavedEnvironments.ts";
 import * as DesktopEnvironment from "./DesktopEnvironment.ts";
+import * as ForkCatalogImport from "./ForkCatalogImport.ts";
 
 const EncryptedConnectionCatalogDocument = Schema.Struct({
   version: Schema.Literal(1),
@@ -562,12 +563,39 @@ export const make = Effect.gen(function* () {
     get: Effect.gen(function* () {
       const document = yield* readDocument(fileSystem, catalogPath);
       if (Option.isNone(document)) {
+        const pending = yield* ForkCatalogImport.readPendingImport(
+          fileSystem,
+          path,
+          environment.stateDir,
+        );
+        const importable =
+          Option.isSome(pending) && (yield* encryptionAvailable)
+            ? yield* decodeRuntimeConnectionCatalogDocumentJson(pending.value.contents).pipe(
+                Effect.as(pending),
+                Effect.orElseSucceed(() => Option.none<typeof pending.value>()),
+              )
+            : Option.none<{ readonly importPath: string; readonly contents: string }>();
+        if (Option.isSome(importable)) {
+          yield* writeCatalog(importable.value.contents);
+          yield* ForkCatalogImport.removePendingImport(fileSystem, importable.value.importPath);
+          return Option.some(importable.value.contents);
+        }
         return yield* migrateLegacyCatalog;
       }
       if (!(yield* encryptionAvailable)) {
         return Option.none<string>();
       }
-      return yield* decryptDocument(document.value);
+      const decrypted = yield* decryptDocument(document.value);
+      if (Option.isSome(decrypted)) return decrypted;
+      const migrated = yield* ForkCatalogImport.decryptWithT3Key(
+        yield* decodeSecretBytes(catalogPath, document.value.document.encryptedCatalog),
+      ).pipe(
+        Effect.flatMap(Effect.fromOption),
+        Effect.tap(decodeRuntimeConnectionCatalogDocumentJson),
+        Effect.option,
+      );
+      if (Option.isSome(migrated)) yield* writeCatalog(migrated.value);
+      return migrated;
     }).pipe(Effect.withSpan("desktop.connectionCatalogStore.get")),
     set: Effect.fn("desktop.connectionCatalogStore.set")(function* (catalog) {
       if (!(yield* encryptionAvailable)) {
