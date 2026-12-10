@@ -92,6 +92,6 @@ T3CODE_DESKTOP_REUSE_RESOURCE_MONITOR=1 node fork/package.mjs
 ```
 
 - The build needs Rust for the native resource monitor. Without it, copy `t3-resource-monitor` from an installed T3 Code app into `native/resource-monitor/target/aarch64-apple-darwin/release/` and set `T3CODE_DESKTOP_REUSE_RESOURCE_MONITOR=1`, as above.
-- Output lands in `release/` as `T4-v<build>.dmg` (earlier builds and leftovers in `release/old/`), ad-hoc signed. Other Macs will block it until you right-click → Open (or run `xattr -dr com.apple.quarantine`), because it is not notarized.
+- Output lands in `release/` as `T4-v<build>.dmg` (earlier builds and leftovers in `release/old/`), signed with your Xcode "Apple Development" certificate if you have one, otherwise ad hoc (macOS then asks for the Keychain password after every install). Other Macs will block it until you right-click → Open (or run `xattr -dr com.apple.quarantine`), because it is not notarized.
 - Each run raises the number in `fork/build.json`, which names the installer and shows in Finder and Settings → About. Commit it. The app's own version stays upstream's, since SSH environments download the `t3` release of that version.
 - With no `T3CODE_DESKTOP_UPDATE_REPOSITORY`, the app has no update feed. SSH environments download the upstream `t3` CLI release matching the package version.

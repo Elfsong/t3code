@@ -2942,7 +2942,14 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
           role: "Viewer",
         },
       ],
-      ...(signed ? { sign: path.join(repoRoot, "scripts/sign-macos.ts") } : {}),
+      ...(signed
+        ? { sign: path.join(repoRoot, "scripts/sign-macos.ts") }
+        : {
+            // fork/sign-local.mjs picks the signer; "-" only lets electron-builder call it.
+            identity: "-",
+            hardenedRuntime: false,
+            sign: path.join(repoRoot, "fork/sign-local.mjs"),
+          }),
       ...(macPasskeySigning
         ? {
             entitlements: macPasskeySigning.entitlementsPath,
