@@ -138,7 +138,7 @@ const TARGETED = {
     ['const DESKTOP_APP_ID = "com.t3tools.t3code";', `const DESKTOP_APP_ID = "${BUNDLE_ID}";`],
     // Electron names its macOS keychain item after the packaged app's package name.
     ['name: "t3code",\n    version: appVersion,', 'name: "t4",\n    version: appVersion,'],
-    ['artifactName: "T3-Code-${version}-${arch}.${ext}"', 'artifactName: "T4-${version}-${arch}.${ext}"'],
+    ['artifactName: "T3-Code-${version}-${arch}.${ext}"', 'artifactName: `T4-\\${version}-t4.${forkBuild.build}-\\${arch}.\\${ext}`'],
     ['"T3-Code-Nightly-${arch}.${ext}" : "T3-Code-${arch}.${ext}"', '"T4-Nightly-${arch}.${ext}" : "T4-${arch}.${ext}"'],
   ],
   "apps/desktop/scripts/electron-launcher.mjs": [

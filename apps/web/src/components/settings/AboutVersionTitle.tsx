@@ -1,10 +1,14 @@
 import { msg, T, useGT } from "gt-react";
 
+import forkBuild from "../../../../../fork/build.json" with { type: "json" };
 import { APP_VERSION } from "../../branding";
 import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
 import { InlineButton } from "../ui/button";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+
+// The real version stays upstream's: remote servers are matched and updated by it.
+const T4_VERSION = `${APP_VERSION}-t4.${forkBuild.build}`;
 
 export function AboutVersionTitle() {
   const gt = useGT();
@@ -35,10 +39,10 @@ export function AboutVersionTitle() {
           render={
             <InlineButton
               tone="muted"
-              aria-label={gt`Copy version ${{ version: APP_VERSION }}`}
-              onClick={() => copyToClipboard(APP_VERSION, undefined)}
+              aria-label={gt`Copy version ${{ version: T4_VERSION }}`}
+              onClick={() => copyToClipboard(T4_VERSION, undefined)}
             >
-              {APP_VERSION}
+              {T4_VERSION}
             </InlineButton>
           }
           label={
