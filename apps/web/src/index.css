@@ -1991,6 +1991,12 @@ code {
   -webkit-app-region: initial;
 }
 
+/* T4: a full-screen window cannot move, and on macOS its title bar drag area
+   swallowed clicks on right panel tab close buttons. */
+[data-window-fullscreen] .drag-region {
+  -webkit-app-region: no-drag;
+}
+
 /* Keep parent scrollbar styles off iframe owners to avoid WebKit resize loops: https://webkit.org/b/324485 */
 :where(:not(iframe))::-webkit-scrollbar {
   width: var(--app-scrollbar-width);
