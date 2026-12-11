@@ -1629,14 +1629,23 @@ const FleetScene = memo(function FleetScene({
           if (geometry === undefined) return null;
           const style = ROUTE_STYLES[edge.state];
           return (
-            <path
-              key={edge.id}
-              d={geometry.d}
-              stroke="currentColor"
-              strokeWidth={style.width}
-              strokeDasharray={style.dash}
-              className={cn(style.wire, fadeLine(!routeLit(edge)))}
-            />
+            <g key={edge.id} className={cn(style.wire, fadeLine(!routeLit(edge)))}>
+              <path
+                d={geometry.d}
+                stroke="currentColor"
+                strokeWidth={style.width}
+                strokeDasharray={style.dash}
+              />
+              {/* T4: the client dials out and is never dialled back; the dot runs that way. */}
+              {edge.state === "in-use" ? (
+                <circle
+                  r="3"
+                  fill="currentColor"
+                  style={{ offsetPath: `path("${geometry.d}")` }}
+                  className="animate-route-flow motion-reduce:hidden"
+                />
+              ) : null}
+            </g>
           );
         })}
         {stacks.map((stack) => {

@@ -240,6 +240,9 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
      compositor updates discrete frames instead of every vsync. */
   --animate-status-pulse: status-pulse 2s infinite;
   --animate-status-ping: status-ping 2s infinite;
+  /* T4: a dot crosses a route in the first 40% of the cycle and then rests, so the map is
+     still most of the time. */
+  --animate-route-flow: route-flow 3s linear infinite;
   /* Stash pulses hold a highlight for 1.2s; the row then eases back over 200ms, the count snaps.
      The row alternates two identical keyframes so each stash restarts it without a remount. */
   --animate-stash-pulse-row: stash-pulse-row 1400ms;
@@ -361,6 +364,21 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     }
     100% {
       opacity: 1;
+    }
+  }
+  @keyframes route-flow {
+    0% {
+      offset-distance: 0%;
+      opacity: 0;
+    }
+    4%,
+    36% {
+      opacity: 1;
+    }
+    40%,
+    100% {
+      offset-distance: 100%;
+      opacity: 0;
     }
   }
   @keyframes step-in {
