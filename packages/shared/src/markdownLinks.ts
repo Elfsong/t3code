@@ -224,6 +224,26 @@ function looksLikeHostname(segment: string, hasPosition: boolean): boolean {
   return !hasPosition && COUNTRY_HOSTNAME_TLDS.has(lastLabel);
 }
 
+// Narrower than GENERIC_HOSTNAME_TLDS: `config.dev` and `this.app` are code far more often
+// than sites, and a wrong guess here turns code into a link.
+const BARE_LINK_TLDS = new Set(["com", "net", "org", "edu", "gov", "io", "ai"]);
+const BARE_LINK_PATTERN = /^((?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+([a-z]{2,}))(?:[/?#]\S*)?$/;
+const EMAIL_PATTERN = /^[\w.+-]+@((?:[a-z0-9-]+\.)+[a-z]{2,})$/i;
+
+/**
+ * The link an inline code span stands for, when all it holds is a web address or an email:
+ * agents often write `example.com` in backticks, which Markdown does not link.
+ */
+export function inlineCodeExternalHref(codeText: string): string | null {
+  const trimmed = codeText.trim();
+  if (trimmed.length === 0 || /\s/.test(trimmed)) return null;
+  if (/^https?:\/\/[^/\s]+\.\S+$/i.test(trimmed)) return trimmed;
+  const email = EMAIL_PATTERN.exec(trimmed);
+  if (email) return looksLikeHostname(email[1]!, false) ? `mailto:${trimmed}` : null;
+  const bare = BARE_LINK_PATTERN.exec(trimmed);
+  return bare && BARE_LINK_TLDS.has(bare[2]!) ? `https://${trimmed}` : null;
+}
+
 export function inlineCodeFilePathCandidate(codeText: string): string | null {
   const trimmed = codeText.trim();
   if (trimmed.length === 0 || trimmed.includes("`") || /[<>]/.test(trimmed)) return null;

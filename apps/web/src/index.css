@@ -2349,6 +2349,12 @@ code {
   font-size: 0.85em;
 }
 
+/* Linked code reads as a link, not as plain code that happens to be clickable. `:root` lets it
+   win over themes that recolor inline code. */
+:root .chat-markdown a:not(.chat-markdown-file-link) > code {
+  color: inherit;
+}
+
 .chat-markdown.user-message-markdown :not(pre) > code {
   background: color-mix(in srgb, var(--contrast-message-foreground) 10%, transparent);
   color: var(--contrast-message-foreground);

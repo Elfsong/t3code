@@ -11,6 +11,7 @@ import {
   extractInlineCodeSpans,
   encodeMarkdownLinkBoundaryWhitespace,
   extractMarkdownLinkHrefs,
+  inlineCodeExternalHref,
   inlineCodeFilePathCandidate,
   parseMarkdownSandboxFileLink,
 } from "@t3tools/shared/markdownLinks";
@@ -1238,6 +1239,17 @@ function MarkdownCode({
         inlineCodeFilePathCandidate(codeText) ?? codeText.trim(),
       );
     }
+    const externalHref = inlineCodeExternalHref(codeText);
+    if (externalHref) {
+      const Anchor = CHAT_MARKDOWN_COMPONENTS.a;
+      return (
+        <Anchor href={externalHref}>
+          <code {...props} className={className}>
+            {children}
+          </code>
+        </Anchor>
+      );
+    }
   }
   return (
     <code {...props} className={className}>
@@ -2198,7 +2210,8 @@ function markdownIslandOptions(state: ChatMarkdownComponentState): MarkdownIslan
           const codeText = hastPlainTextDeep(node);
           return (
             (inlineCodeFileLinkMetaByText.get(codeText.trim()) ??
-              resolveInlineCodeFileLinkMeta(codeText, cwd, imageBaseDir ?? cwd)) != null
+              resolveInlineCodeFileLinkMeta(codeText, cwd, imageBaseDir ?? cwd)) != null ||
+            inlineCodeExternalHref(codeText) !== null
           );
         }
         case "p":

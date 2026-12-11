@@ -8,6 +8,7 @@ import {
 
 import {
   INLINE_CODE_FILE_LINK_REGEX,
+  inlineCodeExternalHref,
   inlineCodeFilePathCandidate,
   isMarkdownFileLinkLabel,
   parseMarkdownFileLink,
@@ -20,6 +21,26 @@ describe("isMarkdownFileLinkLabel", () => {
     ["example.ts:12", "/repo/src/example.ts:12", true],
   ])("classifies %s for %s", (label, href, expected) => {
     expect(isMarkdownFileLinkLabel(label, href)).toBe(expected);
+  });
+});
+
+describe("inlineCodeExternalHref", () => {
+  it.each([
+    ["john-b-yang.github.io", "https://john-b-yang.github.io"],
+    ["codeclash.ai", "https://codeclash.ai"],
+    ["github.com/acme/app#readme", "https://github.com/acme/app#readme"],
+    ["https://example.dev/a?b=1", "https://example.dev/a?b=1"],
+    ["someone@stanford.edu", "mailto:someone@stanford.edu"],
+    // Code that only looks like an address stays code.
+    ["config.dev", null],
+    ["main.py", null],
+    ["README.md", null],
+    ["Effect.gen", null],
+    ["git@github.com:acme/app.git", null],
+    ["curl example.com", null],
+    ["https://", null],
+  ])("reads %s", (source, href) => {
+    expect(inlineCodeExternalHref(source)).toBe(href);
   });
 });
 
