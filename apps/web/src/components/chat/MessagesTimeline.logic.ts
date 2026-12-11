@@ -734,6 +734,15 @@ export interface StableMessagesTimelineRowsState {
   result: MessagesTimelineRow[];
 }
 
+function isMcpSignInNotice(entry: WorkLogEntry): boolean {
+  const payload = entry.structuredPayload;
+  return (
+    payload?.type === "system_notice" &&
+    payload.mcpSignIn !== undefined &&
+    payload.mcpSignIn.requested !== true
+  );
+}
+
 function workGroupId(timelineEntryId: string): string {
   return `work-group:${timelineEntryId}`;
 }
@@ -1822,7 +1831,6 @@ export function deriveMessagesTimelineRows(
         checkpoints: input.turnDiffSummaries,
         historyGaps: input.historyGaps,
         threadStartCheckpointAvailable: input.threadStartCheckpointAvailable === true,
-        unsettledRunId,
         availableRevertTurnCounts: input.availableRevertTurnCounts,
       })
     : new Map<MessageId, number>();
@@ -2270,11 +2278,25 @@ export function deriveMessagesTimelineRows(
         timelineEntry.entry.itemType === "todo_list" ||
         timelineEntry.entry.questionAnswer !== undefined
       ) {
+        const noticeEntries = [timelineEntry.entry];
+        // Sign-in notices that arrive together share a row, so one action can dismiss them all.
+        if (isMcpSignInNotice(timelineEntry.entry)) {
+          for (
+            let next = timelineEntries[index + 1];
+            next?.kind === "work" &&
+            isMcpSignInNotice(next.entry) &&
+            (next.entry.runId ?? null) === (timelineEntry.entry.runId ?? null);
+            next = timelineEntries[index + 1]
+          ) {
+            noticeEntries.push(next.entry);
+            index += 1;
+          }
+        }
         nextRows.push({
           kind: "work",
           id: timelineEntry.id,
           createdAt: timelineEntry.createdAt,
-          groupedEntries: [timelineEntry.entry],
+          groupedEntries: noticeEntries,
           isExpandedToolGroup: false,
         });
         continue;

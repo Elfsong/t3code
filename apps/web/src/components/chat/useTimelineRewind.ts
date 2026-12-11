@@ -4,7 +4,6 @@ import { m } from "~/i18n/messages";
 import type { EnvironmentThreadShell, ThreadStructure } from "@t3tools/client-runtime/state/shell";
 import type { ComposerThreadTarget } from "../../composerDraftStore";
 import type { ComposerHandleRef } from "../../composerHandleContext";
-import type { SessionPhase } from "../../types";
 import { useStableCallback } from "../../hooks/useStableCallback";
 import {
   AuthOrchestrationOperateScope,
@@ -44,7 +43,6 @@ interface TimelineRewindInput {
   readonly serverProjection: ThreadStructure | null;
   readonly activeThread: EnvironmentThreadShell | undefined;
   readonly timelineMessages: ReadonlyArray<ChatMessage>;
-  readonly phase: SessionPhase;
   readonly isSendBusy: boolean;
   readonly isRevertingCheckpoint: boolean;
   readonly supportsConversationRollback: boolean;
@@ -69,7 +67,6 @@ export function useTimelineRewind(input: TimelineRewindInput) {
     serverProjection,
     activeThread,
     timelineMessages,
-    phase,
     isSendBusy,
     isRevertingCheckpoint,
     supportsConversationRollback,
@@ -87,6 +84,9 @@ export function useTimelineRewind(input: TimelineRewindInput) {
     refresh: true,
   });
 
+  const interruptThreadTurn = useOrchestrationCommand(threadEnvironment.interruptTurn, {
+    reportFailure: false,
+  });
   const revertThreadCheckpoint = useOrchestrationCommand(threadEnvironment.revertCheckpoint, {
     reportFailure: false,
   });
@@ -130,10 +130,10 @@ export function useTimelineRewind(input: TimelineRewindInput) {
       );
       return;
     }
-    if (phase === "running" || isSendBusy) {
+    if (isSendBusy) {
       setThreadError(
         activeThread.id,
-        m(msg("Interrupt the current turn before reverting checkpoints.")),
+        m(msg("Wait for the current message to finish sending before rewinding.")),
       );
       return;
     }
@@ -158,6 +158,7 @@ export function useTimelineRewind(input: TimelineRewindInput) {
       draftTarget: composerDraftTarget,
       composerHasPendingAttachments: composerRef.current?.hasPendingAttachments() === true,
       createAssetUrl: createAttachmentAssetUrl,
+      interruptThreadTurn,
       revertThreadCheckpoint,
     });
     useComposerDraftStore.setState((store) => {

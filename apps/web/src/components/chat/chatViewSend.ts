@@ -45,6 +45,7 @@ import {
   type ComposerSendSnapshot,
   readFileAsDataUrl,
   prepareRevertedMessageAttachments,
+  waitForActiveRunToSettle,
   waitForRevertedMessage,
 } from "../ChatView.logic";
 import { readPreparedConnection } from "../../state/session";
@@ -180,6 +181,10 @@ export async function rewindToMessage(input: {
   readonly createAssetUrl: Parameters<
     typeof prepareRevertedMessageAttachments
   >[0]["createAssetUrl"];
+  readonly interruptThreadTurn?: (value: {
+    environmentId: EnvironmentId;
+    input: { threadId: ThreadId };
+  }) => Promise<AtomCommandResult<unknown, unknown>>;
   readonly revertThreadCheckpoint: (value: {
     environmentId: EnvironmentId;
     input: {
@@ -218,6 +223,18 @@ export async function rewindToMessage(input: {
         m(msg("Make room for this message's attachments in the composer before rewinding.")),
       );
     }
+    const settledProjection = input.interruptThreadTurn
+      ? await waitForActiveRunToSettle(input.routeThreadRef, async () => {
+          const result = await input.interruptThreadTurn!({
+            environmentId,
+            input: { threadId: input.threadId },
+          });
+          if (result._tag === "Failure") throw squashAtomCommandFailure(result);
+        })
+      : null;
+    const checkpoint =
+      (settledProjection ? findRevertCheckpoint(settledProjection, input.turnCount) : undefined) ??
+      input.checkpoint;
     const commandId = CommandId.make(randomUUID());
     const unrestored = await waitForRevertedMessage(
       input.routeThreadRef,
@@ -231,9 +248,9 @@ export async function rewindToMessage(input: {
             threadId: input.threadId,
             turnCount: input.turnCount,
             restoreFiles: input.restoreFiles,
-            ...(input.checkpoint === undefined
+            ...(checkpoint === undefined
               ? {}
-              : { checkpointId: input.checkpoint.id, scopeId: input.checkpoint.scopeId }),
+              : { checkpointId: checkpoint.id, scopeId: checkpoint.scopeId }),
           },
         });
         if (result._tag === "Failure") throw squashAtomCommandFailure(result);

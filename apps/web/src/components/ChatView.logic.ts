@@ -1000,6 +1000,56 @@ export function getStartedThreadModelChangeBlockReason(
   };
 }
 
+export async function waitForActiveRunToSettle(
+  threadRef: ScopedThreadRef,
+  interrupt: () => Promise<void>,
+  timeoutMs = 30_000,
+) {
+  const threadAtom = environmentThreadDetails.stateAtom(threadRef);
+  const readProjection = () => Option.getOrNull(appAtomRegistry.get(threadAtom).data);
+  const isUnsettled = (projection: ReturnType<typeof readProjection>) =>
+    projection?.runs.some(
+      (run) =>
+        run.status === "preparing" ||
+        run.status === "starting" ||
+        run.status === "running" ||
+        run.status === "waiting",
+    ) === true;
+  const initial = readProjection();
+  if (!isUnsettled(initial)) {
+    return initial;
+  }
+  return new Promise<ReturnType<typeof readProjection>>((resolve, reject) => {
+    let settled = false;
+    let accepted = false;
+    let unsubscribe = () => {};
+    let timeout: ReturnType<typeof globalThis.setTimeout> | undefined;
+    const finish = (error?: unknown) => {
+      if (settled) return;
+      settled = true;
+      if (timeout !== undefined) globalThis.clearTimeout(timeout);
+      unsubscribe();
+      if (error !== undefined) return reject(error);
+      resolve(readProjection());
+    };
+    const inspect = () => {
+      if (accepted && !isUnsettled(readProjection())) {
+        finish();
+      }
+    };
+    unsubscribe = appAtomRegistry.subscribe(threadAtom, inspect);
+    timeout = globalThis.setTimeout(() => {
+      finish(new Error(m(msg("Timed out waiting for the current turn to stop before rewinding."))));
+    }, timeoutMs);
+    Promise.resolve()
+      .then(interrupt)
+      .then(() => {
+        accepted = true;
+        inspect();
+      }, finish);
+  });
+}
+
 export async function waitForRevertedMessage(
   threadRef: ScopedThreadRef,
   turnCount: number,

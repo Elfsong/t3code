@@ -283,6 +283,7 @@
   "b6bcd5a674924f68": "Pull requests",
   "b1b6544a2908aef6": "Issues",
   "883cb1fd1467ce6f": "Usage",
+  "5fc39e81d8249875": "Environments",
   "a4656c0da1840e7b": [
     "Using ",
     ["names"],
@@ -6534,6 +6535,7 @@
   ],
   "145baffff9aafcf6": "Start a new chat to switch providers",
   "7b703205a4518826": "This thread does not support switching providers after it has started.",
+  "130301e1e83129c8": "Timed out waiting for the current turn to stop before rewinding.",
   "7b4c5b2f6a7cacd3": "The thread has changed. Select a message to rewind again.",
   "b4166372ce095fd6": "Timed out waiting for the thread to rewind.",
   "2913733011424704": [["reason"], " Start a new thread to use this model."],
@@ -6614,7 +6616,6 @@
   "98192642bb3e48bc": "Sources",
   "caa7eab3d2b45bf3": [["environment"], " is not connected."],
   "8f9283941fb0dbdb": "The selected environment is not connected.",
-  "5fc39e81d8249875": "Environments",
   "a20baba0c6f9c47f": "Connect an environment",
   "5480cdeb9795f7a1": "No connected environment can add a project",
   "abd95723403df0ca": ["New thread in ", ["project"]],
@@ -9474,6 +9475,8 @@
   "2369e92930d2d529": "Edit from here?",
   "987f9aa263ef7cfd": "Rewind chat to before this message. Your prompt and attachments return to the composer. “Revert repositories too” also undoes your own edits in this thread’s repository worktrees. Files in the project folder itself stay as they are.",
   "2028c02df18f2ccd": "Rewind chat to before this message. Your prompt and attachments return to the composer. “Revert files too” also undoes your own edits.",
+  "d1a396dc0ba2e64d": "Rewind chat to before this message. Your prompt and attachments return to the composer. Files can’t be reverted here: this thread runs in the project folder, not in its own worktree.",
+  "3463eed6d9cdadb5": "Rewind chat to before this message. Your prompt and attachments return to the composer. Files can’t be reverted here: no file snapshot is available for this point.",
   "cf29d70fe35f9529": "Revert repositories too",
   "95021203628e2378": "Revert files too",
   "c1c9ebabaa960f8c": "Revert and keep changes",
@@ -10000,6 +10003,14 @@
   "247271111f0b1553": ["Sign in to ", ["server"]],
   "44217ed844aab32e": ["Don't ask to sign in to ", ["server"], " again"],
   "7833bb766b06f6d4": "Don't ask again",
+  "55fb1ca47f770d90": [
+    "Don't ask again for all ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " servers"
+  ],
   "03266c0790a8be16": ["Signed in to ", ["server"]],
   "8cafd7a6eb935f59": [["server"], " needs a sign-in in T4"],
   "40444c5493b45927": "The agent needs this sign-in to use the server. You'll finish it in your browser.",
@@ -11611,7 +11622,7 @@
   "a94e98bb5f6ae323": "Woke from snooze",
   "cbf009f1ebed77fd": "This provider does not support reverting conversation history. Start a new thread instead.",
   "9f12d507f01db6a8": ["Reconnect ", ["environment"], " before reverting checkpoints."],
-  "994ab7ae7bbd56f2": "Interrupt the current turn before reverting checkpoints.",
+  "c1ed3b72c1a21413": "Wait for the current message to finish sending before rewinding.",
   "6742616f8bdf1698": [["title"], " fork"],
   "fdf333d770d205eb": "Failed to fork this response.",
   "9c6f5ea8d239c0b5": "The fork was created, but its thread data did not reach this client. Reconnect and try opening it from the sidebar.",
@@ -21575,6 +21586,7 @@
   "013b586a2034d312": "Restart to update",
   "bf51e139bf7b5f36": "Could not download update",
   "f2b9f0ec0a0cdd88": "Could not start update download",
+  "09f80834666668e9": "Check provider updates",
   "090e7070ddac5217": "Checking for updates…",
   "8c7ca771b5379228": "Could not update everything",
   "59872434619c8cae": [["tooltip"], ": ", ["detail"]],
@@ -22873,6 +22885,5 @@
   "8a7fde7c3ead39fc": "Review guide ready",
   "6d7f7e9d1c304fbf": "Review guide failed",
   "3c0251c48f1b09b1": "Open guide",
-  "f105ebba00bd4f07": "Could not start a review guide",
-  "09f80834666668e9": "Check provider updates"
+  "f105ebba00bd4f07": "Could not start a review guide"
 }

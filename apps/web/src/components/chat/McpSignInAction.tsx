@@ -5,7 +5,7 @@ import {
   type ThreadId,
 } from "@t3tools/contracts";
 import { useAtomValue } from "@effect/atom-react";
-import { T, useGT } from "gt-react";
+import { T, Var, useGT } from "gt-react";
 import { type KeyboardEvent } from "react";
 
 import { formatEnvironmentQueryError } from "../../state/query";
@@ -104,5 +104,40 @@ export function McpSignInAction({
       )}
       {dialog}
     </>
+  );
+}
+
+/** Turns off the sign-in notice of every server a work group lists, when it lists several. */
+export function McpSignInDismissAll({
+  environmentId,
+  servers,
+}: {
+  readonly environmentId: EnvironmentId;
+  readonly servers: ReadonlyArray<string>;
+}) {
+  const canDismiss = useEnvironmentScope(environmentId, AuthSettingsWriteScope);
+  const dismissedServers = useAtomValue(
+    serverEnvironment.settingsValueAtom(environmentId),
+  )?.dismissedMcpSignIns;
+  const updateSettings = useAtomCommand(serverEnvironment.updateSettings);
+  if (!canDismiss || dismissedServers === undefined) return null;
+  const pending = [...new Set(servers)].filter((server) => !dismissedServers.includes(server));
+  if (pending.length < 2) return null;
+
+  return (
+    <div className="ms-7 py-1 text-sm">
+      <InlineButton
+        onClick={() =>
+          void updateSettings({
+            environmentId,
+            input: { patch: { dismissedMcpSignIns: [...dismissedServers, ...pending] } },
+          })
+        }
+      >
+        <T>
+          Don't ask again for all <Var>{pending.length}</Var> servers
+        </T>
+      </InlineButton>
+    </div>
   );
 }

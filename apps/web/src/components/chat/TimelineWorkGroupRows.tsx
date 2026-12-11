@@ -66,6 +66,7 @@ import {
 } from "./TimelineWorkEntryRow.logic";
 import { formatWorkingTimerNow } from "./TimelineWorkGroupRows.logic";
 import { useMcpServerIcon } from "./McpServerIconsContext";
+import { McpSignInDismissAll } from "./McpSignInAction";
 
 export const WorkGroupSection = memo(function WorkGroupSection({
   anchorKey,
@@ -78,8 +79,18 @@ export const WorkGroupSection = memo(function WorkGroupSection({
   isExpandedToolGroup: boolean;
   displayLabel?: string | undefined;
 }) {
-  const { workspaceRoot, routeThreadKey } = use(TimelineRowCtx);
+  const { workspaceRoot, routeThreadKey, activeThreadEnvironmentId } = use(TimelineRowCtx);
   const gt = useGT();
+  const mcpSignInServers = groupedEntries.flatMap((entry) => {
+    const payload = entry.structuredPayload;
+    return payload?.type === "system_notice" && payload.mcpSignIn !== undefined
+      ? [payload.mcpSignIn.server]
+      : [];
+  });
+  const dismissAllMcpSignIns =
+    mcpSignInServers.length > 1 ? (
+      <McpSignInDismissAll environmentId={activeThreadEnvironmentId} servers={mcpSignInServers} />
+    ) : null;
   const nonEmptyEntries = groupedEntries.filter(
     (entry) => entry.itemType !== "reasoning" || workEntryIsVisibleInGroup(entry),
   );
@@ -90,13 +101,16 @@ export const WorkGroupSection = memo(function WorkGroupSection({
   }
   if (isExpandedToolGroup) {
     return (
-      <ExpandedWorkGroupEntries
-        key={`${routeThreadKey}:${anchorKey}`}
-        anchorKey={anchorKey}
-        entries={nonEmptyEntries}
-        groupedEntries={groupedEntries}
-        workspaceRoot={workspaceRoot}
-      />
+      <>
+        <ExpandedWorkGroupEntries
+          key={`${routeThreadKey}:${anchorKey}`}
+          anchorKey={anchorKey}
+          entries={nonEmptyEntries}
+          groupedEntries={groupedEntries}
+          workspaceRoot={workspaceRoot}
+        />
+        {dismissAllMcpSignIns}
+      </>
     );
   }
 
@@ -111,6 +125,7 @@ export const WorkGroupSection = memo(function WorkGroupSection({
           groupAnchorKey={anchorKey}
         />
       ))}
+      {dismissAllMcpSignIns}
     </section>
   );
 });

@@ -3372,7 +3372,6 @@ export default function ChatView(props: ChatViewProps) {
       serverProjection,
       activeThread,
       timelineMessages,
-      phase,
       isSendBusy,
       isRevertingCheckpoint,
       supportsConversationRollback,

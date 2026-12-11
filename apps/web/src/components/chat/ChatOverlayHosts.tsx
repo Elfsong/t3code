@@ -8,6 +8,7 @@ import type {
 import { rewindFileRestore } from "@t3tools/client-runtime/state/thread-repositories";
 import { useAtomValue } from "@effect/atom-react";
 import { T, Var } from "gt-react";
+import { LockIcon } from "lucide-react";
 import { Atom } from "effect/reactivity";
 
 import { appAtomRegistry } from "~/rpc/atomRegistry";
@@ -270,10 +271,22 @@ export function RevertConfirmHost(props: {
                 composer. “Revert repositories too” also undoes your own edits in this thread’s
                 repository worktrees. Files in the project folder itself stay as they are.
               </T>
-            ) : (
+            ) : fileRestore !== null ? (
               <T>
                 Rewind chat to before this message. Your prompt and attachments return to the
                 composer. “Revert files too” also undoes your own edits.
+              </T>
+            ) : props.worktreePath === null ? (
+              <T>
+                Rewind chat to before this message. Your prompt and attachments return to the
+                composer. Files can’t be reverted here: this thread runs in the project folder, not
+                in its own worktree.
+              </T>
+            ) : (
+              <T>
+                Rewind chat to before this message. Your prompt and attachments return to the
+                composer. Files can’t be reverted here: no file snapshot is available for this
+                point.
               </T>
             )}
           </AlertDialogDescription>
@@ -287,6 +300,7 @@ export function RevertConfirmHost(props: {
             disabled={fileRestore === null}
             onClick={() => confirm(true)}
           >
+            {fileRestore === null ? <LockIcon /> : null}
             {fileRestore === "repositories" ? (
               <T>Revert repositories too</T>
             ) : (
