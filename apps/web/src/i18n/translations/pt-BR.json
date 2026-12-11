@@ -23184,5 +23184,8 @@
   "e3b929b717330100": "Abrir no IDE",
   "e93be8a80630aa0b": "Entre antes de enviar",
   "4b51cbe44dee8055": "Este provedor está desconectado. Sua mensagem continua no campo de texto.",
-  "a4402a13951ce577": "Editar e reenviar"
+  "a4402a13951ce577": "Editar e reenviar",
+  "bed5714d432ebf2f": "Divida uma tarefa entre uma equipe de agentes coordenada por esta conversa",
+  "6754727a0d409494": "Adicione uma tarefa depois de /swarm",
+  "80df4ad74ebd6ce7": "Descreva o trabalho para a equipe, por exemplo: /swarm revise a documentação."
 }

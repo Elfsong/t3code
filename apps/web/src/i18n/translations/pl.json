@@ -24809,5 +24809,8 @@
   "e3b929b717330100": "Otwórz w IDE",
   "e93be8a80630aa0b": "Zaloguj się przed wysłaniem",
   "4b51cbe44dee8055": "Ten dostawca jest wylogowany. Twoja wiadomość nadal jest w polu edycji.",
-  "a4402a13951ce577": "Edytuj i wyślij ponownie"
+  "a4402a13951ce577": "Edytuj i wyślij ponownie",
+  "bed5714d432ebf2f": "Podziel zadanie między zespół agentów koordynowany przez ten wątek",
+  "6754727a0d409494": "Dodaj zadanie po /swarm",
+  "80df4ad74ebd6ce7": "Opisz pracę dla zespołu, na przykład: /swarm sprawdź dokumentację."
 }

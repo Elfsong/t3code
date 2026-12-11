@@ -291,6 +291,13 @@ export function useComposerMenuItems({
               },
             ] as const)
           : []),
+        {
+          id: "slash:swarm",
+          type: "slash-command",
+          command: "swarm",
+          label: "/swarm",
+          description: gt`Split a task across a team of agents this thread coordinates`,
+        },
         ...(freshSessionAvailable
           ? ([
               {

@@ -24,6 +24,7 @@ import {
   type ThreadId,
 } from "@t3tools/contracts";
 import { resolveUserMessagePresentation } from "@t3tools/client-runtime/user-message";
+import { swarmMessageDisplayText } from "@t3tools/shared/swarm";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowUpIcon,
@@ -161,7 +162,7 @@ export function QueuedRunsControl({
       startsOwnTurn: queued[serverIndex]!.startsOwnTurn,
       stopBlocksPromotion: queued[serverIndex]!.stopBlocksPromotion,
       serverIndex,
-      text,
+      text: swarmMessageDisplayText(text),
       // A guest's message keeps the guest's words; the owner can cancel it, not rewrite it.
       editable: context?.guest === undefined,
       attachments,
@@ -183,7 +184,7 @@ export function QueuedRunsControl({
       startsOwnTurn: false,
       stopBlocksPromotion: false,
       serverIndex: null,
-      text: message.text,
+      text: swarmMessageDisplayText(message.text),
       editable: true,
       attachments: [] as ReadonlyArray<ContractChatAttachment>,
       thumbnails: (message.attachments ?? []).filter(isImageAttachment),

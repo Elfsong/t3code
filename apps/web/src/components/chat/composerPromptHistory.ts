@@ -1,4 +1,5 @@
 import { resolveUserMessagePresentation } from "@t3tools/client-runtime/user-message";
+import { swarmMessageDisplayText } from "@t3tools/shared/swarm";
 import {
   EnvironmentContextRecord,
   type OrchestrationMessageContext,
@@ -166,7 +167,7 @@ export function recallComposerMessage(
   const prompt = restoreTrailingTokenSpace(
     replaceComposerContextReferences(
       recallableComposerPrompt(
-        message.text,
+        swarmMessageDisplayText(message.text),
         new Set([
           ...[...threadRecords, ...environmentRecords].map((record) => record.contextId),
           ...attachmentChips.keys(),

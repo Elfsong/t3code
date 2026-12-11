@@ -23247,5 +23247,8 @@
   "e3b929b717330100": "In IDE öffnen",
   "e93be8a80630aa0b": "Vor dem Senden anmelden",
   "4b51cbe44dee8055": "Dieser Anbieter ist abgemeldet. Deine Nachricht ist noch im Eingabefeld.",
-  "a4402a13951ce577": "Bearbeiten und erneut senden"
+  "a4402a13951ce577": "Bearbeiten und erneut senden",
+  "bed5714d432ebf2f": "Eine Aufgabe auf ein Team von Agenten aufteilen, das dieser Thread koordiniert",
+  "6754727a0d409494": "Nach /swarm eine Aufgabe angeben",
+  "80df4ad74ebd6ce7": "Beschreibe die Arbeit für das Team, zum Beispiel: /swarm prüfe die Doku."
 }

@@ -3,6 +3,7 @@ import { msg } from "gt-react";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { m } from "~/i18n/messages";
 import { isClearComposerCommand, parseSideChatCommand } from "@t3tools/shared/composerTrigger";
+import { buildSwarmMessage, parseSwarmCommand } from "@t3tools/shared/swarm";
 import { readWorktreeBaseBranch } from "../../worktreeRepositoryChoiceStore";
 import { armFreshSession, disarmFreshSession, readFreshSessionArm } from "./freshSessionArms";
 import {
@@ -838,11 +839,26 @@ export function useComposerSend(input: ComposerSendInput) {
       });
     // A direct "send annotation" writes the draft and sends in the same tick; the reference
     // must be in the text now, not after the next render.
+    const swarmCommand = directAnnotation ? null : parseSwarmCommand(promptAtSend);
+    if (swarmCommand?.task === "") {
+      toastManager.add(
+        stackedThreadToast({
+          type: "warning",
+          title: m(msg("Add a task after /swarm")),
+          description: m(
+            msg("Describe the work for the team, for example: /swarm audit the docs."),
+          ),
+        }),
+      );
+      return;
+    }
     const draftPrompt = directAnnotation
       ? ensureInlineContextReferences(promptAtSend, [
           previewAnnotationContextReference(directAnnotation.annotation),
         ])
-      : promptAtSend;
+      : swarmCommand
+        ? buildSwarmMessage(swarmCommand.task)
+        : promptAtSend;
     const replyTo =
       useComposerDraftStore.getState().getComposerDraft(composerDraftTarget)?.replyTo ?? null;
     const promptForSend = withReplyReference(draftPrompt, replyTo);

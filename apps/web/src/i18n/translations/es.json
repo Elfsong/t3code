@@ -23172,5 +23172,8 @@
   "e3b929b717330100": "Abrir en IDE",
   "e93be8a80630aa0b": "Inicia sesión antes de enviar",
   "4b51cbe44dee8055": "Este proveedor no tiene la sesión iniciada. Tu mensaje sigue en el editor.",
-  "a4402a13951ce577": "Editar y reenviar"
+  "a4402a13951ce577": "Editar y reenviar",
+  "bed5714d432ebf2f": "Reparte una tarea entre un equipo de agentes que coordina este hilo",
+  "6754727a0d409494": "Añade una tarea después de /swarm",
+  "80df4ad74ebd6ce7": "Describe el trabajo para el equipo, por ejemplo: /swarm revisa la documentación."
 }

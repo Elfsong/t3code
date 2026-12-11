@@ -23021,5 +23021,8 @@
   "e3b929b717330100": "Öppna i IDE",
   "e93be8a80630aa0b": "Logga in innan du skickar",
   "4b51cbe44dee8055": "Den här leverantören är utloggad. Ditt meddelande finns kvar i skrivfältet.",
-  "a4402a13951ce577": "Redigera och skicka igen"
+  "a4402a13951ce577": "Redigera och skicka igen",
+  "bed5714d432ebf2f": "Dela upp en uppgift på ett team av agenter som den här tråden samordnar",
+  "6754727a0d409494": "Lägg till en uppgift efter /swarm",
+  "80df4ad74ebd6ce7": "Beskriv arbetet för teamet, till exempel: /swarm granska dokumentationen."
 }

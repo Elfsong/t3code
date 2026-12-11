@@ -23287,5 +23287,8 @@
   "e3b929b717330100": "Ouvrir dans l’IDE",
   "e93be8a80630aa0b": "Connectez-vous avant d’envoyer",
   "4b51cbe44dee8055": "Ce fournisseur est déconnecté. Votre message est toujours dans la zone de saisie.",
-  "a4402a13951ce577": "Modifier et renvoyer"
+  "a4402a13951ce577": "Modifier et renvoyer",
+  "bed5714d432ebf2f": "Répartir une tâche entre une équipe d'agents coordonnée par ce fil",
+  "6754727a0d409494": "Ajoutez une tâche après /swarm",
+  "80df4ad74ebd6ce7": "Décrivez le travail pour l'équipe, par exemple : /swarm audite la documentation."
 }

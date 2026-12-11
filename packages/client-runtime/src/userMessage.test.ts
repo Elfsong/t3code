@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { ComposerContextId, GuestMessageId } from "@t3tools/contracts";
 
+import { buildSwarmMessage, parseSwarmCommand } from "@t3tools/shared/swarm";
 import { resolveUserMessageFileCards, resolveUserMessagePresentation } from "./userMessage.ts";
 
 describe("resolveUserMessageFileCards", () => {
@@ -89,5 +90,15 @@ describe("resolveUserMessagePresentation", () => {
         },
       }),
     ).toEqual({ text: "Why?", attribution: "guest", scheduledTaskId: undefined, guestName: "Sam" });
+  });
+
+  it("shows a swarm message as the command the user typed", () => {
+    const text = buildSwarmMessage("audit the docs\n\n---\n\nand the README");
+    expect(text.length).toBeGreaterThan(2000);
+    expect(resolveUserMessagePresentation({ role: "user", createdBy: "user", text }).text).toBe(
+      "/swarm audit the docs\n\n---\n\nand the README",
+    );
+    expect(parseSwarmCommand("/swarm   audit the docs ")).toEqual({ task: "audit the docs" });
+    expect(parseSwarmCommand("/swarms x")).toBeNull();
   });
 });
