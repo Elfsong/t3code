@@ -28,7 +28,8 @@ import { videoMimeType } from "@t3tools/shared/video";
 export { videoMimeType } from "@t3tools/shared/video";
 
 export type SessionPhase = "disconnected" | "connecting" | "ready" | "running";
-export const DEFAULT_RUNTIME_MODE: RuntimeMode = "full-access";
+// T4 starts threads in Auto; upstream starts them in Full access.
+export const DEFAULT_RUNTIME_MODE: RuntimeMode = "auto";
 
 export const DEFAULT_INTERACTION_MODE: ProviderInteractionMode = "default";
 export const DEFAULT_THREAD_TERMINAL_HEIGHT = 280;
