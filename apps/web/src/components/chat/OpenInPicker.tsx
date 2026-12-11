@@ -197,7 +197,7 @@ export const OpenInPicker = memo(function OpenInPicker({
               }
               key={value}
               onClick={() => {
-                if (presentation === "menu") {
+                if (presentation === "menu" || isPanel) {
                   void openInEditor(value);
                 } else {
                   setPreferredEditor(value);
@@ -252,6 +252,26 @@ export const OpenInPicker = memo(function OpenInPicker({
           <MenuSubPopup>{editorItems}</MenuSubPopup>
         </MenuSub>
       </>
+    );
+  }
+
+  // T4: the panel has one row that lists the editors; picking one opens it.
+  if (isPanel) {
+    return (
+      <Menu open={menuOpen} onOpenChange={setMenuOpen}>
+        <MenuTrigger disabled={isHostEditorDenied} render={<ThreadDetailsControl part="select" />}>
+          <SquareArrowOutUpRightIcon
+            aria-hidden="true"
+            className={THREAD_DETAILS_PANEL_ICON_CLASS}
+          />
+          <span className={cn("min-w-0 truncate", THREAD_DETAILS_PANEL_LABEL_CLASS)}>
+            <T>Open in IDE</T>
+          </span>
+        </MenuTrigger>
+        <MenuPopup align="start" className="w-(--anchor-width)">
+          {editorItems}
+        </MenuPopup>
+      </Menu>
     );
   }
 
