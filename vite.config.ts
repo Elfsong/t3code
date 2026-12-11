@@ -383,6 +383,8 @@ export default defineConfig({
       {
         files: [
           "apps/web/src/components/settings/AuthorizedClientsSettings.tsx",
+          // T4 fork: reads what a session's device says about itself, not an RPC client.
+          "apps/web/src/components/settings/environmentsMap.logic.ts",
           "apps/mobile/src/features/updates/app-updates.ts",
           "apps/web/src/components/device/DevicePhoneViewport.tsx",
           "apps/web/src/components/device/DeviceDuoViewport.tsx",

@@ -14,21 +14,31 @@ import {
 } from "@t3tools/client-runtime/link-request";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import type { PeerLinkHealth } from "@t3tools/client-runtime/state/peerLinks";
-import { AuthAccessWriteScope, type EnvironmentId } from "@t3tools/contracts";
+import {
+  AuthAccessReadScope,
+  AuthAccessWriteScope,
+  type AuthClientMetadataDeviceType,
+  type EnvironmentId,
+} from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
+import { AsyncResult } from "effect/reactivity";
 import { useGT, useMessages, plural, part, n } from "gt-react";
 import {
   AppWindowIcon,
   ArrowUpDownIcon,
+  BotIcon,
   CheckIcon,
   CircleHelpIcon,
   CloudIcon,
   GlobeIcon,
   MaximizeIcon,
   MinusIcon,
+  MonitorIcon,
   PlusIcon,
   SearchIcon,
+  SmartphoneIcon,
+  TabletIcon,
   TriangleAlertIcon,
   UnfoldVerticalIcon,
   FoldVerticalIcon,
@@ -61,7 +71,8 @@ import {
   useRelayEnvironmentDiscovery,
   useRetainedRelayEnvironments,
 } from "~/state/environments";
-import { environmentIdsKey } from "~/state/environmentAtomList";
+import { authEnvironment } from "~/state/auth";
+import { environmentAtomList, environmentIdsKey } from "~/state/environmentAtomList";
 import { peerLinkEnvironment, peerLinkListsAtom, usePeerLinkHosts } from "~/state/peerLinks";
 import { formatEnvironmentQueryError } from "~/state/query";
 import { relayEnvironmentDiscovery } from "~/state/relay";
@@ -81,6 +92,7 @@ import {
   fitFleetLayout,
   fleetCanvasHeight,
   FLEET_CLIENT_NODE_ID,
+  fleetDevices,
   fleetDrawnLinkId,
   fleetEnvironmentNodeId,
   fleetFocusRects,
@@ -114,8 +126,10 @@ import {
   type FleetRouteState,
   type FleetStack,
   type FleetViewTransform,
+  isFleetClientNodeId,
   isLinkEdge,
   isRouteEdge,
+  isSessionEdge,
   layoutFleetGraph,
   linkNeedsAttention,
   linkTroubleRank,
@@ -242,6 +256,34 @@ function routeStateLabel(state: FleetRouteState, gt: GT): string {
   }
 }
 
+/** T4 fork: every environment's sessions, which name the other devices signed in to it. */
+const fleetAccessAtom = environmentAtomList("environments-map:access", (environmentId) =>
+  authEnvironment.accessChanges({ environmentId, input: null }),
+);
+
+const DEVICE_ICONS: Record<AuthClientMetadataDeviceType, typeof SmartphoneIcon> = {
+  desktop: MonitorIcon,
+  mobile: SmartphoneIcon,
+  tablet: TabletIcon,
+  bot: BotIcon,
+  unknown: MonitorIcon,
+};
+
+function deviceTypeLabel(deviceType: AuthClientMetadataDeviceType, gt: GT): string {
+  switch (deviceType) {
+    case "desktop":
+      return gt({ context: "a kind of device signed in to a server" })`Computer`;
+    case "mobile":
+      return gt({ context: "a kind of device signed in to a server" })`Phone`;
+    case "tablet":
+      return gt({ context: "a kind of device signed in to a server" })`Tablet`;
+    case "bot":
+      return gt({ context: "a kind of device signed in to a server" })`Agent`;
+    case "unknown":
+      return gt({ context: "a kind of device signed in to a server" })`Device`;
+  }
+}
+
 /** Asks T3 Connect for the account's machines once, as the list's own rows do on mount. */
 function useConnectMachines() {
   const gt = useGT();
@@ -295,6 +337,29 @@ function useFleetGraph() {
     ),
   );
   const writable = useEnvironmentsWithScope(environments, AuthAccessWriteScope);
+  // Only an environment that lets this client read its access says who else is signed in.
+  const readable = useEnvironmentsWithScope(environments, AuthAccessReadScope);
+  const sessionHosts = environments.flatMap((environment) =>
+    environment.connection.phase === "connected" && readable.has(environment.environmentId)
+      ? [environment.environmentId]
+      : [],
+  );
+  const access = useAtomValue(fleetAccessAtom(environmentIdsKey(sessionHosts)));
+  const now = DateTime.makeUnsafe(nowMinute);
+  const devices = fleetDevices(
+    sessionHosts.map((environmentId, index) => {
+      const event = AsyncResult.getOrElse(access[index]!, () => null);
+      return {
+        environmentId,
+        sessions: event?.type === "snapshot" ? event.payload.clientSessions : [],
+      };
+    }),
+    now,
+  ).map((device) => ({
+    ...device,
+    // The icon says what kind of device it is, so its system is the more telling name.
+    label: device.os ?? deviceTypeLabel(device.deviceType, gt),
+  }));
   const { machines: connect, problem: connectProblem } = useConnectMachines();
   const machines = linkableMachines({
     environments,
@@ -355,7 +420,8 @@ function useFleetGraph() {
         machine: machine.machine,
         availability: connect.get(machine.environmentId)?.availability ?? "checking",
       })),
-    now: DateTime.makeUnsafe(nowMinute),
+    devices,
+    now,
   });
   return { graph, environments, connectProblem };
 }
@@ -1415,6 +1481,7 @@ const FleetScene = memo(function FleetScene({
   /** The other link of the two-way link `edge` is drawn for. */
   const backOf = (edge: FleetLinkEdge) => pairs.get(edge.id)?.back;
   const routeEdges = graph.edges.filter(isRouteEdge);
+  const sessionEdges = graph.edges.filter(isSessionEdge);
   const focusRects = fleetFocusRects(layout);
   const tabStop = focusRects.has(roving) ? roving : FLEET_CLIENT_NODE_ID;
   const titles = COLUMN_TITLES(gt);
@@ -1466,7 +1533,7 @@ const FleetScene = memo(function FleetScene({
       ? false
       : !stackLit(stack) || (matches !== null && !stack.memberIds.some((id) => matches.has(id)));
   // A machine drawn on its own can be ticked for a batch link; the client and stacks cannot.
-  const tickable = (id: string) => id !== FLEET_CLIENT_NODE_ID && layout.nodes.has(id);
+  const tickable = (id: string) => !isFleetClientNodeId(id) && layout.nodes.has(id);
   // A machine shown in the details but folded into a stack marks the stack it is in.
   const holdsSelection = (stack: FleetStack) =>
     selection?.kind === "node" &&
@@ -1648,6 +1715,32 @@ const FleetScene = memo(function FleetScene({
             </g>
           );
         })}
+        {sessionEdges.map((edge) => {
+          const geometry = layout.routes.get(edge.id);
+          if (geometry === undefined) return null;
+          const style = ROUTE_STYLES[edge.connected ? "in-use" : "idle"];
+          return (
+            <g
+              key={edge.id}
+              className={cn(style.wire, fadeLine(lit !== null && !lit.edges.has(edge.id)))}
+            >
+              <path
+                d={geometry.d}
+                stroke="currentColor"
+                strokeWidth={style.width}
+                strokeDasharray={style.dash}
+              />
+              {edge.connected ? (
+                <circle
+                  r="3"
+                  fill="currentColor"
+                  style={{ offsetPath: `path("${geometry.d}")` }}
+                  className="animate-route-flow motion-reduce:hidden"
+                />
+              ) : null}
+            </g>
+          );
+        })}
         {stacks.map((stack) => {
           const geometry = layout.stacks.get(stack.id);
           if (geometry === undefined) return null;
@@ -1784,6 +1877,33 @@ const FleetScene = memo(function FleetScene({
           >
             <span className="truncate">
               {edge.routeLabel ?? routeKindLabel(edge.routeKind, gt)}
+            </span>
+          </span>
+        );
+      })}
+      {sessionEdges.map((edge) => {
+        const geometry = layout.routes.get(edge.id);
+        if (geometry === undefined) return null;
+        const { pill } = geometry;
+        const shown = lit === null || lit.edges.has(edge.id);
+        return (
+          <span
+            key={edge.id}
+            aria-hidden
+            style={{ left: pill.x, top: pill.y, width: pill.width, height: pill.height }}
+            className={cn(
+              "absolute flex items-center justify-center rounded-full border bg-background px-1.5 text-2xs leading-none text-muted-foreground",
+              shown && ROUTE_STYLES[edge.connected ? "in-use" : "idle"].pill,
+              shown && "z-1",
+              fadeName(!shown),
+            )}
+          >
+            <span className="truncate">
+              {edge.via === "connect"
+                ? "T3 Connect"
+                : gt({
+                    context: "how a device signed in to a server: with a pairing code",
+                  })`Paired`}
             </span>
           </span>
         );
@@ -2021,6 +2141,25 @@ const FleetScene = memo(function FleetScene({
         const rect = layout.nodes.get(node.id);
         if (rect === undefined) return null;
         const target = { kind: "node", id: node.id } as const;
+        if (node.kind === "client" && node.device !== null) {
+          const DeviceIcon = DEVICE_ICONS[node.device.deviceType];
+          return (
+            <button
+              key={node.id}
+              {...focusProps(target, rect, node.label)}
+              className={cn(
+                nodeClass(node.id),
+                "gap-2 rounded-full border bg-card px-3 hover:border-foreground/50",
+                node.device.online
+                  ? "border-foreground/25 text-foreground"
+                  : "border-dashed border-foreground/25 text-muted-foreground",
+              )}
+            >
+              <DeviceIcon aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+              <span className="truncate text-2xs font-medium">{node.label}</span>
+            </button>
+          );
+        }
         if (node.kind === "client") {
           const ClientIcon = isElectron ? AppWindowIcon : GlobeIcon;
           return (

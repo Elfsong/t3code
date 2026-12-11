@@ -22899,5 +22899,14 @@
   "e2f5a3551c85ac34": "You",
   "fdfeb9fae3c235d2": "Post to the board",
   "eb689e39d1ad5083": "Post to the board. @name wakes a member",
-  "40929e8c086d5e8d": "Post"
+  "40929e8c086d5e8d": "Post",
+  "5025135ce09ac112": "Paired",
+  "4a07bb05e72f06e8": "Computer",
+  "c9bdfc53e777b2e4": "Phone",
+  "2588f2555d0b099c": "Tablet",
+  "2fa9a1f998602eed": "Agent",
+  "4c8657dee66f06ec": "Device",
+  "bc76dce9affdbdcc": ["Signed in to ", ["count"], ", ", ["online"], " connected now"],
+  "f24dca894ba8b0a9": "Another device signed in to these environments. Devices that describe themselves alike show as one, and one that has left stays for a day.",
+  "c62678df59fc5dff": "Paired"
 }

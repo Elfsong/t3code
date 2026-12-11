@@ -697,6 +697,35 @@ function NodeDetails({
   const gt = useGT();
   const m = useMessages();
   const labelOf = (id: string) => graph.nodes.find((entry) => entry.id === id)?.label ?? "";
+  if (node.kind === "client" && node.device !== null) {
+    const sessions = graph.edges.filter((edge) => edge.kind === "session" && edge.from === node.id);
+    return (
+      <div className={SECTION}>
+        <Heading
+          detail={gt`Signed in to ${{ count: sessions.length }}, ${{ online: sessions.filter((edge) => edge.kind === "session" && edge.connected).length }} connected now`}
+        >
+          {node.label}
+        </Heading>
+        <p className="text-muted-foreground">
+          {gt`Another device signed in to these environments. Devices that describe themselves alike show as one, and one that has left stays for a day.`}
+        </p>
+        <ul className="flex flex-col gap-1">
+          {sessions.map((edge) =>
+            edge.kind === "session" ? (
+              <li key={edge.id} className="flex items-center justify-between gap-2">
+                <span className="truncate">{labelOf(edge.to)}</span>
+                <span className="shrink-0 text-muted-foreground">
+                  {edge.via === "connect" ? "T3 Connect" : gt`Paired`}
+                  {" · "}
+                  {edge.connected ? gt`Connected` : gt`Not connected`}
+                </span>
+              </li>
+            ) : null,
+          )}
+        </ul>
+      </div>
+    );
+  }
   if (node.kind === "client") {
     const hosts = graph.nodes.filter((entry) => entry.kind === "environment");
     return (

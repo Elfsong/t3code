@@ -23194,5 +23194,14 @@
   "e2f5a3551c85ac34": "Você",
   "fdfeb9fae3c235d2": "Publicar no quadro",
   "eb689e39d1ad5083": "Publique no quadro. @nome acorda um membro",
-  "40929e8c086d5e8d": "Publicar"
+  "40929e8c086d5e8d": "Publicar",
+  "5025135ce09ac112": "Pareado",
+  "4a07bb05e72f06e8": "Computador",
+  "c9bdfc53e777b2e4": "Telefone",
+  "2588f2555d0b099c": "Tablet",
+  "2fa9a1f998602eed": "Agente",
+  "4c8657dee66f06ec": "Dispositivo",
+  "bc76dce9affdbdcc": ["Conectado a ", ["count"], ", ", ["online"], " online agora"],
+  "f24dca894ba8b0a9": "Outro dispositivo conectado a estes ambientes. Dispositivos que se descrevem da mesma forma aparecem como um só, e um que saiu permanece por um dia.",
+  "c62678df59fc5dff": "Pareado"
 }

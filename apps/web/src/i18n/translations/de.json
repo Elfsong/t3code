@@ -23257,5 +23257,14 @@
   "e2f5a3551c85ac34": "Du",
   "fdfeb9fae3c235d2": "Auf dem Board posten",
   "eb689e39d1ad5083": "Auf dem Board posten. @name weckt ein Mitglied",
-  "40929e8c086d5e8d": "Posten"
+  "40929e8c086d5e8d": "Posten",
+  "5025135ce09ac112": "Gekoppelt",
+  "4a07bb05e72f06e8": "Computer",
+  "c9bdfc53e777b2e4": "Telefon",
+  "2588f2555d0b099c": "Tablet",
+  "2fa9a1f998602eed": "Agent",
+  "4c8657dee66f06ec": "Gerät",
+  "bc76dce9affdbdcc": ["Angemeldet bei ", ["count"], ", ", ["online"], " jetzt verbunden"],
+  "f24dca894ba8b0a9": "Ein anderes Gerät, das bei diesen Umgebungen angemeldet ist. Geräte, die sich gleich beschreiben, erscheinen als eines, und ein Gerät, das gegangen ist, bleibt einen Tag.",
+  "c62678df59fc5dff": "Gekoppelt"
 }

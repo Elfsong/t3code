@@ -6,11 +6,13 @@ import { linkBackOffer } from "@t3tools/client-runtime/link-batch";
 import { peerLinkHealth, type PeerLinkHealth } from "@t3tools/client-runtime/state/peerLinks";
 import {
   AuthMcpClientAccess,
+  type AuthClientMetadataDeviceType,
+  type AuthClientSession,
   type EnvironmentId,
   type EnvironmentMachineKind,
   type PeerLinkSummary,
 } from "@t3tools/contracts";
-import type * as DateTime from "effect/DateTime";
+import * as DateTime from "effect/DateTime";
 
 export const FLEET_CLIENT_NODE_ID = "client";
 
@@ -62,6 +64,21 @@ export interface FleetConnectMachineInput {
   readonly availability: "checking" | "online" | "offline" | "error";
 }
 
+/** T4 fork: how another device signed in to an environment, as that environment's sessions say. */
+export type FleetSessionVia = "connect" | "paired";
+
+/** T4 fork: another device and the environments it is signed in to. */
+export interface FleetDeviceInput {
+  readonly key: string;
+  readonly label: string;
+  readonly deviceType: AuthClientMetadataDeviceType;
+  readonly sessions: ReadonlyArray<{
+    readonly environmentId: EnvironmentId;
+    readonly via: FleetSessionVia;
+    readonly connected: boolean;
+  }>;
+}
+
 /**
  * How a route is doing, from what the client knows: which one carries the connection, which the
  * host refused, and the environment's phase. It never probes a route to find out.
@@ -82,7 +99,16 @@ export type FleetRouteState =
 export type FleetLinking = "ready" | "disconnected" | "off" | "forbidden";
 
 export type FleetNode =
-  | { readonly id: string; readonly kind: "client"; readonly label: string }
+  | {
+      readonly id: string;
+      readonly kind: "client";
+      readonly label: string;
+      /** T4 fork: set on another device's node; null on this app's own. */
+      readonly device: {
+        readonly deviceType: AuthClientMetadataDeviceType;
+        readonly online: boolean;
+      } | null;
+    }
   | {
       readonly id: string;
       readonly kind: "environment";
@@ -139,8 +165,18 @@ export type FleetEdge =
       readonly sourceEnvironmentId: EnvironmentId;
       readonly link: PeerLinkSummary;
       readonly health: PeerLinkHealth;
+    }
+  /** T4 fork: another device's session on an environment. */
+  | {
+      readonly id: string;
+      readonly kind: "session";
+      readonly from: string;
+      readonly to: string;
+      readonly via: FleetSessionVia;
+      readonly connected: boolean;
     };
 
+export type FleetSessionEdge = Extract<FleetEdge, { kind: "session" }>;
 export type FleetRouteEdge = Extract<FleetEdge, { kind: "route" }>;
 export type FleetLinkEdge = Extract<FleetEdge, { kind: "link" }>;
 
@@ -150,6 +186,71 @@ export interface FleetGraph {
 }
 
 export const fleetEnvironmentNodeId = (environmentId: EnvironmentId) => `env:${environmentId}`;
+export const fleetDeviceNodeId = (key: string) => `device:${key}`;
+/** This app or another device: where routes and sessions start, never a machine to link. */
+export const isFleetClientNodeId = (id: string) =>
+  id === FLEET_CLIENT_NODE_ID || id.startsWith("device:");
+
+/** A device that left stays on the map this long, so a phone asleep in a pocket does not vanish. */
+const FLEET_DEVICE_KEPT_HOURS = 24;
+
+/**
+ * T4 fork: the other devices signed in to the environments this client may ask. An environment
+ * knows a device only by its sessions, so sessions that describe themselves alike are one device.
+ */
+export function fleetDevices(
+  hosts: ReadonlyArray<{
+    readonly environmentId: EnvironmentId;
+    readonly sessions: ReadonlyArray<AuthClientSession>;
+  }>,
+  now: DateTime.Utc,
+): Array<Omit<FleetDeviceInput, "label"> & { readonly os: string | null }> {
+  const since = DateTime.subtract(now, { hours: FLEET_DEVICE_KEPT_HOURS });
+  const devices = new Map<
+    string,
+    {
+      key: string;
+      deviceType: AuthClientMetadataDeviceType;
+      os: string | null;
+      sessions: Map<EnvironmentId, { via: FleetSessionVia; connected: boolean }>;
+    }
+  >();
+  for (const host of hosts) {
+    for (const session of host.sessions) {
+      if (session.current) continue;
+      const recent =
+        session.lastConnectedAt !== null && DateTime.isGreaterThan(session.lastConnectedAt, since);
+      if (!session.connected && !recent) continue;
+      const via: FleetSessionVia = session.subject === "cloud-connect" ? "connect" : "paired";
+      const { client: described } = session;
+      const os = described.os ?? null;
+      const key = [via, described.deviceType, os ?? "", described.browser ?? ""].join("|");
+      const device = devices.get(key) ?? {
+        key,
+        deviceType: described.deviceType,
+        os,
+        sessions: new Map(),
+      };
+      devices.set(key, device);
+      const known = device.sessions.get(host.environmentId);
+      device.sessions.set(host.environmentId, {
+        via,
+        connected: session.connected || known?.connected === true,
+      });
+    }
+  }
+  return [...devices.values()]
+    .toSorted((left, right) => (left.key < right.key ? -1 : 1))
+    .map((device) => ({
+      key: device.key,
+      deviceType: device.deviceType,
+      os: device.os,
+      sessions: [...device.sessions].map(([environmentId, session]) => ({
+        environmentId,
+        ...session,
+      })),
+    }));
+}
 
 function routeState(environment: FleetEnvironmentInput, routeId: string): FleetRouteState {
   if (environment.refusedRouteIds.includes(routeId)) return "refused";
@@ -184,10 +285,14 @@ export function buildFleetGraph(input: {
   readonly clientLabel: string;
   readonly environments: ReadonlyArray<FleetEnvironmentInput>;
   readonly connectMachines?: ReadonlyArray<FleetConnectMachineInput>;
+  readonly devices?: ReadonlyArray<FleetDeviceInput>;
   readonly now: DateTime.Utc;
 }): FleetGraph {
   const nodes = new Map<string, FleetNode>([
-    [FLEET_CLIENT_NODE_ID, { id: FLEET_CLIENT_NODE_ID, kind: "client", label: input.clientLabel }],
+    [
+      FLEET_CLIENT_NODE_ID,
+      { id: FLEET_CLIENT_NODE_ID, kind: "client", label: input.clientLabel, device: null },
+    ],
   ]);
   const edges = new Map<string, FleetEdge>();
   const environments = input.environments.filter(
@@ -282,9 +387,38 @@ export function buildFleetGraph(input: {
       });
     }
   }
+  for (const device of input.devices ?? []) {
+    const from = fleetDeviceNodeId(device.key);
+    const sessions = device.sessions.filter(
+      (session) => nodes.get(fleetEnvironmentNodeId(session.environmentId))?.kind === "environment",
+    );
+    if (sessions.length === 0) continue;
+    nodes.set(from, {
+      id: from,
+      kind: "client",
+      label: device.label,
+      device: {
+        deviceType: device.deviceType,
+        online: sessions.some((session) => session.connected),
+      },
+    });
+    for (const session of sessions) {
+      const to = fleetEnvironmentNodeId(session.environmentId);
+      const id = `session:${from}>${to}`;
+      edges.set(id, {
+        id,
+        kind: "session",
+        from,
+        to,
+        via: session.via,
+        connected: session.connected,
+      });
+    }
+  }
   return { nodes: [...nodes.values()], edges: [...edges.values()] };
 }
 
+export const isSessionEdge = (edge: FleetEdge): edge is FleetSessionEdge => edge.kind === "session";
 export const isLinkEdge = (edge: FleetEdge): edge is FleetLinkEdge => edge.kind === "link";
 export const isRouteEdge = (edge: FleetEdge): edge is FleetRouteEdge => edge.kind === "route";
 
@@ -828,6 +962,8 @@ export interface FleetLayout {
 
 const HEADER = 28;
 const CLIENT = { height: 44 };
+/** T4 fork: another device's card, under this app's. */
+const DEVICE = { height: 32, gap: 10, first: 18 };
 const PILL = { height: 18 };
 /** How far apart route names sit in their column beside a card. */
 const FLEET_ROUTE_PITCH = 22;
@@ -1173,8 +1309,10 @@ function layoutFleetGraphAt(
   );
   const hostIndex = new Map(hosts.map((host, index) => [host.id, index]));
   const indexOf = (hostId: string) => hostIndex.get(hostId) ?? 0;
-  const routesOf = new Map<string, FleetRouteEdge[]>();
+  // T4 fork: another device's sessions arrive at a card below this app's routes, named like them.
+  const routesOf = new Map<string, Array<FleetRouteEdge | FleetSessionEdge>>();
   for (const edge of graph.edges) if (edge.kind === "route") pushTo(routesOf, edge.to, edge);
+  for (const edge of graph.edges) if (edge.kind === "session") pushTo(routesOf, edge.to, edge);
   const accessRank = (access: AuthMcpClientAccess) => -ACCESS_ORDER.indexOf(access);
   const labelOf = (id: string) => byId.get(id)?.label ?? "";
 
@@ -1664,6 +1802,16 @@ function layoutFleetGraphAt(
     y: clientCenterY - CLIENT.height / 2,
     ...CLIENT_SIZE,
   });
+  const deviceCenters = new Map<string, number>();
+  graph.nodes
+    .filter((node) => node.kind === "client" && node.device !== null)
+    .forEach((node, index) => {
+      const top =
+        clientCenterY + CLIENT.height / 2 + DEVICE.first + index * (DEVICE.height + DEVICE.gap);
+      nodes.set(node.id, { x: 0, y: top, width: metrics.app, height: DEVICE.height });
+      deviceCenters.set(node.id, top + DEVICE.height / 2);
+      height = Math.max(height, top + DEVICE.height);
+    });
 
   // Wires leave the client a little apart, in the order they arrive, so they never cross. A
   // folded group of environments gets one wire, whatever its machines' routes are.
@@ -1674,7 +1822,7 @@ function layoutFleetGraphAt(
       center,
     }): Array<{
       entry: ColumnEntry;
-      edge: FleetRouteEdge | null;
+      edge: FleetRouteEdge | FleetSessionEdge | null;
       portY: number;
       entryY: number;
     }> => {
@@ -1694,10 +1842,14 @@ function layoutFleetGraphAt(
   const pillRight = pillX + metrics.pill;
   const closeX = pillRight + metrics.pillGap;
   const pillColumns: FleetRect[] = [];
-  const fan = Math.min(CLIENT.height - 20, (wires.length - 1) * 4);
-  wires.forEach((wire, index) => {
+  const own = wires.filter((wire) => wire.edge?.kind !== "session");
+  const fan = Math.min(CLIENT.height - 20, (own.length - 1) * 4);
+  wires.forEach((wire) => {
+    const index = own.indexOf(wire);
     const startY =
-      clientCenterY + (wires.length < 2 ? 0 : (index / (wires.length - 1) - 0.5) * fan);
+      wire.edge?.kind === "session"
+        ? deviceCenters.get(wire.edge.from)!
+        : clientCenterY + (own.length < 2 ? 0 : (index / (own.length - 1) - 0.5) * fan);
     const close =
       wire.entryY === wire.portY
         ? ""
@@ -1820,7 +1972,7 @@ export function fleetNodesInBox(layout: FleetLayout, box: FleetRect): string[] {
   const inside: string[] = [];
   for (const [id, rect] of layout.nodes) {
     if (
-      id !== FLEET_CLIENT_NODE_ID &&
+      !isFleetClientNodeId(id) &&
       rect.x < box.x + box.width &&
       box.x < rect.x + rect.width &&
       rect.y < box.y + box.height &&

@@ -23297,5 +23297,14 @@
   "e2f5a3551c85ac34": "Vous",
   "fdfeb9fae3c235d2": "Publier sur le tableau",
   "eb689e39d1ad5083": "Publiez sur le tableau. @nom réveille un membre",
-  "40929e8c086d5e8d": "Publier"
+  "40929e8c086d5e8d": "Publier",
+  "5025135ce09ac112": "Appairé",
+  "4a07bb05e72f06e8": "Ordinateur",
+  "c9bdfc53e777b2e4": "Téléphone",
+  "2588f2555d0b099c": "Tablette",
+  "2fa9a1f998602eed": "Agent",
+  "4c8657dee66f06ec": "Appareil",
+  "bc76dce9affdbdcc": ["Connecté à ", ["count"], ", ", ["online"], " en ligne maintenant"],
+  "f24dca894ba8b0a9": "Un autre appareil connecté à ces environnements. Les appareils qui se décrivent de la même façon apparaissent comme un seul, et un appareil parti reste affiché un jour.",
+  "c62678df59fc5dff": "Appairé"
 }

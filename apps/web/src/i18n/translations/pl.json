@@ -24819,5 +24819,14 @@
   "e2f5a3551c85ac34": "Ty",
   "fdfeb9fae3c235d2": "Opublikuj na tablicy",
   "eb689e39d1ad5083": "Napisz na tablicy. @nazwa budzi członka",
-  "40929e8c086d5e8d": "Opublikuj"
+  "40929e8c086d5e8d": "Opublikuj",
+  "5025135ce09ac112": "Sparowano",
+  "4a07bb05e72f06e8": "Komputer",
+  "c9bdfc53e777b2e4": "Telefon",
+  "2588f2555d0b099c": "Tablet",
+  "2fa9a1f998602eed": "Agent",
+  "4c8657dee66f06ec": "Urządzenie",
+  "bc76dce9affdbdcc": ["Zalogowano w ", ["count"], ", teraz połączono: ", ["online"]],
+  "f24dca894ba8b0a9": "Inne urządzenie zalogowane w tych środowiskach. Urządzenia, które opisują się tak samo, są pokazywane jako jedno, a urządzenie, które odeszło, zostaje przez dzień.",
+  "c62678df59fc5dff": "Sparowano"
 }

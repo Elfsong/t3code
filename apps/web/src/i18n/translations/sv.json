@@ -23031,5 +23031,14 @@
   "e2f5a3551c85ac34": "Du",
   "fdfeb9fae3c235d2": "Posta på tavlan",
   "eb689e39d1ad5083": "Posta på tavlan. @namn väcker en medlem",
-  "40929e8c086d5e8d": "Posta"
+  "40929e8c086d5e8d": "Posta",
+  "5025135ce09ac112": "Parkopplad",
+  "4a07bb05e72f06e8": "Dator",
+  "c9bdfc53e777b2e4": "Telefon",
+  "2588f2555d0b099c": "Surfplatta",
+  "2fa9a1f998602eed": "Agent",
+  "4c8657dee66f06ec": "Enhet",
+  "bc76dce9affdbdcc": ["Inloggad på ", ["count"], ", ", ["online"], " anslutna nu"],
+  "f24dca894ba8b0a9": "En annan enhet som är inloggad på dessa miljöer. Enheter som beskriver sig likadant visas som en, och en som har lämnat finns kvar i ett dygn.",
+  "c62678df59fc5dff": "Parkopplad"
 }
