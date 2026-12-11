@@ -23203,5 +23203,16 @@
   "4c8657dee66f06ec": "Dispositivo",
   "bc76dce9affdbdcc": ["Conectado a ", ["count"], ", ", ["online"], " online agora"],
   "f24dca894ba8b0a9": "Outro dispositivo conectado a estes ambientes. Dispositivos que se descrevem da mesma forma aparecem como um só, e um que saiu permanece por um dia.",
-  "c62678df59fc5dff": "Pareado"
+  "c62678df59fc5dff": "Pareado",
+  "4abee41b3b71addc": "Esta conexão não pode alterar o T3 Connect aqui.",
+  "e33ed4cf06d2f73e": "Entre para ligar ou desligar o T3 Connect daqui.",
+  "72ff6cd6c384b020": [
+    "Sua conta permite ",
+    ["count"],
+    " túneis e todos estão em uso. Desligue um em outra máquina primeiro."
+  ],
+  "bac478fd281eeb97": "Esta conexão não pode ligar o T3 Connect. Remova este ambiente e adicione-o de novo, ou execute `t3 connect link` na máquina.",
+  "c3af789e35782b00": "Ligado, mas outros dispositivos ainda não alcançam esta máquina.",
+  "e9924cf58b9565cf": "Ligado: seus outros dispositivos alcançam esta máquina e recebem as notificações dela.",
+  "6f47681771e39568": "Desligado: esta máquina não usa nenhum túnel da sua conta."
 }

@@ -23040,5 +23040,16 @@
   "4c8657dee66f06ec": "Enhet",
   "bc76dce9affdbdcc": ["Inloggad på ", ["count"], ", ", ["online"], " anslutna nu"],
   "f24dca894ba8b0a9": "En annan enhet som är inloggad på dessa miljöer. Enheter som beskriver sig likadant visas som en, och en som har lämnat finns kvar i ett dygn.",
-  "c62678df59fc5dff": "Parkopplad"
+  "c62678df59fc5dff": "Parkopplad",
+  "4abee41b3b71addc": "Den här anslutningen får inte ändra T3 Connect här.",
+  "e33ed4cf06d2f73e": "Logga in för att slå på eller av T3 Connect härifrån.",
+  "72ff6cd6c384b020": [
+    "Ditt konto tillåter ",
+    ["count"],
+    " tunnlar och alla används. Stäng först av en på en annan maskin."
+  ],
+  "bac478fd281eeb97": "Den här anslutningen får inte slå på T3 Connect. Ta bort miljön och lägg till den igen, eller kör `t3 connect link` på maskinen.",
+  "c3af789e35782b00": "På, men andra enheter når inte den här maskinen än.",
+  "e9924cf58b9565cf": "På: dina andra enheter når den här maskinen och får dess aviseringar.",
+  "6f47681771e39568": "Av: den här maskinen använder ingen av ditt kontos tunnlar."
 }

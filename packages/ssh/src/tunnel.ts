@@ -1,4 +1,5 @@
 import {
+  AuthAdministrativeClientScopes,
   DESKTOP_UPDATE_IN_PROGRESS_MARKER_FILE,
   DESKTOP_UPDATE_IN_PROGRESS_TTL_MS,
 } from "@t3tools/contracts";
@@ -1134,7 +1135,7 @@ cat >"$RUNNER_FILE" <<'SH'
 SH
 chmod 700 "$RUNNER_FILE"
 PAIRING_BASE_DIR="$DEFAULT_SERVER_HOME"
-"$RUNNER_FILE" auth pairing create --base-dir "$PAIRING_BASE_DIR" --json
+"$RUNNER_FILE" auth pairing create --base-dir "$PAIRING_BASE_DIR" --json @@T3_PAIRING_SCOPES@@
 `;
 
 const REMOTE_STOP_SCRIPT = `set -eu
@@ -1284,6 +1285,9 @@ function buildRemotePairingScript(
     T3_STATE_KEY: stateKey,
     T3_ENSURE_T3_HOME_SCRIPT: REMOTE_ENSURE_T3_HOME_SCRIPT,
     T3_RUNNER_SCRIPT: stripTrailingNewlines(buildRemoteT3RunnerScript(input)),
+    // T4 fork: whoever reaches a host over SSH already owns it, so the app may also turn its
+    // T3 Connect on, which a pairing's default scopes leave to the host.
+    T3_PAIRING_SCOPES: AuthAdministrativeClientScopes.map((scope) => `--scope ${scope}`).join(" "),
   });
 }
 

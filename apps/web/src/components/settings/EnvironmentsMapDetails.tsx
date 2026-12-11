@@ -25,6 +25,7 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { formatAccessTimestamp } from "./ConnectionsSettings.logic";
 import { EnvironmentRow, EnvironmentTransportLabel } from "./EnvironmentRow";
+import { ForkMapConnectSwitch } from "./ForkMapConnectSwitch";
 import {
   type FleetEnvironmentNode,
   type FleetFocus,
@@ -834,6 +835,9 @@ function NodeDetails({
         ) : null)}
       <div className={cn(SECTION, "space-y-3 border-t border-border/60")}>
         {environment && saved !== null ? <Reconnect environment={environment} /> : null}
+        {environment?.connection.phase === "connected" ? (
+          <ForkMapConnectSwitch environmentId={environment.environmentId} />
+        ) : null}
         {note ? <p className="max-w-2xl text-muted-foreground">{note}</p> : null}
         <LinkList
           title={
