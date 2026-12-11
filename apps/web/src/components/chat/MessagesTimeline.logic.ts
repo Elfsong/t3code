@@ -677,6 +677,8 @@ type MessagesTimelineRowContent =
       showAssistantCopyButton: boolean;
       assistantCopyStreaming: boolean;
       revertTurnCount?: number | undefined;
+      /** T4: the latest run failed on this message, so it can be sent again as it is. */
+      retryable?: boolean;
       /** Another of your messages follows directly, so the two sit closer together. */
       groupedWithNext?: boolean;
       /** Another of your messages sits directly above, so the joined corners tighten. */
@@ -2573,6 +2575,17 @@ export function deriveMessagesTimelineRows(
         timelineEntry.message.role === "user"
           ? revertTurnCountByUserMessageId.get(timelineEntry.message.id)
           : undefined,
+      // T4: text only, since a resend cannot carry the first send's attachments.
+      retryable:
+        timelineEntry.message.role === "user" &&
+        (timelineEntry.message.inputIntent === "turn_start" ||
+          timelineEntry.message.inputIntent === "queued_turn") &&
+        timelineEntry.message.runId != null &&
+        timelineEntry.message.runId === input.latestRun?.runId &&
+        timelineEntry.message.runId !== unsettledRunId &&
+        failedRunIds.has(timelineEntry.message.runId) &&
+        (timelineEntry.message.attachments?.length ?? 0) === 0 &&
+        /\S/.test(timelineEntry.message.text),
     });
   }
 
@@ -3180,6 +3193,7 @@ function isRowUnchanged(a: MessagesTimelineRow, b: MessagesTimelineRow): boolean
         a.showAssistantCopyButton === bm.showAssistantCopyButton &&
         a.assistantCopyStreaming === bm.assistantCopyStreaming &&
         a.revertTurnCount === bm.revertTurnCount &&
+        a.retryable === bm.retryable &&
         a.groupedWithNext === bm.groupedWithNext &&
         a.groupedWithPrevious === bm.groupedWithPrevious &&
         a.continuesSteer === bm.continuesSteer

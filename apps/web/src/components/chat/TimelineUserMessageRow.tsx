@@ -44,10 +44,12 @@ import {
   MessagesSquareIcon,
   MonitorUpIcon,
   Redo2Icon,
+  RotateCcwIcon,
   PencilIcon,
   LinkIcon,
 } from "lucide-react";
 import { Button, InlineButton } from "../ui/button";
+import { toastManager } from "../ui/toast";
 import { TimelineSystemDivider } from "./TimelineSystemDivider";
 import { FreshSessionRow, ModelSwitchRow } from "./V2LifecycleRow";
 import { useAssetUrlRefresh, useAssetUrls, useAssetUrlState } from "../../assets/assetUrls";
@@ -931,6 +933,9 @@ function UserTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" 
         )}
       </SharedTooltipTrigger>
       <div className={cn("flex items-center gap-0.5", floatActions && "flex-wrap justify-end")}>
+        {row.retryable && ctx.onSendAppMessage ? (
+          <RetryUserMessageButton text={row.message.text} send={ctx.onSendAppMessage} />
+        ) : null}
         {typeof revertTurnCount === "number" && (
           <RevertUserMessageButton turnCount={revertTurnCount} messageId={row.message.id} />
         )}
@@ -1183,7 +1188,8 @@ function UserTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" 
           className={cn(
             "flex w-full max-w-[80%] justify-end pe-1",
             floatActions && "@min-[37rem]:hidden",
-            ACTIONS_REVEAL_CLASS_NAME,
+            // T4: a failed message keeps Retry in view instead of waiting for hover.
+            row.retryable ? "items-center text-xs tabular-nums" : ACTIONS_REVEAL_CLASS_NAME,
           )}
         >
           {messageActions}
@@ -1259,6 +1265,41 @@ function RevertUserMessageButton({
     >
       <PencilIcon className="size-3" />
     </SharedTooltipTrigger>
+  );
+}
+
+/** T4: sends a failed message again as a new turn; nothing was done that needs undoing first. */
+function RetryUserMessageButton({
+  text,
+  send,
+}: {
+  text: string;
+  send: (text: string) => Promise<void>;
+}) {
+  const gt = useGT();
+  const [sending, setSending] = useState(false);
+  return (
+    <Button
+      type="button"
+      size="xs"
+      variant="ghost"
+      disabled={sending}
+      onClick={() => {
+        setSending(true);
+        void send(text)
+          .catch((error: unknown) => {
+            toastManager.add({
+              type: "error",
+              title: gt`Could not send the message again`,
+              description: error instanceof Error ? error.message : undefined,
+            });
+          })
+          .finally(() => setSending(false));
+      }}
+    >
+      <RotateCcwIcon aria-hidden="true" className="size-3" />
+      <T>Retry</T>
+    </Button>
   );
 }
 
