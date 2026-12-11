@@ -13,6 +13,10 @@ export const resolveCodexLaunchArgs = (
 
 const codexLaunchArgv = (launchArgs?: string): ReadonlyArray<string> => tokenizeCliArgs(launchArgs);
 
+// T4: the Codex app's notify program asks macOS for control of another app after every turn.
+// Before launch args, so an instance can set its own.
+export const CODEX_NO_NOTIFY_ARGS = ["-c", "notify=[]"] as const;
+
 export const codexUsesStrictConfig = (launchArgs?: string) =>
   codexLaunchArgv(launchArgs).includes("--strict-config");
 
@@ -24,7 +28,12 @@ export const codexAppServerArgs = (launchArgs?: string, strictConfigVersion?: st
     (strictConfigVersion != null &&
       parseSemver(strictConfigVersion) !== null &&
       compareSemverVersions(strictConfigVersion, "0.154.0") >= 0);
-  return ["app-server", ...(setUnloadDelay ? ["-c", "thread_unload_delay_secs=0"] : []), ...args];
+  return [
+    "app-server",
+    ...(setUnloadDelay ? ["-c", "thread_unload_delay_secs=0"] : []),
+    ...CODEX_NO_NOTIFY_ARGS,
+    ...args,
+  ];
 };
 
 interface LaunchArgFilter {

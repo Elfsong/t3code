@@ -56,6 +56,8 @@ describe("codexAppServerArgs", () => {
       "app-server",
       "-c",
       "thread_unload_delay_secs=0",
+      "-c",
+      "notify=[]",
       ...row.expected,
     ]);
   });
