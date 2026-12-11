@@ -29,6 +29,28 @@ T4 keeps its state apart from an installed T3 Code, so both can run side by side
 These are targeted rules in `fork/rebrand.mjs`. SSH hosts come from `~/.ssh/config`, which both
 apps share. Remote machines reached over SSH keep upstream's `~/.t3` layout.
 
+## T4's server on SSH hosts
+
+An SSH host runs the fork's own server, not upstream's. T4 asks the host to download
+`t3-<version>-<platform>.tar.gz` from this repository's GitHub releases, where `<version>` is the
+upstream version plus the number in `fork/server-runtime.json`, such as `0.1.15-t4.3`
+(`resolveDesktopSshCliRunner` in `apps/desktop/src/ssh/DesktopSshEnvironment.ts`).
+
+After changing anything the server runs (`apps/server`, `packages/*`), publish a new one:
+
+1. Raise the number in `fork/server-runtime.json`, commit and push `local-build`. The
+   `T4 server runtime` workflow builds the Linux x64 archive and publishes release `v<version>`.
+2. When the release is up, package and install T4 (below). On its next connect, T4 replaces the
+   server it started on each host with the new one.
+
+- A T4 packaged before the release exists cannot connect to a host that lacks that version.
+- T4 does not replace a server that another app started (an installed T3 Code, say) or one
+  running a higher version. Disconnect the host in that app first.
+- A fork version sorts below upstream's release of the same number. Do not let an upstream build
+  that is ahead of the fork run on the same host: it may migrate `~/.t3` past what the fork knows.
+- Only Linux x64 is built. For another platform, add it to `.github/workflows/fork-server-runtime.yml`.
+- `T4_SSH_SERVER_VERSION=<upstream version>` in T4's environment makes it use that upstream release.
+
 To bring an existing T3 setup over once, quit T4 and run:
 
 ```bash
@@ -93,5 +115,5 @@ T3CODE_DESKTOP_REUSE_RESOURCE_MONITOR=1 node fork/package.mjs
 
 - The build needs Rust for the native resource monitor. Without it, copy `t3-resource-monitor` from an installed T3 Code app into `native/resource-monitor/target/aarch64-apple-darwin/release/` and set `T3CODE_DESKTOP_REUSE_RESOURCE_MONITOR=1`, as above.
 - Output lands in `release/` as `T4-v<build>.dmg` (earlier builds and leftovers in `release/old/`), signed with your Xcode "Apple Development" certificate if you have one, otherwise ad hoc (macOS then asks for the Keychain password after every install). Other Macs will block it until you right-click → Open (or run `xattr -dr com.apple.quarantine`), because it is not notarized.
-- Each run raises the number in `fork/build.json`, which names the installer and shows in Finder and Settings → About. Commit it. The app's own version stays upstream's, since SSH environments download the `t3` release of that version.
-- With no `T3CODE_DESKTOP_UPDATE_REPOSITORY`, the app has no update feed. SSH environments download the upstream `t3` CLI release matching the package version.
+- Each run raises the number in `fork/build.json`, which names the installer and shows in Finder and Settings → About. Commit it. The app's own version stays upstream's.
+- With no `T3CODE_DESKTOP_UPDATE_REPOSITORY`, the app has no update feed.

@@ -1,0 +1,116 @@
+name: T4 server runtime
+
+# T4 fork: builds the server that T4 starts on SSH hosts and publishes it as a
+# GitHub release, laid out like upstream's so the SSH runner downloads it
+# unchanged. Raise the number in fork/server-runtime.json to publish (see
+# fork/README.md). Steps mirror the cli_archive path of release-desktop.yml.
+
+on:
+  push:
+    branches: [local-build]
+    paths: [fork/server-runtime.json]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fork-server-runtime
+  cancel-in-progress: false
+
+jobs:
+  linux_x64:
+    name: Linux x64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUST_TARGET: x86_64-unknown-linux-gnu
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          sparse-checkout: |
+            /*
+            !/.repos/
+          sparse-checkout-cone-mode: false
+
+      # Must match FORK_SERVER_RUNTIME_VERSION in apps/desktop/src/ssh/DesktopSshEnvironment.ts.
+      - name: Resolve version
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(jq -r .version apps/server/package.json)-t4.$(jq -r .build fork/server-runtime.json)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::Release v$version exists. Raise the number in fork/server-runtime.json."
+            exit 1
+          fi
+
+      - name: Setup dependencies
+        uses: ./.github/actions/setup-ci-deps
+        with:
+          install-args: --filter=t3... --filter=@t3tools/web... --filter=@t3tools/desktop... --filter=@t3tools/scripts...
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        with:
+          toolchain: stable
+          targets: ${{ env.RUST_TARGET }}
+
+      - name: Build resource monitor
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo build --locked --release --manifest-path native/resource-monitor/Cargo.toml --target "$RUST_TARGET"
+          mkdir -p "$RUNNER_TEMP/cli-resource-monitor/linux-x64"
+          cp "native/resource-monitor/target/$RUST_TARGET/release/t3-resource-monitor" "$RUNNER_TEMP/cli-resource-monitor/linux-x64/"
+
+      - name: Align package versions
+        run: node scripts/update-release-package-versions.ts "${{ steps.meta.outputs.version }}"
+
+      # As upstream's preview builds: the web client's T3 Connect ids come from .env.example.
+      - name: Load public config
+        shell: bash
+        run: grep -E '^T3CODE_(CLERK_PUBLISHABLE_KEY|CLERK_JWT_TEMPLATE|CLERK_CLI_OAUTH_CLIENT_ID|RELAY_URL)=' .env.example >> "$GITHUB_ENV"
+
+      - name: Build server and web client
+        env:
+          T3CODE_TELEMETRY_CHANNEL: dev
+        run: vp run --filter t3 build
+
+      - name: Build single-executable
+        env:
+          T3CODE_TELEMETRY_CHANNEL: dev
+        run: node apps/server/scripts/cli.ts build-exe --verbose
+
+      - name: Install patchelf
+        shell: bash
+        run: command -v patchelf || { sudo apt-get update && sudo apt-get install -y patchelf; }
+
+      - name: Build archive
+        run: >
+          node scripts/build-cli-archive.ts
+          --platform linux --arch x64
+          --version "${{ steps.meta.outputs.version }}"
+          --resource-monitor-dir "$RUNNER_TEMP/cli-resource-monitor"
+          --output-dir release-cli
+
+      - name: Smoke-test archive
+        shell: bash
+        run: node scripts/smoke-cli-archive.ts --archive release-cli/* --expect-version "${{ steps.meta.outputs.version }}"
+
+      - name: Publish release
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd release-cli
+          sha256sum t3-*.tar.gz > SHA256SUMS
+          cat SHA256SUMS
+          gh release create "v${{ steps.meta.outputs.version }}" t3-*.tar.gz SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --prerelease \
+            --title "T4 server runtime ${{ steps.meta.outputs.version }}" \
+            --notes "Unofficial T4 fork build of the server for SSH hosts. Not a T3 Code release."

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Builds a T4 installer under the next T4 build number: node fork/package.mjs
-// The number is only shown to people ("v5"). The app's real version stays upstream's,
-// because SSH environments download the t3 release of that version.
+// The number is only shown to people ("v5"). The app's real version stays upstream's.
+// The server for SSH hosts has its own number, fork/server-runtime.json (see fork/README.md).
 import { spawnSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";

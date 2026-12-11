@@ -33,6 +33,7 @@ import * as HttpClient from "effect/http/HttpClient";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as Option from "effect/Option";
 import serverPackageJson from "../../../server/package.json" with { type: "json" };
+import forkServerRuntime from "../../../../fork/server-runtime.json" with { type: "json" };
 
 import type * as DesktopEnvironment from "../app/DesktopEnvironment.ts";
 import * as ElectronPowerMonitor from "../electron/ElectronPowerMonitor.ts";
@@ -88,6 +89,11 @@ export interface DesktopSshEnvironmentLayerOptions {
   readonly resolveLauncherId?: Effect.Effect<string | null>;
 }
 
+// Below upstream's release of the same number, so a T4 connect never replaces a server whose
+// database may hold newer migrations; each fork build still replaces the one before it.
+const FORK_SERVER_RUNTIME_VERSION = `${serverPackageJson.version}-t4.${forkServerRuntime.build}`;
+const FORK_SERVER_RELEASE_BASE_URL = "https://github.com/Elfsong/t3code/releases/download";
+
 export const resolveDesktopSshCliRunner = (
   environment: DesktopEnvironment.DesktopEnvironment["Service"],
   env: NodeJS.ProcessEnv,
@@ -100,16 +106,18 @@ export const resolveDesktopSshCliRunner = (
     };
   }
   const releaseBaseUrl = env[CLI_RELEASE_BASE_URL_ENV]?.trim() || undefined;
-  // T4 fork: an unpackaged Electron reports its own version, which names no t3 release, so dev
-  // runs fall back to the server package version. T4_SSH_SERVER_VERSION pins a released one.
-  const archiveVersion =
-    env.T4_SSH_SERVER_VERSION?.trim() ||
-    (environment.isDevelopment && environment.appVersion === process.versions.electron
-      ? serverPackageJson.version
-      : environment.appVersion);
+  // T4 fork: SSH hosts run the fork's own server, published by fork-server-runtime.yml.
+  // T4_SSH_SERVER_VERSION pins an upstream t3 release instead.
+  const upstreamVersion = env.T4_SSH_SERVER_VERSION?.trim();
+  if (upstreamVersion) {
+    return {
+      archiveVersion: upstreamVersion,
+      ...(releaseBaseUrl === undefined ? {} : { releaseBaseUrl }),
+    };
+  }
   return {
-    archiveVersion,
-    ...(releaseBaseUrl === undefined ? {} : { releaseBaseUrl }),
+    archiveVersion: FORK_SERVER_RUNTIME_VERSION,
+    releaseBaseUrl: releaseBaseUrl ?? FORK_SERVER_RELEASE_BASE_URL,
   };
 };
 
