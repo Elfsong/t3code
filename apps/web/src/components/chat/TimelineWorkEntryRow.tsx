@@ -48,6 +48,7 @@ import {
   ChevronRightIcon,
   CircleAlertIcon,
   ExternalLinkIcon,
+  LogInIcon,
   XIcon,
   RotateCcwIcon,
 } from "lucide-react";
@@ -268,6 +269,12 @@ export function ThreadReadLabel({
 
 const toolCallExpandedBodyClassName =
   "max-h-64 cursor-text overflow-auto whitespace-pre-wrap break-words font-mono text-secondary-label text-(length:--font-size-code,var(--text-2xs)) leading-relaxed select-text";
+
+// T4: a failed turn carries no code for a sign-in problem, only the provider's own words.
+const looksLikeSignInFailure = (message: string) =>
+  /could not authenticate|failed to authenticate|authentication[_ ]failed|unauthenticated|not (signed|logged) in|session expired|(sign|log) ?in (again|required)|invalid api key/i.test(
+    message,
+  );
 
 const stopRowToggle = (e: { stopPropagation: () => void }) => e.stopPropagation();
 
@@ -537,6 +544,14 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
             >
               <T>Verify Google account</T>
               <ExternalLinkIcon aria-hidden />
+            </Button>
+          </div>
+        ) : null}
+        {!warning && ctx.onOpenProviderSignIn && looksLikeSignInFailure(item.failure.message) ? (
+          <div className="ms-7 pb-1">
+            <Button type="button" size="xs" variant="outline" onClick={ctx.onOpenProviderSignIn}>
+              <LogInIcon aria-hidden />
+              <T>Sign in</T>
             </Button>
           </div>
         ) : null}

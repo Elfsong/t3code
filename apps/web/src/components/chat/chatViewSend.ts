@@ -185,7 +185,7 @@ export async function rewindToMessage(input: {
     environmentId: EnvironmentId;
     input: { threadId: ThreadId };
   }) => Promise<AtomCommandResult<unknown, unknown>>;
-  readonly revertThreadCheckpoint: (value: {
+  readonly revertThreadCheckpoint?: (value: {
     environmentId: EnvironmentId;
     input: {
       commandId: CommandId;
@@ -232,44 +232,48 @@ export async function rewindToMessage(input: {
           if (result._tag === "Failure") throw squashAtomCommandFailure(result);
         })
       : null;
-    const checkpoint =
-      (settledProjection ? findRevertCheckpoint(settledProjection, input.turnCount) : undefined) ??
-      input.checkpoint;
-    const commandId = CommandId.make(randomUUID());
-    const unrestored = await waitForRevertedMessage(
-      input.routeThreadRef,
-      input.turnCount,
-      commandId,
-      async () => {
-        const result = await input.revertThreadCheckpoint({
-          environmentId,
-          input: {
-            commandId,
-            threadId: input.threadId,
-            turnCount: input.turnCount,
-            restoreFiles: input.restoreFiles,
-            ...(checkpoint === undefined
-              ? {}
-              : { checkpointId: checkpoint.id, scopeId: checkpoint.scopeId }),
-          },
-        });
-        if (result._tag === "Failure") throw squashAtomCommandFailure(result);
-      },
-    );
-    if (unrestored.length > 0) {
-      toastManager.add({
-        type: "warning",
-        title: m(msg("Some repositories were not rewound")),
-        description: m(
-          msg`${plural(
-            { count: unrestored.length },
-            {
-              one: part`${{ repositories: unrestored.join(", ") }} had no snapshot from before these turns, so it keeps the changes. Check the uncommitted changes there.`,
-              other: part`${{ repositories: unrestored.join(", ") }} had no snapshot from before these turns, so they keep the changes. Check the uncommitted changes there.`,
+    // T4: without it nothing is undone; a message whose turn never started is only recalled.
+    const revertThreadCheckpoint = input.revertThreadCheckpoint;
+    if (revertThreadCheckpoint !== undefined) {
+      const checkpoint =
+        (settledProjection ? findRevertCheckpoint(settledProjection, input.turnCount) : undefined) ??
+        input.checkpoint;
+      const commandId = CommandId.make(randomUUID());
+      const unrestored = await waitForRevertedMessage(
+        input.routeThreadRef,
+        input.turnCount,
+        commandId,
+        async () => {
+          const result = await revertThreadCheckpoint({
+            environmentId,
+            input: {
+              commandId,
+              threadId: input.threadId,
+              turnCount: input.turnCount,
+              restoreFiles: input.restoreFiles,
+              ...(checkpoint === undefined
+                ? {}
+                : { checkpointId: checkpoint.id, scopeId: checkpoint.scopeId }),
             },
-          )}`,
-        ),
-      });
+          });
+          if (result._tag === "Failure") throw squashAtomCommandFailure(result);
+        },
+      );
+      if (unrestored.length > 0) {
+        toastManager.add({
+          type: "warning",
+          title: m(msg("Some repositories were not rewound")),
+          description: m(
+            msg`${plural(
+              { count: unrestored.length },
+              {
+                one: part`${{ repositories: unrestored.join(", ") }} had no snapshot from before these turns, so it keeps the changes. Check the uncommitted changes there.`,
+                other: part`${{ repositories: unrestored.join(", ") }} had no snapshot from before these turns, so they keep the changes. Check the uncommitted changes there.`,
+              },
+            )}`,
+          ),
+        });
+      }
     }
     const images: ComposerImageAttachment[] = [];
     const restoredFiles: ComposerFileAttachment[] = [];

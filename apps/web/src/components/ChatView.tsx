@@ -625,6 +625,9 @@ export default function ChatView(props: ChatViewProps) {
   const interruptThreadTurn = useOrchestrationCommand(threadEnvironment.interruptTurn, {
     reportFailure: false,
   });
+  const refreshProviders = useAtomCommand(serverEnvironment.refreshProviders, {
+    reportFailure: false,
+  });
   const loadEarlierThreadHistory = useAtomCommand(threadEnvironment.loadEarlierHistory, {
     label: "load earlier thread history",
     reportFailure: false,
@@ -3363,25 +3366,29 @@ export default function ChatView(props: ChatViewProps) {
   );
   const openSurfaceInMainView = useOpenSurfaceInMainView(activeThreadRef);
   const sendSideChatStable = useStableCallback(sideChat.open);
-  const { onConfirmRevertStable, onForkFromRunStable, onRevertTimelineTurnStable } =
-    useTimelineRewind({
-      environmentId,
-      routeThreadRef,
-      routeThreadKey,
-      currentRouteThreadKeyRef,
-      serverProjection,
-      activeThread,
-      timelineMessages,
-      isSendBusy,
-      isRevertingCheckpoint,
-      supportsConversationRollback,
-      activeEnvironmentUnavailable,
-      activeEnvironmentUnavailableLabel,
-      promptRef,
-      composerRef,
-      composerDraftTarget,
-      setThreadError,
-    });
+  const {
+    onConfirmRevertStable,
+    onForkFromRunStable,
+    onRevertTimelineTurnStable,
+    onEditFailedMessageStable,
+  } = useTimelineRewind({
+    environmentId,
+    routeThreadRef,
+    routeThreadKey,
+    currentRouteThreadKeyRef,
+    serverProjection,
+    activeThread,
+    timelineMessages,
+    isSendBusy,
+    isRevertingCheckpoint,
+    supportsConversationRollback,
+    activeEnvironmentUnavailable,
+    activeEnvironmentUnavailableLabel,
+    promptRef,
+    composerRef,
+    composerDraftTarget,
+    setThreadError,
+  });
   const onCompactContext = () => {
     if (compactDisabled) return;
     void sendStandaloneCommand("/compact", gt`Failed to compact context.`);
@@ -3523,7 +3530,37 @@ export default function ChatView(props: ChatViewProps) {
     });
   };
   const onWorktreeSetupWorkLocallyStable = useStableCallback(onWorktreeSetupWorkLocally);
-  const onComposerSendStable = useStableCallback(onSend);
+  const openConversationProviderSignInStable = useStableCallback(() => {
+    if (conversationProviderStatus) openProviderSetupStable(conversationProviderStatus.instanceId);
+  });
+  // T4: a provider known to be signed out is checked once more, then the send gives way to its
+  // sign-in instead of failing as a turn. The draft stays in the composer.
+  const onComposerSend: typeof onSend = async (...args) => {
+    const instanceId = activeProviderStatus?.instanceId;
+    if (instanceId !== undefined && activeProviderStatus?.auth.status === "unauthenticated") {
+      args[0]?.preventDefault();
+      const refresh = await refreshProviders({
+        environmentId,
+        input: { instanceId, fresh: true },
+      });
+      // A refresh that could not run leaves the last known answer standing.
+      const refreshed =
+        refresh._tag === "Success"
+          ? refresh.value.providers.find((provider) => provider.instanceId === instanceId)
+          : activeProviderStatus;
+      if (refreshed?.auth.status === "unauthenticated") {
+        toastManager.add({
+          type: "warning",
+          title: gt`Sign in before sending`,
+          description: gt`This provider is signed out. Your message is still in the composer.`,
+        });
+        openProviderSetupStable(instanceId);
+        return;
+      }
+    }
+    return onSend(...args);
+  };
+  const onComposerSendStable = useStableCallback(onComposerSend);
   const sendPreviewAnnotation = (
     annotation: PreviewAnnotationPayload,
     image: ComposerImageAttachment | null,
@@ -4145,6 +4182,10 @@ export default function ChatView(props: ChatViewProps) {
                   threadStartCheckpointAvailable={threadStartCheckpointAvailable}
                   availableRevertTurnCounts={availableRevertTurnCounts}
                   onRevertToTurnCount={onRevertTimelineTurnStable}
+                  onEditFailedMessage={onEditFailedMessageStable}
+                  {...(conversationProviderStatus
+                    ? { onOpenProviderSignIn: openConversationProviderSignInStable }
+                    : {})}
                   onUseArtifactTemplate={insertArtifactTemplateStable}
                   onSendAppMessage={sendAppMessageStable}
                   isRevertingCheckpoint={isRevertingCheckpoint}

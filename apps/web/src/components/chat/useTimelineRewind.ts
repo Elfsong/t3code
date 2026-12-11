@@ -180,6 +180,43 @@ export function useTimelineRewind(input: TimelineRewindInput) {
     }
   };
   const onRevertToTurnCountStable = useStableCallback(onRevertToTurnCount);
+  // T4: a turn that failed before the provider started has nothing to rewind; its message
+  // only goes back into the composer, to be changed and sent again.
+  const onEditFailedMessage = async (messageId: MessageId) => {
+    if (!activeThread || !readEnvironmentScope(environmentId, AuthOrchestrationOperateScope))
+      return;
+    const message = timelineMessages.find((message) => message.id === messageId);
+    if (!message || message.role !== "user") return;
+    const recalled = await rewindToMessage({
+      message,
+      environmentId,
+      routeThreadRef,
+      threadId: activeThread.id,
+      turnCount: 0,
+      restoreFiles: false,
+      checkpoint: undefined,
+      draftTarget: composerDraftTarget,
+      composerHasPendingAttachments: composerRef.current?.hasPendingAttachments() === true,
+      createAssetUrl: createAttachmentAssetUrl,
+    });
+    if (recalled.error !== null) {
+      setThreadError(activeThread.id, recalled.error);
+      return;
+    }
+    if (currentRouteThreadKeyRef.current === routeThreadKey) {
+      promptRef.current = recalled.prompt;
+      composerRef.current?.resetCursorState({
+        prompt: recalled.prompt,
+        cursor: recalled.prompt.length,
+      });
+      requestAnimationFrame(() => {
+        if (currentRouteThreadKeyRef.current === routeThreadKey) composerRef.current?.focusAtEnd();
+      });
+    }
+  };
+  const onEditFailedMessageStable = useStableCallback((messageId: MessageId) => {
+    void onEditFailedMessage(messageId);
+  });
   const onConfirmRevert = (turnCount: number, messageId: MessageId, restoreFiles: boolean) => {
     void onRevertToTurnCount(turnCount, messageId, restoreFiles);
   };
@@ -240,5 +277,6 @@ export function useTimelineRewind(input: TimelineRewindInput) {
     onConfirmRevertStable,
     onForkFromRunStable,
     onRevertTimelineTurnStable,
+    onEditFailedMessageStable,
   };
 }

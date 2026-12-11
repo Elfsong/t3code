@@ -23170,5 +23170,7 @@
   "3c0251c48f1b09b1": "Abrir guía",
   "f105ebba00bd4f07": "No se pudo iniciar una guía de revisión",
   "e3b929b717330100": "Abrir en IDE",
-  "026905c00cbe2ae4": "No se pudo volver a enviar el mensaje"
+  "e93be8a80630aa0b": "Inicia sesión antes de enviar",
+  "4b51cbe44dee8055": "Este proveedor no tiene la sesión iniciada. Tu mensaje sigue en el editor.",
+  "a4402a13951ce577": "Editar y reenviar"
 }

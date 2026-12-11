@@ -69,6 +69,10 @@ export interface TimelineRowSharedState {
   runs: ReadonlyArray<HandoffTimelineRun>;
   activeThreadEnvironmentId: EnvironmentId;
   onRevertToTurnCount: (targetTurnCount: number, messageId: MessageId) => void;
+  /** T4: puts a failed turn's message back in the composer. */
+  onEditFailedMessage: ((messageId: MessageId) => void) | null;
+  /** T4: opens the thread's provider settings, where it signs in. */
+  onOpenProviderSignIn: (() => void) | null;
   onUseArtifactTemplate: (template: CodexArtifactTemplate) => void;
   onSendAppMessage: ((text: string) => Promise<void>) | undefined;
   onAppFullscreenChange: (rowId: string, fullscreen: boolean) => void;

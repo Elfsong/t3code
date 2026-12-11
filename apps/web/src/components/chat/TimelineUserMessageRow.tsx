@@ -44,12 +44,10 @@ import {
   MessagesSquareIcon,
   MonitorUpIcon,
   Redo2Icon,
-  RotateCcwIcon,
   PencilIcon,
   LinkIcon,
 } from "lucide-react";
 import { Button, InlineButton } from "../ui/button";
-import { toastManager } from "../ui/toast";
 import { TimelineSystemDivider } from "./TimelineSystemDivider";
 import { FreshSessionRow, ModelSwitchRow } from "./V2LifecycleRow";
 import { useAssetUrlRefresh, useAssetUrls, useAssetUrlState } from "../../assets/assetUrls";
@@ -905,6 +903,14 @@ function UserTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" 
   // Touch shows actions all the time, and narrow lanes have no room beside the
   // bubble, so both keep the actions on their own line.
   const floatActions = row.groupedWithNext === true && !coarsePointer;
+  // T4: a failed turn is rewound when it can be; one that never reached the provider has
+  // nothing to rewind, and its message is only recalled.
+  const recallFailedMessage = ctx.onEditFailedMessage;
+  const editFailedMessage = !row.retryable
+    ? null
+    : typeof revertTurnCount === "number"
+      ? () => ctx.onRevertToTurnCount(revertTurnCount, row.message.id)
+      : recallFailedMessage && (() => recallFailedMessage(row.message.id));
   const messageActions = (
     <div
       className={cn(
@@ -933,12 +939,11 @@ function UserTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" 
         )}
       </SharedTooltipTrigger>
       <div className={cn("flex items-center gap-0.5", floatActions && "flex-wrap justify-end")}>
-        {row.retryable && ctx.onSendAppMessage ? (
-          <RetryUserMessageButton text={row.message.text} send={ctx.onSendAppMessage} />
-        ) : null}
-        {typeof revertTurnCount === "number" && (
+        {editFailedMessage ? (
+          <EditFailedMessageButton onEdit={editFailedMessage} />
+        ) : typeof revertTurnCount === "number" ? (
           <RevertUserMessageButton turnCount={revertTurnCount} messageId={row.message.id} />
-        )}
+        ) : null}
         {copyText && (
           <MessageCopyButton
             text={contextClipboardFragment ? copyText : plainText}
@@ -1188,7 +1193,7 @@ function UserTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" 
           className={cn(
             "flex w-full max-w-[80%] justify-end pe-1",
             floatActions && "@min-[37rem]:hidden",
-            // T4: a failed message keeps Retry in view instead of waiting for hover.
+            // T4: a failed message keeps its actions in view instead of waiting for hover.
             row.retryable ? "items-center text-xs tabular-nums" : ACTIONS_REVEAL_CLASS_NAME,
           )}
         >
@@ -1268,37 +1273,12 @@ function RevertUserMessageButton({
   );
 }
 
-/** T4: sends a failed message again as a new turn; nothing was done that needs undoing first. */
-function RetryUserMessageButton({
-  text,
-  send,
-}: {
-  text: string;
-  send: (text: string) => Promise<void>;
-}) {
-  const gt = useGT();
-  const [sending, setSending] = useState(false);
+/** T4: a failed turn's message goes back to the composer, to be changed or sent as it is. */
+function EditFailedMessageButton({ onEdit }: { onEdit: () => void }) {
   return (
-    <Button
-      type="button"
-      size="xs"
-      variant="ghost"
-      disabled={sending}
-      onClick={() => {
-        setSending(true);
-        void send(text)
-          .catch((error: unknown) => {
-            toastManager.add({
-              type: "error",
-              title: gt`Could not send the message again`,
-              description: error instanceof Error ? error.message : undefined,
-            });
-          })
-          .finally(() => setSending(false));
-      }}
-    >
-      <RotateCcwIcon aria-hidden="true" className="size-3" />
-      <T>Retry</T>
+    <Button type="button" size="xs" variant="ghost" onClick={onEdit}>
+      <PencilIcon aria-hidden="true" className="size-3" />
+      <T>Edit and resend</T>
     </Button>
   );
 }

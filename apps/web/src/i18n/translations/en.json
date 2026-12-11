@@ -22887,5 +22887,7 @@
   "3c0251c48f1b09b1": "Open guide",
   "f105ebba00bd4f07": "Could not start a review guide",
   "e3b929b717330100": "Open in IDE",
-  "026905c00cbe2ae4": "Could not send the message again"
+  "e93be8a80630aa0b": "Sign in before sending",
+  "4b51cbe44dee8055": "This provider is signed out. Your message is still in the composer.",
+  "a4402a13951ce577": "Edit and resend"
 }
