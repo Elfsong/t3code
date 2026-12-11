@@ -27,6 +27,7 @@ import { managedRelayAccountChanges, managedRelaySessionAtom } from "@t3tools/cl
 import { EnvironmentRpcRequestObserver } from "@t3tools/client-runtime/rpc";
 import { clearIssueCommentDraftsEnvironment } from "@t3tools/client-runtime/state/issues";
 import {
+  AuthAdministrativeClientScopes,
   AuthStandardClientScopes,
   type DesktopBridge,
   type DesktopEnvironmentBootstrap,
@@ -376,7 +377,8 @@ export const prepareDesktopSshEnvironment = Effect.fn("web.connectionPlatform.ss
       const granted = session.permissions ?? session.scopes ?? [];
       if (
         session.authenticated &&
-        AuthStandardClientScopes.every((scope) => granted.includes(scope))
+        // T4 fork: SSH pairings also carry relay configuration, so the app can turn T3 Connect on.
+        AuthAdministrativeClientScopes.every((scope) => granted.includes(scope))
       ) {
         return { bootstrap, bearerToken };
       }

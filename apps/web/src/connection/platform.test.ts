@@ -1,4 +1,5 @@
 import {
+  AuthAdministrativeClientScopes,
   AuthStandardClientScopes,
   EnvironmentId,
   type DesktopBridge,
@@ -88,7 +89,7 @@ function makeBridge(
       calls.push("session");
       return {
         authenticated: options?.savedTokenRejected !== true,
-        permissions: options?.savedTokenPermissions ?? AuthStandardClientScopes,
+        permissions: options?.savedTokenPermissions ?? AuthAdministrativeClientScopes,
       };
     },
     fetchSshEnvironmentDescriptor: async () => {
