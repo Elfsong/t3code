@@ -1,3 +1,4 @@
+import { isT4ServerVersion, serverVersionLabel } from "@t3tools/shared/t4ServerVersion";
 import { msg, T, Var } from "gt-react";
 import { useCopyToClipboard } from "~/hooks/useCopyToClipboard";
 import { TRIAGE_CLI_COMMAND } from "~/hooks/useStartTriage";
@@ -32,8 +33,8 @@ export function TriageDraftHero(props: {
           label={
             <>
               <T>
-                The agent reads T4's logs and source here, and asks before it applies a fix or
-                posts anything.
+                The agent reads T4's logs and source here, and asks before it applies a fix or posts
+                anything.
               </T>
             </>
           }
@@ -41,7 +42,11 @@ export function TriageDraftHero(props: {
         >
           {props.machineLabel ?? <T>This machine</T>}
           {props.serverVersion === null ? null : (
-            <span className="ml-1.5 font-normal text-muted-foreground">v{props.serverVersion}</span>
+            <span className="ml-1.5 font-normal text-muted-foreground">
+              {isT4ServerVersion(props.serverVersion)
+                ? serverVersionLabel(props.serverVersion)
+                : `v${props.serverVersion}`}
+            </span>
           )}
         </SharedTooltipTrigger>
         <span aria-hidden className="text-muted-foreground">

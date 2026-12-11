@@ -1,3 +1,4 @@
+import { serverVersionLabel } from "@t3tools/shared/t4ServerVersion";
 import { useAtomValue } from "@effect/atom-react";
 import { connectionStatusTitle } from "@t3tools/client-runtime/connection";
 import type { PeerLinkHealth } from "@t3tools/client-runtime/state/peerLinks";
@@ -796,7 +797,7 @@ function NodeDetails({
                 {" · "}
                 {connectionStatusTitle(environment.connection, m)}
                 {environment.serverConfig
-                  ? ` · ${environment.serverConfig.environment.serverVersion}`
+                  ? ` · ${serverVersionLabel(environment.serverConfig.environment.serverVersion)}`
                   : ""}
               </>
             }

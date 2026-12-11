@@ -112,5 +112,5 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --prerelease \
-            --title "T4 server runtime ${{ steps.meta.outputs.version }}" \
+            --title "T4 server v$(jq -r .build ../fork/server-runtime.json)" \
             --notes "Unofficial T4 fork build of the server for SSH hosts. Not a T3 Code release."

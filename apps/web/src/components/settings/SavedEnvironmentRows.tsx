@@ -1,3 +1,4 @@
+import { serverVersionLabel } from "@t3tools/shared/t4ServerVersion";
 import { managedCapabilityDenial } from "@t3tools/client-runtime/contract-labels";
 import { SessionPermissions } from "./SessionPermissions";
 import {
@@ -270,7 +271,7 @@ export function SavedBackendListRow({
         : gt`Switched off`
   }${
     versionMismatch
-      ? `\n${gt`Update available: ${{ serverVersion: versionMismatch.serverVersion }} → ${{ clientVersion: versionMismatch.clientVersion }}`}`
+      ? `\n${gt`Update available: ${{ serverVersion: serverVersionLabel(versionMismatch.serverVersion) }} → ${{ clientVersion: versionMismatch.clientVersion }}`}`
       : ""
   }`;
 

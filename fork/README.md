@@ -35,7 +35,9 @@ apps share. Remote machines reached over SSH keep upstream's `~/.t3` layout.
 An SSH host runs the fork's own server, not upstream's. T4 asks the host to download
 `t3-<version>-<platform>.tar.gz` from this repository's GitHub releases, where `<version>` is the
 upstream version plus the number in `fork/server-runtime.json`, such as `0.1.15-t4.3`
-(`resolveDesktopSshCliRunner` in `apps/desktop/src/ssh/DesktopSshEnvironment.ts`).
+(`resolveDesktopSshCliRunner` in `apps/desktop/src/ssh/DesktopSshEnvironment.ts`). The app shows that
+version as `T4 server v3` (`packages/shared/src/t4ServerVersion.ts`); the full form stays in file
+names, the release tag and `t3 --version`, because updates and version checks compare it.
 
 After changing anything the server runs (`apps/server`, `packages/*`), publish a new one:
 

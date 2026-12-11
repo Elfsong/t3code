@@ -148,6 +148,10 @@
       "types": "./src/envTrampoline.ts",
       "import": "./src/envTrampoline.ts"
     },
+    "./t4ServerVersion": {
+      "types": "./src/t4ServerVersion.ts",
+      "import": "./src/t4ServerVersion.ts"
+    },
     "./semver": {
       "types": "./src/semver.ts",
       "import": "./src/semver.ts"
