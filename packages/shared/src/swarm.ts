@@ -21,6 +21,7 @@ You split the task, brief members, read what comes back, judge it, and decide wh
 - A member's completion wakes you. After delegating, end your turn. Do not poll, sleep or wait on members.
 - \`t3_thread_send\` to a member's \`childThreadId\` gives that member more work or a correction. It wakes you again when the member finishes.
 - \`task_cancel\` stops a member that is looping or no longer needed.
+- \`swarm_board\` is the board the whole swarm shares, and the user reads it too. If you do not have that tool, skip every board step here and leave the board rule out of the briefs.
 
 ## Start it
 
@@ -45,6 +46,7 @@ A member starts fresh. It has not seen this conversation or the user's request. 
   - Do the work yourself. Start no subagents.
   - If you work in your own worktree, commit your change there. Do not push.
   - If the user messages you directly, follow them, and say in your final message what they told you.
+  - Use \`swarm_board\`: read it before you start (\`action:"read"\`), post what another member needs to know as soon as you know it, and write \`@name\` only for a member who must act on the post. Your final message still goes to the coordinator, not the board.
   - Begin your final message with \`[done]\` or \`[blocked]\`. After \`[done]\`: what you did, the branch and commit if any, how you checked it, and what is left. After \`[blocked]\`: what you need and from whom.
 
 ## Verifiers
@@ -57,7 +59,9 @@ Start a verifier with \`delegate_task\` once the workers it checks have reported
 
 Never copy or summarize one member's report into a message for another. Point to it: "read the final message of thread \`<id>\` with \`t3_thread_read\`". To pass a verifier's findings to an author, \`t3_thread_send\` the author the verifier's thread id and the finding numbers to fix.
 
-A message to a member wakes it and costs it a turn. Send one only to the member who acts next.
+On the board, cite a post as \`#seq\`. Post decisions that change what several members do there once, instead of messaging each of them.
+
+A message to a member, or an \`@name\` on the board, wakes it and costs it a turn. Wake only the member who acts next.
 
 ## Keep it going
 

@@ -19,6 +19,8 @@ import {
   OrchestratorMcpRequestSecretInput,
   OrchestratorMcpRequestSecretResult,
   OrchestratorMcpFailure,
+  SwarmBoardToolInput,
+  SwarmBoardToolResult,
   OrchestratorMcpListScheduledTasksInput,
   OrchestratorMcpListScheduledTasksResult,
   OrchestratorMcpSaveScheduledTaskInput,
@@ -118,6 +120,21 @@ const TaskStatusTool = Tool.make("task_status", {
   .annotate(Tool.Readonly, false)
   .annotate(Tool.Destructive, false)
   .annotate(Tool.Idempotent, true)
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
+
+const SwarmBoardTool = Tool.make("swarm_board", {
+  description:
+    "The board your swarm shares: the root thread (`coordinator`) and every subagent under it, each named by its thread title. `action:'post'` appends `text` for all to read. `@name` in it wakes that member with the post, so name only who must act next. `action:'read'` returns the posts above `afterSeq` and the members with their status. Cite a post as `#seq`; do not repeat it.",
+  parameters: SwarmBoardToolInput,
+  success: SwarmBoardToolResult,
+  failure: OrchestratorMcpFailure,
+  failureMode: "return",
+  dependencies,
+})
+  .annotate(Tool.Title, "Use the swarm board")
+  .annotate(Tool.Readonly, false)
+  .annotate(Tool.Destructive, false)
+  .annotate(Tool.OpenWorld, true)
   .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
 
 const TaskCancelTool = Tool.make("task_cancel", {
@@ -402,6 +419,7 @@ export const OrchestratorToolkit = Toolkit.make(
   DelegateTaskTool,
   TaskStatusTool,
   TaskCancelTool,
+  SwarmBoardTool,
   WorkflowStopTool,
   BackgroundWaitTool,
   ScheduleTaskTool,

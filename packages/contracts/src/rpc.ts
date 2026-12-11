@@ -251,6 +251,13 @@ import {
 } from "./guestShare.ts";
 import { PullRequestReviewGuideResult } from "./pullRequestReviewGuide.ts";
 import {
+  SwarmBoardError,
+  SwarmBoardPost,
+  SwarmBoardPostInput,
+  SwarmBoardPosts,
+  SwarmBoardSubscribeInput,
+} from "./swarmBoard.ts";
+import {
   PullRequestActionInput,
   PullRequestActivity,
   PullRequestChangeBreakdown,
@@ -783,6 +790,8 @@ export const WS_METHODS = {
   subscribeHtmlPreviewTheme: "subscribeHtmlPreviewTheme",
   subscribeDiscoveredLocalServers: "subscribeDiscoveredLocalServers",
   subscribeDeviceState: "subscribeDeviceState",
+  swarmBoardSubscribe: "swarmBoard.subscribe",
+  swarmBoardPost: "swarmBoard.post",
   subscribeServerConfig: "subscribeServerConfig",
   subscribeServerLifecycle: "subscribeServerLifecycle",
   subscribeAuthAccess: "subscribeAuthAccess",
@@ -2306,6 +2315,19 @@ const WsSubscribeDeviceStateRpc = Rpc.make(WS_METHODS.subscribeDeviceState, {
   stream: true,
 });
 
+const WsSwarmBoardSubscribeRpc = Rpc.make(WS_METHODS.swarmBoardSubscribe, {
+  payload: SwarmBoardSubscribeInput,
+  success: SwarmBoardPosts,
+  error: Schema.Union([SwarmBoardError, EnvironmentAuthorizationError]),
+  stream: true,
+});
+
+const WsSwarmBoardPostRpc = Rpc.make(WS_METHODS.swarmBoardPost, {
+  payload: SwarmBoardPostInput,
+  success: SwarmBoardPost,
+  error: Schema.Union([SwarmBoardError, EnvironmentAuthorizationError]),
+});
+
 const WsOrchestrationV2DispatchCommandRpc = Rpc.make(ORCHESTRATION_V2_WS_METHODS.dispatchCommand, {
   payload: OrchestrationV2RpcSchemas.dispatchCommand.input,
   success: OrchestrationV2RpcSchemas.dispatchCommand.output,
@@ -2943,6 +2965,8 @@ export const WsRpcGroup = RpcGroup.make(
   WsDeviceDetailRpc,
   WsDeviceActionRpc,
   WsSubscribeDeviceStateRpc,
+  WsSwarmBoardSubscribeRpc,
+  WsSwarmBoardPostRpc,
   WsSubscribeServerConfigRpc,
   WsSubscribeServerLifecycleRpc,
   WsSubscribeAuthAccessRpc,

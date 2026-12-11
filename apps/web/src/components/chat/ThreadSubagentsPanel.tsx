@@ -78,6 +78,7 @@ import { toastManager } from "../ui/toast";
 import { Tooltip, TooltipPopup, TooltipProvider, TooltipTrigger } from "../ui/tooltip";
 import { AgentElapsed } from "./AgentElapsed";
 import { SubagentTooltipContent } from "./SubagentTooltipContent";
+import { SwarmBoardSection } from "./SwarmBoardSection";
 import { phaseElapsed } from "./ThreadLineageWorkflowRow";
 import { ThreadRelationshipIcon, threadRelationshipStatusLabel } from "./ThreadRelationshipIcon";
 import { EnvironmentSubagentAvatar } from "./V2LifecycleRow";
@@ -975,6 +976,8 @@ function EnabledThreadSubagentsPanel({ threadRef }: { readonly threadRef: Scoped
               ) : null}
             </div>
           </ScrollArea>
+
+          <SwarmBoardSection threadRef={threadRef} />
 
           <footer className="flex items-center justify-between border-t border-border/60 px-2.5 py-1.5 text-2xs text-muted-foreground">
             <span className="min-w-0 truncate tabular-nums">

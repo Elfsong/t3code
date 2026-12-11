@@ -1,12 +1,14 @@
-import { OrchestratorMcpFailure } from "@t3tools/contracts";
+import { OrchestratorMcpFailure, type SwarmBoardToolInput } from "@t3tools/contracts";
 import { OrchestratorToolkit } from "./tools.ts";
 import * as Effect from "effect/Effect";
+import * as Option from "effect/Option";
 
 import * as PeerForwarding from "../../../peer/PeerForwarding.ts";
 import * as PeerLinkRequests from "../../../peer/PeerLinkRequests.ts";
 import * as PeerLinks from "../../../peer/PeerLinks.ts";
 import * as RemoteDelegation from "../../../peer/RemoteDelegation.ts";
 import * as ThreadHandoff from "../../../peer/handoff/ThreadHandoff.ts";
+import * as SwarmBoardService from "../../../swarm/SwarmBoardService.ts";
 import { readCaller } from "../../threadAccess.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
@@ -19,6 +21,75 @@ const groupsHidden = Effect.map(
   (scope) => scope.threadGroups !== true,
 );
 const withoutGroup = <T extends { readonly group?: unknown }>({ group: _, ...thread }: T) => thread;
+
+/**
+ * The board is read when the handlers are built instead of being a toolkit dependency: it is
+ * this fork's alone, and a dependency would need a mock in every upstream test of the toolkit.
+ */
+const swarmBoardHandler = (
+  available: Option.Option<SwarmBoardService.SwarmBoardService["Service"]>,
+) =>
+  McpToolAccess.actsAsCaller((input: SwarmBoardToolInput) =>
+    Effect.gen(function* () {
+      const scope = yield* McpInvocationContext.McpInvocationContext;
+      if (Option.isNone(available)) {
+        return yield* new OrchestratorMcpFailure({
+          code: "capability_denied",
+          message: "This server has no swarm board.",
+        });
+      }
+      const board = available.value;
+      const orchestrator = yield* OrchestratorMcpService.OrchestratorMcpService;
+      const threadId = scope.thread?.threadId;
+      if (threadId === undefined) {
+        return yield* new OrchestratorMcpFailure({
+          code: "thread_credential_required",
+          message: "swarm_board needs a calling thread.",
+        });
+      }
+      const refused = (error: { readonly message: string }) =>
+        new OrchestratorMcpFailure({ code: "invalid_request", message: error.message });
+      if (input.action === "read") {
+        const { posts, members } = yield* board.read(threadId).pipe(Effect.mapError(refused));
+        return {
+          posts: posts
+            .filter((post) => post.seq > (input.afterSeq ?? 0))
+            .map((post) => ({
+              seq: post.seq,
+              from: post.authorName,
+              text: post.text,
+              at: post.createdAt,
+            })),
+          members: members.map((member) => ({
+            name: member.name,
+            threadId: member.thread.id,
+            status: member.thread.status,
+            ...(member.thread.id === threadId ? { you: true as const } : {}),
+          })),
+        };
+      }
+      if (input.text === undefined) {
+        return yield* new OrchestratorMcpFailure({
+          code: "invalid_request",
+          message: "`action:'post'` needs `text`.",
+        });
+      }
+      const { post, notWoken } = yield* board
+        .post({
+          threadId,
+          authorThreadId: threadId,
+          text: input.text,
+          // The wake-up is a thread send, so the caller's own send limits decide it.
+          deliver: (member, message) =>
+            orchestrator.sendToThread(scope, { threadId: member.thread.id, message }).pipe(
+              Effect.as(true),
+              Effect.orElseSucceed(() => false),
+            ),
+        })
+        .pipe(Effect.mapError(refused));
+      return { seq: post.seq, ...(notWoken.length === 0 ? {} : { notWoken }) };
+    }),
+  );
 
 const handlers = {
   orchestrator_capabilities: McpToolAccess.reads((input) =>
@@ -307,6 +378,12 @@ const handlers = {
         return yield* service.forceStopThread(scope, input);
       }),
   ),
-} satisfies McpToolAccess.Handlers<typeof OrchestratorToolkit.tools>;
+} satisfies Omit<McpToolAccess.Handlers<typeof OrchestratorToolkit.tools>, "swarm_board">;
 
-export const layer = McpToolAccess.toLayer(OrchestratorToolkit, handlers);
+export const layer = McpToolAccess.toLayer(
+  OrchestratorToolkit,
+  Effect.map(Effect.serviceOption(SwarmBoardService.SwarmBoardService), (board) => ({
+    ...handlers,
+    swarm_board: swarmBoardHandler(board),
+  })),
+);

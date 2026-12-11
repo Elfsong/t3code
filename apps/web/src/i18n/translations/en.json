@@ -22892,5 +22892,12 @@
   "a4402a13951ce577": "Edit and resend",
   "bed5714d432ebf2f": "Split a task across a team of agents this thread coordinates",
   "6754727a0d409494": "Add a task after /swarm",
-  "80df4ad74ebd6ce7": "Describe the work for the team, for example: /swarm audit the docs."
+  "80df4ad74ebd6ce7": "Describe the work for the team, for example: /swarm audit the docs.",
+  "27280b5271452fd3": "Swarm board",
+  "0bf6ea92d3a6119b": "Could not post to the board",
+  "f1f55521bea76543": "Board",
+  "e2f5a3551c85ac34": "You",
+  "fdfeb9fae3c235d2": "Post to the board",
+  "eb689e39d1ad5083": "Post to the board. @name wakes a member",
+  "40929e8c086d5e8d": "Post"
 }

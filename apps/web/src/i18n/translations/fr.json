@@ -23290,5 +23290,12 @@
   "a4402a13951ce577": "Modifier et renvoyer",
   "bed5714d432ebf2f": "Répartir une tâche entre une équipe d'agents coordonnée par ce fil",
   "6754727a0d409494": "Ajoutez une tâche après /swarm",
-  "80df4ad74ebd6ce7": "Décrivez le travail pour l'équipe, par exemple : /swarm audite la documentation."
+  "80df4ad74ebd6ce7": "Décrivez le travail pour l'équipe, par exemple : /swarm audite la documentation.",
+  "27280b5271452fd3": "Tableau de l'essaim",
+  "0bf6ea92d3a6119b": "Impossible de publier sur le tableau",
+  "f1f55521bea76543": "Tableau",
+  "e2f5a3551c85ac34": "Vous",
+  "fdfeb9fae3c235d2": "Publier sur le tableau",
+  "eb689e39d1ad5083": "Publiez sur le tableau. @nom réveille un membre",
+  "40929e8c086d5e8d": "Publier"
 }

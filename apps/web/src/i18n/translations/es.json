@@ -23175,5 +23175,12 @@
   "a4402a13951ce577": "Editar y reenviar",
   "bed5714d432ebf2f": "Reparte una tarea entre un equipo de agentes que coordina este hilo",
   "6754727a0d409494": "Añade una tarea después de /swarm",
-  "80df4ad74ebd6ce7": "Describe el trabajo para el equipo, por ejemplo: /swarm revisa la documentación."
+  "80df4ad74ebd6ce7": "Describe el trabajo para el equipo, por ejemplo: /swarm revisa la documentación.",
+  "27280b5271452fd3": "Tablón del enjambre",
+  "0bf6ea92d3a6119b": "No se pudo publicar en el tablón",
+  "f1f55521bea76543": "Tablón",
+  "e2f5a3551c85ac34": "Tú",
+  "fdfeb9fae3c235d2": "Publicar en el tablón",
+  "eb689e39d1ad5083": "Publica en el tablón. @nombre despierta a un miembro",
+  "40929e8c086d5e8d": "Publicar"
 }
