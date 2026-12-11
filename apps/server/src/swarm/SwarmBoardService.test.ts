@@ -1,6 +1,10 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { describe, expect, it } from "@effect/vitest";
-import { type OrchestrationV2ThreadShell, ThreadId } from "@t3tools/contracts";
+import {
+  type OrchestrationV2ThreadShell,
+  SWARM_BOARD_MAX_POSTS,
+  ThreadId,
+} from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as Layer from "effect/Layer";
@@ -47,7 +51,7 @@ const layerBoard = SwarmBoardService.layer.pipe(
 );
 
 describe("SwarmBoardService", () => {
-  it.effect("numbers posts, wakes only the members a post names, and keeps the board", () =>
+  it.effect("numbers posts, wakes the members a post names, and keeps the newest posts", () =>
     Effect.gen(function* () {
       const woken: Array<string> = [];
       const deliver = (member: SwarmBoardService.SwarmMember, message: string) =>
@@ -94,10 +98,34 @@ describe("SwarmBoardService", () => {
 
       const afterRestart = yield* Effect.gen(function* () {
         const board = yield* SwarmBoardService.SwarmBoardService;
-        return yield* board.read(parser);
+        const before = yield* board.read(parser);
+        // Post 1 woke the coordinator once; a member that keeps naming it stops waking it.
+        const repeats = yield* Effect.forEach(
+          Array.from({ length: SwarmBoardService.SWARM_WAKES_PER_WINDOW }),
+          () =>
+            board.post({
+              threadId: parser,
+              authorThreadId: parser,
+              text: "@coordinator?",
+              deliver,
+            }),
+        );
+        yield* Effect.forEach(
+          Array.from({ length: SWARM_BOARD_MAX_POSTS - repeats.length - 1 }),
+          () => board.post({ threadId: parser, authorThreadId: parser, text: "note", deliver }),
+        );
+        return { before, repeats, after: yield* board.read(parser) };
       }).pipe(Effect.provide(layerBoard));
-      expect(afterRestart.posts.map((post) => post.seq)).toEqual([1, 2]);
-      expect(afterRestart.members.map((member) => member.name)).toEqual([
+      expect(afterRestart.before.posts.map((post) => post.seq)).toEqual([1, 2]);
+      expect(afterRestart.repeats.map((repeat) => repeat.notWoken.length)).toEqual([
+        ...Array.from({ length: SwarmBoardService.SWARM_WAKES_PER_WINDOW - 1 }, () => 0),
+        1,
+      ]);
+      // One post over the limit: the oldest is gone and the numbers go on.
+      expect(afterRestart.after.posts).toHaveLength(SWARM_BOARD_MAX_POSTS);
+      expect(afterRestart.after.posts[0]?.seq).toBe(2);
+      expect(afterRestart.after.posts.at(-1)?.seq).toBe(SWARM_BOARD_MAX_POSTS + 1);
+      expect(afterRestart.after.members.map((member) => member.name)).toEqual([
         "coordinator",
         "parser",
         "docs",

@@ -3,6 +3,8 @@ import * as Schema from "effect/Schema";
 import { IsoDateTime, PositiveInt, ThreadId } from "./baseSchemas.ts";
 
 export const SWARM_BOARD_POST_MAX_CHARS = 4_000;
+/** A board keeps its newest posts; older ones are dropped. */
+export const SWARM_BOARD_MAX_POSTS = 500;
 
 /** One message on a swarm's board. Posts are append-only and numbered from 1. */
 export const SwarmBoardPost = Schema.Struct({

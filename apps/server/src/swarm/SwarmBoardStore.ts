@@ -1,7 +1,8 @@
 import {
+  SWARM_BOARD_MAX_POSTS,
   type SwarmBoardPost,
   SwarmBoardPost as SwarmBoardPostSchema,
-  ThreadId,
+  type ThreadId,
 } from "@t3tools/contracts";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
@@ -16,17 +17,9 @@ import * as Stream from "effect/Stream";
 
 import * as ServerConfig from "../config.ts";
 
-/** A board stops taking posts here; a swarm that needs more has lost the thread already. */
-export const SWARM_BOARD_MAX_POSTS = 500;
-
 const PostLine = Schema.fromJsonString(SwarmBoardPostSchema);
 const decodeLine = Schema.decodeUnknownOption(PostLine);
 const encodeLine = Schema.encodeSync(PostLine);
-
-export class SwarmBoardFullError extends Schema.TaggedError<SwarmBoardFullError>()(
-  "SwarmBoardFullError",
-  {},
-) {}
 
 type NewPost = Omit<SwarmBoardPost, "seq" | "createdAt">;
 
@@ -38,10 +31,7 @@ export class SwarmBoardStore extends Context.Service<
   SwarmBoardStore,
   {
     readonly read: (rootThreadId: ThreadId) => Effect.Effect<ReadonlyArray<SwarmBoardPost>>;
-    readonly append: (
-      rootThreadId: ThreadId,
-      post: NewPost,
-    ) => Effect.Effect<SwarmBoardPost, SwarmBoardFullError>;
+    readonly append: (rootThreadId: ThreadId, post: NewPost) => Effect.Effect<SwarmBoardPost>;
     /** Every post so far, then each new post as it lands. */
     readonly changes: (
       rootThreadId: ThreadId,
@@ -55,6 +45,8 @@ const make = Effect.gen(function* () {
   const config = yield* ServerConfig.ServerConfig;
   const directory = path.join(config.stateDir, "swarm-boards");
   const boards = new Map<ThreadId, Array<SwarmBoardPost>>();
+  /** Lines in each board's file, which grows past the kept posts until it is rewritten. */
+  const savedLines = new Map<ThreadId, number>();
   const lock = yield* Semaphore.make(1);
   const appended = yield* PubSub.unbounded<{
     readonly rootThreadId: ThreadId;
@@ -73,8 +65,10 @@ const make = Effect.gen(function* () {
       const post = line === "" ? undefined : decodeLine(line);
       return post !== undefined && post._tag === "Some" ? [post.value] : [];
     });
-    boards.set(rootThreadId, posts);
-    return posts;
+    savedLines.set(rootThreadId, posts.length);
+    const kept = posts.slice(-SWARM_BOARD_MAX_POSTS);
+    boards.set(rootThreadId, kept);
+    return kept;
   });
 
   return SwarmBoardStore.of({
@@ -85,16 +79,28 @@ const make = Effect.gen(function* () {
       return yield* lock.withPermits(1)(
         Effect.gen(function* () {
           const posts = yield* load(rootThreadId);
-          if (posts.length >= SWARM_BOARD_MAX_POSTS) return yield* new SwarmBoardFullError();
           const post: SwarmBoardPost = {
             ...input,
             seq: (posts.at(-1)?.seq ?? 0) + 1,
             createdAt: DateTime.formatIso(yield* DateTime.now),
           };
+          posts.push(post);
+          if (posts.length > SWARM_BOARD_MAX_POSTS) posts.shift();
+          // Appending is cheap; the file is cut back to the kept posts once it holds twice as many.
+          const lines = (savedLines.get(rootThreadId) ?? 0) + 1;
+          const rewrite = lines > SWARM_BOARD_MAX_POSTS * 2;
+          savedLines.set(rootThreadId, rewrite ? posts.length : lines);
           // The board in memory is the truth for this run; a failed write only costs a restart.
           yield* fs.makeDirectory(directory, { recursive: true }).pipe(
             Effect.andThen(
-              fs.writeFileString(fileFor(rootThreadId), `${encodeLine(post)}\n`, { flag: "a" }),
+              rewrite
+                ? fs.writeFileString(
+                    fileFor(rootThreadId),
+                    posts.map((kept) => `${encodeLine(kept)}\n`).join(""),
+                  )
+                : fs.writeFileString(fileFor(rootThreadId), `${encodeLine(post)}\n`, {
+                    flag: "a",
+                  }),
             ),
             Effect.catch((cause) =>
               Effect.logWarning("Could not save a swarm board post").pipe(
@@ -102,7 +108,6 @@ const make = Effect.gen(function* () {
               ),
             ),
           );
-          posts.push(post);
           yield* PubSub.publish(appended, { rootThreadId, post });
           return post;
         }),

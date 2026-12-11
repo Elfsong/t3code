@@ -1,4 +1,4 @@
-import { type SwarmBoardPost, WS_METHODS } from "@t3tools/contracts";
+import { SWARM_BOARD_MAX_POSTS, type SwarmBoardPost, WS_METHODS } from "@t3tools/contracts";
 import * as Stream from "effect/Stream";
 import { Atom } from "effect/reactivity";
 
@@ -21,7 +21,8 @@ export function createSwarmBoardEnvironmentAtoms<R, E>(
         let posts: ReadonlyArray<SwarmBoardPost> = [];
         return stream.pipe(
           Stream.map((batch) => {
-            posts = [...posts, ...batch.posts];
+            // The server keeps this many posts too; a long session must not outgrow it.
+            posts = [...posts, ...batch.posts].slice(-SWARM_BOARD_MAX_POSTS);
             return posts;
           }),
         );

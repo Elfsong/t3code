@@ -5,6 +5,7 @@ import {
   type ThreadId,
 } from "@t3tools/contracts";
 import * as Context from "effect/Context";
+import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Stream from "effect/Stream";
@@ -13,6 +14,10 @@ import * as ThreadManagementService from "../orchestration-v2/ThreadManagementSe
 import * as SwarmBoardStore from "./SwarmBoardStore.ts";
 
 export const SWARM_COORDINATOR_NAME = "coordinator";
+
+/** A member named more often than this in the window still gets the post on the board, unwoken. */
+export const SWARM_WAKES_PER_WINDOW = 12;
+const SWARM_WAKE_WINDOW_MS = 10 * 60_000;
 
 export interface SwarmMember {
   readonly name: string;
@@ -46,9 +51,7 @@ export class SwarmBoardService extends Context.Service<
       { readonly rootThreadId: ThreadId; readonly members: ReadonlyArray<SwarmMember> },
       SwarmBoardError
     >;
-    readonly read: (
-      threadId: ThreadId,
-    ) => Effect.Effect<
+    readonly read: (threadId: ThreadId) => Effect.Effect<
       {
         readonly posts: ReadonlyArray<SwarmBoardPost>;
         readonly members: ReadonlyArray<SwarmMember>;
@@ -126,21 +129,23 @@ const make = Effect.gen(function* () {
       const mentioned = swarm.members.filter(
         (member) => named.includes(member.name) && member.thread.id !== input.authorThreadId,
       );
-      const post = yield* store
-        .append(swarm.rootThreadId, {
-          authorThreadId: input.authorThreadId,
-          authorName: author?.name ?? "user",
-          text: input.text,
-          mentions: mentioned.map((member) => ({ threadId: member.thread.id, name: member.name })),
-        })
-        .pipe(
-          Effect.mapError(
-            () =>
-              new SwarmBoardError({
-                message: `The board is full (${SwarmBoardStore.SWARM_BOARD_MAX_POSTS} posts). Report to the coordinator instead.`,
-              }),
-          ),
-        );
+      // Two members that answer each other's mentions would wake each other without end.
+      const since = DateTime.toEpochMillis(yield* DateTime.now) - SWARM_WAKE_WINDOW_MS;
+      const recent = (yield* store.read(swarm.rootThreadId)).filter(
+        (earlier) => Date.parse(earlier.createdAt) >= since,
+      );
+      const awake = mentioned.filter(
+        (member) =>
+          recent.filter((earlier) =>
+            earlier.mentions.some((mention) => mention.threadId === member.thread.id),
+          ).length < SWARM_WAKES_PER_WINDOW,
+      );
+      const post = yield* store.append(swarm.rootThreadId, {
+        authorThreadId: input.authorThreadId,
+        authorName: author?.name ?? "user",
+        text: input.text,
+        mentions: awake.map((member) => ({ threadId: member.thread.id, name: member.name })),
+      });
       const message = swarmMentionMessage(post);
       const delivered = yield* Effect.forEach(
         mentioned,
@@ -152,7 +157,9 @@ const make = Effect.gen(function* () {
       return {
         post,
         notWoken: [
-          ...mentioned.filter((_, index) => !delivered[index]).map((member) => member.name),
+          ...mentioned
+            .filter((member) => !awake.includes(member) || !delivered[awake.indexOf(member)])
+            .map((member) => member.name),
           ...named.filter((name) => !swarm.members.some((member) => member.name === name)),
         ],
       };
