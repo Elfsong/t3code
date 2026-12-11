@@ -223,6 +223,10 @@ export function fleetDevices(
       if (!session.connected && !recent) continue;
       const via: FleetSessionVia = session.subject === "cloud-connect" ? "connect" : "paired";
       const { client: described } = session;
+      // An SSH sign-in describes no device; once replaced, this app's own old one would
+      // otherwise read as an unnamed second device.
+      const undescribed = described.deviceType === "unknown" && described.os === undefined;
+      if (undescribed && !session.connected) continue;
       const os = described.os ?? null;
       const key = [via, described.deviceType, os ?? "", described.browser ?? ""].join("|");
       const device = devices.get(key) ?? {
