@@ -2,12 +2,15 @@ import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
 import { ProviderInstanceId, type ProviderAuthState } from "@t3tools/contracts";
+import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Stream from "effect/Stream";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
+import * as TestClock from "effect/testing/TestClock";
 
 import { makeCodexCliAuth } from "./CodexCliAuth.ts";
 
@@ -24,7 +27,7 @@ const isAlive = (pid: number) => {
 };
 
 const makeHarness = Effect.fn("CodexCliAuth.test.makeHarness")(function* (
-  scenario: "complete" | "hang" | "deviceCodeDisabled" | "rejectApiKey",
+  scenario: "complete" | "hang" | "backfill" | "deviceCodeDisabled" | "rejectApiKey",
   options: { readonly missingBinary?: boolean } = {},
 ) {
   const fileSystem = yield* FileSystem.FileSystem;
@@ -196,6 +199,46 @@ it.live("logs out through Codex after stopping sessions", () =>
       "account/logout",
     );
     assert.strictEqual(h.changed(), 1);
+  }).pipe(Effect.scoped, provide),
+);
+
+it.live("explains a Codex database backfill without exposing stderr or requesting a login", () =>
+  Effect.gen(function* () {
+    const h = yield* makeHarness("backfill");
+    yield* h.controller.start("owner", undefined, "chatgpt", undefined, "client");
+    const failed = yield* h.phase("failed");
+    assert.include(failed.message, "local database");
+    assert.notInclude(JSON.stringify(failed), "/private-home");
+    assert.deepEqual(
+      (yield* h.requests).map((request) => request.method),
+      ["initialize"],
+    );
+    assert.strictEqual(h.changed(), 0);
+  }).pipe(Effect.scoped, provide),
+);
+
+it.effect("bounds Codex startup separately from the time to complete sign-in", () =>
+  Effect.gen(function* () {
+    const spawning = yield* Deferred.make<void>();
+    const h = yield* makeHarness("complete").pipe(
+      Effect.provideService(
+        ChildProcessSpawner.ChildProcessSpawner,
+        ChildProcessSpawner.make(() =>
+          Deferred.succeed(spawning, undefined).pipe(Effect.andThen(Effect.never)),
+        ),
+      ),
+    );
+    yield* h.controller.start("owner");
+    yield* Deferred.await(spawning);
+    const starting = yield* h.phase("starting");
+    assert.include(starting.message, "Codex");
+    yield* TestClock.adjust("40 seconds");
+    const state = yield* h.controller
+      .subscribe("owner")
+      .pipe(Stream.runHead, Effect.map(Option.getOrThrow));
+    assert.strictEqual(state.phase, "failed");
+    assert.include(state.message, "start");
+    assert.isFalse(yield* h.controller.isChangingCredentials!);
   }).pipe(Effect.scoped, provide),
 );
 

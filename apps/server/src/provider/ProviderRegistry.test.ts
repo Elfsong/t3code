@@ -22,6 +22,8 @@ import * as Schema from "effect/Schema";
 import * as Scope from "effect/Scope";
 import * as Sink from "effect/Sink";
 import * as Stream from "effect/Stream";
+import * as TestClock from "effect/testing/TestClock";
+import * as CodexErrors from "effect-codex-app-server/errors";
 import {
   EnvironmentId,
   ClaudeSettings,
@@ -690,6 +692,34 @@ it.layer(
         assert.strictEqual(status.status, "ready");
         assert.strictEqual(status.auth.status, "unknown");
       }),
+    );
+
+    it.effect("lets Codex report a database backfill after its 30-second startup wait", () =>
+      Effect.gen(function* () {
+        const starting = yield* Deferred.make<void>();
+        const exited = yield* Deferred.make<never, CodexErrors.CodexAppServerProcessExitedError>();
+        const check = yield* checkCodexProviderStatus(defaultCodexSettings, () =>
+          Deferred.succeed(starting, undefined).pipe(Effect.andThen(Deferred.await(exited))),
+        ).pipe(Effect.forkScoped);
+        yield* Deferred.await(starting);
+        yield* TestClock.adjust("31 seconds");
+        yield* Deferred.fail(
+          exited,
+          new CodexErrors.CodexAppServerProcessExitedError({
+            code: 1,
+            stderr:
+              "Error: timed out waiting for state db backfill at /private-home after 30s (status: running)",
+          }),
+        );
+        const status = yield* Fiber.join(check);
+        assert.strictEqual(status.auth.status, "unknown");
+        assert.include(status.message, "local database");
+        assert.notInclude(status.message, "/private-home");
+      }).pipe(
+        Effect.provide(
+          layerMockSpawner(() => ({ stdout: "codex-cli 0.177.3", stderr: "", code: 0 })),
+        ),
+      ),
     );
 
     it.effect("reads the version of a Codex CLI too old to run app-server (#20351)", () =>
