@@ -196,6 +196,20 @@ function healthBorder(health: PeerLinkHealth): string {
   return health.expiresInDays === null ? "border-border" : "border-warning/70";
 }
 
+const deviceName = (app: string | null, system: string) =>
+  app === null ? { label: system } : { label: app, detail: system };
+
+/**
+ * T4 fork: a connection over T3 Connect has a colour of its own, so with several devices and
+ * routes on the map it is plain which lines go through the relay and which straight to a machine.
+ */
+const CONNECT_IN_USE = {
+  wire: "text-route-connect",
+  pill: "border-route-connect/70 font-medium text-foreground",
+};
+const inUseStyle = (connect: boolean) =>
+  connect ? { ...ROUTE_STYLES["in-use"], ...CONNECT_IN_USE } : ROUTE_STYLES["in-use"];
+
 /** How each route state is drawn: the one in use stands out, the rest stay quiet. */
 const ROUTE_STYLES: Record<
   FleetRouteState,
@@ -369,12 +383,10 @@ function useFleetGraph() {
     ...device,
     // The icon says what kind of device it is; what runs there and its system say which one.
     // T4 fork: the desktop app is named as such, so another Mac running it is not just "macOS".
-    label: [
+    ...deviceName(
       device.browser === "Electron" ? gt`Another T4 app` : device.browser,
       device.os ?? deviceTypeLabel(device.deviceType, gt),
-    ]
-      .filter((part) => part !== null)
-      .join(" · "),
+    ),
   }));
   const { machines: connect, problem: connectProblem } = useConnectMachines();
   const machines = linkableMachines({
@@ -1231,6 +1243,12 @@ function FleetLegend({ twoWay }: { readonly twoWay: boolean }) {
         {routeStateLabel("in-use", gt)}
       </li>
       <li className="flex items-center gap-1.5">
+        <svg aria-hidden viewBox="0 0 18 4" className={cn("h-1 w-4.5", CONNECT_IN_USE.wire)}>
+          <path d="M0 2H18" stroke="currentColor" strokeWidth={2} />
+        </svg>
+        T3 Connect
+      </li>
+      <li className="flex items-center gap-1.5">
         {sample("standby")}
         {routeStateLabel("standby", gt)}
       </li>
@@ -1754,7 +1772,10 @@ const FleetScene = memo(function FleetScene({
         {routePaintOrder.map((edge) => {
           const geometry = layout.routes.get(edge.id);
           if (geometry === undefined) return null;
-          const style = ROUTE_STYLES[edge.state];
+          const style =
+            edge.state === "in-use"
+              ? inUseStyle(edge.routeKind === "relay")
+              : ROUTE_STYLES[edge.state];
           return (
             <g key={edge.id} className={cn(style.wire, fadeLine(!routeLit(edge)))}>
               <path
@@ -1778,7 +1799,7 @@ const FleetScene = memo(function FleetScene({
         {sessionEdges.map((edge) => {
           const geometry = layout.routes.get(edge.id);
           if (geometry === undefined) return null;
-          const style = ROUTE_STYLES[edge.connected ? "in-use" : "idle"];
+          const style = edge.connected ? inUseStyle(edge.via === "connect") : ROUTE_STYLES.idle;
           return (
             <g
               key={edge.id}
@@ -1933,7 +1954,11 @@ const FleetScene = memo(function FleetScene({
             style={{ left: pill.x, top: pill.y, width: pill.width, height: pill.height }}
             className={cn(
               "absolute flex items-center justify-center rounded-full border bg-background px-1.5 text-2xs leading-none text-muted-foreground",
-              routeLit(edge) && ROUTE_STYLES[edge.state].pill,
+              routeLit(edge) &&
+                (edge.state === "in-use"
+                  ? inUseStyle(edge.routeKind === "relay")
+                  : ROUTE_STYLES[edge.state]
+                ).pill,
               // Lit routes sit over the others, whose wires pass beside them on the way in.
               routeLit(edge) && "z-1",
               fadeName(!routeLit(edge)),
@@ -1957,7 +1982,8 @@ const FleetScene = memo(function FleetScene({
             style={{ left: pill.x, top: pill.y, width: pill.width, height: pill.height }}
             className={cn(
               "absolute flex items-center justify-center rounded-full border bg-background px-1.5 text-2xs leading-none text-muted-foreground",
-              shown && ROUTE_STYLES[edge.connected ? "in-use" : "idle"].pill,
+              shown &&
+                (edge.connected ? inUseStyle(edge.via === "connect") : ROUTE_STYLES.idle).pill,
               shown && "z-1",
               fadeName(!shown),
             )}
@@ -2220,7 +2246,12 @@ const FleetScene = memo(function FleetScene({
               )}
             >
               <DeviceIcon aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
-              <span className="truncate text-2xs font-medium">{node.label}</span>
+              <span className="flex min-w-0 flex-col text-2xs leading-3.5">
+                <span className="truncate font-medium">{node.label}</span>
+                {node.device.detail === undefined ? null : (
+                  <span className="truncate text-muted-foreground">{node.device.detail}</span>
+                )}
+              </span>
             </button>
           );
         }

@@ -71,6 +71,8 @@ export type FleetSessionVia = "connect" | "paired";
 export interface FleetDeviceInput {
   readonly key: string;
   readonly label: string;
+  /** A second line under the name, such as the device's system. */
+  readonly detail?: string;
   readonly deviceType: AuthClientMetadataDeviceType;
   readonly sessions: ReadonlyArray<{
     readonly environmentId: EnvironmentId;
@@ -107,6 +109,7 @@ export type FleetNode =
       readonly device: {
         readonly deviceType: AuthClientMetadataDeviceType;
         readonly online: boolean;
+        readonly detail?: string;
       } | null;
     }
   | {
@@ -209,7 +212,10 @@ export function fleetDevices(
   /** How this app names itself to a server: its user agent. */
   self: string | null = null,
 ): Array<
-  Omit<FleetDeviceInput, "label"> & { readonly os: string | null; readonly browser: string | null }
+  Omit<FleetDeviceInput, "label" | "detail"> & {
+    readonly os: string | null;
+    readonly browser: string | null;
+  }
 > {
   const since = DateTime.subtract(now, { hours: FLEET_DEVICE_KEPT_HOURS });
   const devices = new Map<
@@ -416,6 +422,7 @@ export function buildFleetGraph(input: {
       device: {
         deviceType: device.deviceType,
         online: sessions.some((session) => session.connected),
+        ...(device.detail === undefined ? {} : { detail: device.detail }),
       },
     });
     for (const session of sessions) {
@@ -979,7 +986,7 @@ export interface FleetLayout {
 const HEADER = 28;
 const CLIENT = { height: 44 };
 /** T4 fork: another device's card, under this app's. */
-const DEVICE = { height: 32, gap: 10, first: 18 };
+const DEVICE = { height: 38, gap: 10, first: 18 };
 const PILL = { height: 18 };
 /** How far apart route names sit in their column beside a card. */
 const FLEET_ROUTE_PITCH = 22;
