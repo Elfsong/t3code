@@ -1715,8 +1715,17 @@ const FleetScene = memo(function FleetScene({
 
   const dragSource = linkDrag === null ? undefined : layout.handles.get(linkDrag.sourceId);
   const dragOver = linkDrag?.overId ?? null;
-  // Over a machine, the line ends on that machine's handle instead of under the pointer.
-  const dragSnap = dragOver === null ? undefined : layout.handles.get(dragOver);
+  // Over a machine, the line ends on that machine instead of under the pointer: at its near
+  // edge when the machine lies further right, the way a link is drawn, and otherwise round to
+  // its handle, which is the only side of it the line can reach without crossing the card.
+  const dragRect = dragOver === null ? undefined : layout.nodes.get(dragOver);
+  const dragHandle = dragOver === null ? undefined : layout.handles.get(dragOver);
+  const dragSnap =
+    dragSource !== undefined && dragRect !== undefined && dragRect.x > dragSource.x + 24
+      ? { x: dragRect.x, y: dragRect.y + dragRect.height / 2, bend: -56 }
+      : dragHandle === undefined
+        ? undefined
+        : { ...dragHandle, bend: 56 };
 
   return (
     <div
@@ -1904,7 +1913,7 @@ const FleetScene = memo(function FleetScene({
             d={
               dragSnap === undefined
                 ? `M${dragSource.x} ${dragSource.y}C${dragSource.x + 48} ${dragSource.y} ${linkDrag.x - 48} ${linkDrag.y} ${linkDrag.x} ${linkDrag.y}`
-                : `M${dragSource.x} ${dragSource.y}C${dragSource.x + 56} ${dragSource.y} ${dragSnap.x + 56} ${dragSnap.y} ${dragSnap.x} ${dragSnap.y}`
+                : `M${dragSource.x} ${dragSource.y}C${dragSource.x + 56} ${dragSource.y} ${dragSnap.x + dragSnap.bend} ${dragSnap.y} ${dragSnap.x} ${dragSnap.y}`
             }
             stroke="currentColor"
             strokeWidth="1.75"
