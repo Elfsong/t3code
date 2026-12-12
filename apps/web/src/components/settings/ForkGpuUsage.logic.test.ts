@@ -5,6 +5,7 @@ import {
   fleetUsageLines,
   machineUsageLines,
   mergeGpuUsage,
+  recentUsage,
   usageBridgePath,
   usagePath,
 } from "./ForkGpuUsage.logic";
@@ -60,6 +61,23 @@ describe("GPU usage lines", () => {
     ]);
     expect(lines.busy).toEqual([{ at: 10_000, value: 25 }]);
     expect(lines.memory).toEqual([{ at: 10_000, value: 25 }]);
+  });
+
+  it("a machine that has not answered yet still counts in the newest step", () => {
+    const lines = fleetUsageLines([
+      usage([100], [[10_000, [[100, 100]]]]),
+      usage(
+        [100],
+        [
+          [10_000, [[0, 0]]],
+          [20_000, [[0, 0]]],
+          [60_000, [[0, 0]]],
+        ],
+      ),
+    ]);
+    expect(lines.busy.map((point) => point.value)).toEqual([50, 50, 0]);
+    expect(recentUsage(lines.busy)).toBe(0);
+    expect(recentUsage(lines.busy.slice(0, 2))).toBe(50);
   });
 
   it("an answer adds only samples newer than the ones known", () => {

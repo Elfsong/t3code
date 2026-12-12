@@ -83,32 +83,69 @@ const FLEET_STEP_MS = 10_000;
 
 /**
  * Every card of every machine as one line. Machines report at their own moments, so time is cut
- * into steps and a machine counts in a step with the last thing it said there.
+ * into steps; a machine counts in a step with the last thing it said by then, for as long as it
+ * is still being read. Without that the newest step would hold only whoever answered first.
  */
 export function fleetUsageLines(usages: ReadonlyArray<DesktopSshGpuUsage>): UsageLines {
-  const steps = new Map<number, { busy: number; cards: number; used: number; total: number }>();
-  for (const usage of usages) {
-    const total = usage.devices.reduce((sum, device) => sum + device.memoryTotalMb, 0);
+  const machines = usages.map((usage) => {
     const lastInStep = new Map<number, DesktopSshGpuUsage["samples"][number]>();
     for (const sample of usage.samples) {
       lastInStep.set(Math.floor(sample.at / FLEET_STEP_MS) * FLEET_STEP_MS, sample);
     }
-    for (const [at, sample] of lastInStep) {
-      const step = steps.get(at) ?? { busy: 0, cards: 0, used: 0, total: 0 };
-      for (const reading of sample.readings) {
-        step.busy += reading.utilization;
-        step.used += reading.memoryUsedMb;
+    return {
+      total: usage.devices.reduce((sum, device) => sum + device.memoryTotalMb, 0),
+      lastInStep,
+    };
+  });
+  const ordered = [...new Set(machines.flatMap((machine) => [...machine.lastInStep.keys()]))].sort(
+    (left, right) => left - right,
+  );
+  const held = machines.map(() => ({ at: Number.NEGATIVE_INFINITY, busy: 0, cards: 0, used: 0 }));
+  const busy: Array<UsagePoint> = [];
+  const memory: Array<UsagePoint> = [];
+  for (const at of ordered) {
+    const step = { busy: 0, cards: 0, used: 0, total: 0 };
+    machines.forEach((machine, index) => {
+      const sample = machine.lastInStep.get(at);
+      if (sample !== undefined && sample.readings.length > 0) {
+        held[index] = {
+          at,
+          busy: sample.readings.reduce((sum, reading) => sum + reading.utilization, 0),
+          cards: sample.readings.length,
+          used: sample.readings.reduce((sum, reading) => sum + reading.memoryUsedMb, 0),
+        };
       }
-      step.cards += sample.readings.length;
-      step.total += total;
-      steps.set(at, step);
-    }
+      const last = held[index]!;
+      if (at - last.at > GAP_MS) return;
+      step.busy += last.busy;
+      step.cards += last.cards;
+      step.used += last.used;
+      step.total += machine.total;
+    });
+    if (step.cards === 0) continue;
+    busy.push({ at, value: percent(step.busy / step.cards, 100) });
+    memory.push({ at, value: percent(step.used, step.total) });
   }
-  const ordered = [...steps].toSorted(([left], [right]) => left - right);
-  return {
-    busy: ordered.map(([at, step]) => ({ at, value: percent(step.busy / step.cards, 100) })),
-    memory: ordered.map(([at, step]) => ({ at, value: percent(step.used, step.total) })),
-  };
+  return { busy, memory };
+}
+
+// A single reading catches a card between two batches as idle; the number shown is the mean of
+// the last half minute instead.
+const RECENT_MS = 30_000;
+
+/** Where a line stands now: the mean of its last half minute, or null without readings. */
+export function recentUsage(points: ReadonlyArray<UsagePoint>): number | null {
+  const last = points.at(-1);
+  if (last === undefined) return null;
+  let sum = 0;
+  let count = 0;
+  for (let index = points.length - 1; index >= 0; index -= 1) {
+    const point = points[index]!;
+    if (point.at < last.at - RECENT_MS) break;
+    sum += point.value;
+    count += 1;
+  }
+  return sum / count;
 }
 
 // Readings further apart than this are not joined: the machine was not being read in between.

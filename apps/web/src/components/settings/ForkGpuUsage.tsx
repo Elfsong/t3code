@@ -18,6 +18,7 @@ import {
   latestUsageAt,
   usageSince,
   machineUsageLines,
+  recentUsage,
   usageAreaPath,
   usageBridgePath,
   usagePath,
@@ -144,9 +145,9 @@ function Legend() {
 }
 
 function Now(props: { readonly lines: UsageLines; readonly memory?: string }) {
-  const busy = props.lines.busy.at(-1)?.value;
-  const memory = props.lines.memory.at(-1)?.value;
-  if (busy === undefined || memory === undefined) return null;
+  const busy = recentUsage(props.lines.busy);
+  const memory = recentUsage(props.lines.memory);
+  if (busy === null || memory === null) return null;
   return (
     <span className="flex shrink-0 items-baseline gap-2 text-xs tabular-nums">
       <span className={cn("font-medium", BUSY_CLASS)}>{Math.round(busy)}%</span>
@@ -175,9 +176,8 @@ function MachineUsage(props: {
   const gt = useGT();
   const { usage } = props;
   const overall = machineUsageLines(usage);
-  const latest = usage.samples.at(-1);
-  const usedMb = latest?.readings.reduce((sum, reading) => sum + reading.memoryUsedMb, 0) ?? 0;
   const totalMb = usage.devices.reduce((sum, device) => sum + device.memoryTotalMb, 0);
+  const usedMb = ((recentUsage(overall.memory) ?? 0) / 100) * totalMb;
   return (
     <li
       data-testid="gpu-usage-machine"
@@ -205,19 +205,17 @@ function MachineUsage(props: {
         <ul className="m-0 grid list-none grid-cols-2 gap-x-4 gap-y-3 border-t border-border/50 p-0 pt-3 @2xl:grid-cols-4">
           {usage.devices.map((device, position) => {
             const lines = deviceUsageLines(usage, position);
-            const reading = latest?.readings[position];
-            const usedShare =
-              device.memoryTotalMb > 0
-                ? ((reading?.memoryUsedMb ?? 0) / device.memoryTotalMb) * 100
-                : 0;
+            const busy = recentUsage(lines.busy) ?? 0;
+            const usedShare = recentUsage(lines.memory) ?? 0;
             return (
               <li key={device.index} className="flex min-w-0 flex-col gap-1">
                 <span className="flex items-baseline gap-1.5 text-2xs tabular-nums">
                   <span className="mr-auto font-medium">GPU {device.index}</span>
-                  <span className={BUSY_CLASS}>{Math.round(reading?.utilization ?? 0)}%</span>
+                  <span className={BUSY_CLASS}>{Math.round(busy)}%</span>
                   <span className={MEMORY_CLASS}>{Math.round(usedShare)}%</span>
                   <span className="truncate text-muted-foreground">
-                    {gigabytes(reading?.memoryUsedMb ?? 0)} / {gigabytes(device.memoryTotalMb)} GB
+                    {gigabytes((usedShare / 100) * device.memoryTotalMb)} /{" "}
+                    {gigabytes(device.memoryTotalMb)} GB
                   </span>
                 </span>
                 <UsageChart
@@ -316,7 +314,7 @@ export function ForkGpuUsageSection(props: {
       id="gpu-usage"
       title={gt`GPU usage`}
       defaultOpen
-      summary={gt`${{ cards }} GPUs · ${{ busy: Math.round(fleet.busy.at(-1)?.value ?? 0) }}% utilization · ${{ memory: Math.round(fleet.memory.at(-1)?.value ?? 0) }}% memory`}
+      summary={gt`${{ cards }} GPUs · ${{ busy: Math.round(recentUsage(fleet.busy) ?? 0) }}% utilization · ${{ memory: Math.round(recentUsage(fleet.memory) ?? 0) }}% memory`}
       control={
         <ToggleGroup
           aria-label={gt`Time shown`}
