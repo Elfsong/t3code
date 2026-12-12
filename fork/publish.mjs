@@ -61,6 +61,8 @@ const previous = tags
   .map((name) => Number(/^t4-v(\d+)$/.exec(name)?.[1]))
   .filter((number) => Number.isInteger(number) && number < build)
   .toSorted((left, right) => right - left)[0];
+// GitHub made the earlier tag, so this checkout may not have it yet.
+if (previous !== undefined) run("git", ["fetch", "--quiet", "origin", "tag", `t4-v${previous}`]);
 const range = previous === undefined ? ["-15", head] : [`t4-v${previous}..${head}`];
 const changes = run("git", ["log", "--format=%s", ...range])
   .out.split("\n")
