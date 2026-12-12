@@ -16,6 +16,7 @@ import {
   latestUsageAt,
   machineUsageLines,
   usageAreaPath,
+  usageBridgePath,
   usagePath,
   type GpuUsageRangeMinutes,
   type UsageLines,
@@ -70,6 +71,23 @@ function UsageChart(props: {
         />
       ))}
       <path d={usageAreaPath(props.lines.busy, box)} fill={`url(#${fillId})`} stroke="none" />
+      {[
+        { points: props.lines.memory, className: MEMORY_CLASS },
+        { points: props.lines.busy, className: BUSY_CLASS },
+      ].map(({ points, className }) => (
+        <path
+          key={className}
+          d={usageBridgePath(points, box)}
+          fill="none"
+          vectorEffect="non-scaling-stroke"
+          stroke="currentColor"
+          strokeWidth={1}
+          strokeDasharray="1 3"
+          strokeLinecap="round"
+          opacity={0.6}
+          className={className}
+        />
+      ))}
       <path
         d={usagePath(props.lines.busy, box)}
         fill="none"

@@ -174,6 +174,23 @@ export function usagePath(points: ReadonlyArray<UsagePoint>, box: UsageBox): str
     .join("");
 }
 
+/**
+ * What joins the line across each stretch without readings: an easy curve from the last value
+ * before to the first after. Drawn fainter than the line, since nothing was measured there.
+ */
+export function usageBridgePath(points: ReadonlyArray<UsagePoint>, box: UsageBox): string {
+  const runs = usageRuns(points, box);
+  return runs
+    .slice(1)
+    .map((run, index) => {
+      const [fromX, fromY] = runs[index]!.at(-1)!;
+      const [toX, toY] = run[0]!;
+      const middle = (fromX + toX) / 2;
+      return `M${at(fromX, fromY)}C${at(middle, fromY)} ${at(middle, toY)} ${at(toX, toY)}`;
+    })
+    .join("");
+}
+
 /** The same line closed down to the box's floor, to fill what is under it. */
 export function usageAreaPath(points: ReadonlyArray<UsagePoint>, box: UsageBox): string {
   return usageRuns(points, box)
