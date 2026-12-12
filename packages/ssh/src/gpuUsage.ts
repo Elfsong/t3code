@@ -15,11 +15,11 @@ import { runSshCommand, shellSingleQuote, targetConnectionKey } from "./command.
 
 export const GPU_USAGE_INTERVAL_SECONDS = 5;
 /** One hour of samples per machine. */
-export const GPU_USAGE_KEPT_SAMPLES = 720;
+export const GPU_USAGE_KEPT_SAMPLES = 17_280;
 // A session's output is held until it ends, so a session is kept short enough to stay small.
 const SESSION_SECONDS = 1_800;
 // A machine nobody looked at for this long is no longer read.
-const WATCHED_FOR_MS = 60 * 60_000;
+const WATCHED_FOR_MS = 24 * 60 * 60_000;
 const RETRY_AFTER_MS = 30_000;
 
 // A machine can carry `nvidia-smi` and no GPU, so it is asked once before the loop.

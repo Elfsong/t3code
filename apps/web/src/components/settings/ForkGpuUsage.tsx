@@ -16,6 +16,7 @@ import {
   gigabytes,
   gpuUsageTarget,
   latestUsageAt,
+  usageSince,
   machineUsageLines,
   usageAreaPath,
   usageBridgePath,
@@ -24,7 +25,7 @@ import {
   type UsageLines,
 } from "./ForkGpuUsage.logic";
 import { gpuWorkerHostTarget, gpuWorkerName, unsavedGpuWorkers } from "./ForkGpuWorkers.logic";
-import { SettingsSection } from "./settingsLayout";
+import { FoldedSettingsSection } from "./FoldedSettingsSection";
 
 const CHART_WIDTH = 600;
 const BUSY_CLASS = "text-gpu-utilization";
@@ -117,7 +118,9 @@ function TimeAxis({ minutes }: { readonly minutes: GpuUsageRangeMinutes }) {
   const gt = useGT();
   return (
     <div className="flex justify-between text-2xs text-muted-foreground">
-      <span>{minutes === 60 ? gt`1 h ago` : gt`${{ minutes }} min ago`}</span>
+      <span>
+        {minutes >= 60 ? gt`${{ hours: minutes / 60 }} h ago` : gt`${{ minutes }} min ago`}
+      </span>
       <span>
         <T>now</T>
       </span>
@@ -226,7 +229,7 @@ export function ForkGpuUsageSection(props: {
   readonly environments: ReadonlyArray<EnvironmentPresentation>;
 }) {
   const gt = useGT();
-  const [minutes, setMinutes] = useState<GpuUsageRangeMinutes>(15);
+  const [minutes, setMinutes] = useState<GpuUsageRangeMinutes>(10);
   const connected = props.environments.filter(
     (environment) => environment.connection.phase === "connected",
   );
@@ -268,7 +271,7 @@ export function ForkGpuUsageSection(props: {
   if (typeof window === "undefined" || !window.desktopBridge || machines.length === 0) return null;
   if (shown.length === 0) {
     return (
-      <SettingsSection id="gpu-usage" title={gt`GPU usage`}>
+      <FoldedSettingsSection id="gpu-usage" title={gt`GPU usage`} defaultOpen>
         <p className="m-0 px-4 py-3 text-sm text-muted-foreground">
           {answers.some((answer) => answer === null || answer.available === null) ? (
             <T>Asking the connected machines for their GPUs…</T>
@@ -279,19 +282,24 @@ export function ForkGpuUsageSection(props: {
             </T>
           )}
         </p>
-      </SettingsSection>
+      </FoldedSettingsSection>
     );
   }
 
   const to = latestUsageAt(shown.map((machine) => machine.usage));
   const window_ = { from: to - minutes * 60_000, to };
-  const fleet = fleetUsageLines(shown.map((machine) => machine.usage));
+  // What the window shows and a little before it, which is where a line entering it starts.
+  const since = window_.from - (window_.to - window_.from) * 0.05 - 60_000;
+  const drawn = shown.map((machine) => ({ ...machine, usage: usageSince(machine.usage, since) }));
+  const fleet = fleetUsageLines(drawn.map((machine) => machine.usage));
   const cards = shown.reduce((sum, machine) => sum + machine.usage.devices.length, 0);
   return (
-    <SettingsSection
+    <FoldedSettingsSection
       id="gpu-usage"
       title={gt`GPU usage`}
-      titleAction={
+      defaultOpen
+      summary={gt`${{ cards }} GPUs · ${{ busy: Math.round(fleet.busy.at(-1)?.value ?? 0) }}% utilization · ${{ memory: Math.round(fleet.memory.at(-1)?.value ?? 0) }}% memory`}
+      control={
         <ToggleGroup
           aria-label={gt`Time shown`}
           value={[String(minutes)]}
@@ -302,13 +310,15 @@ export function ForkGpuUsageSection(props: {
         >
           {GPU_USAGE_RANGES_MINUTES.map((range) => (
             <Toggle key={range} value={String(range)}>
-              {range === 60 ? gt`1 h` : gt`${{ minutes: range }} min`}
+              {range >= 60 ? gt`${{ hours: range / 60 }} h` : gt`${{ minutes: range }} min`}
             </Toggle>
           ))}
         </ToggleGroup>
       }
-      headerAction={<Legend />}
     >
+      <div className="flex justify-end px-4 pt-2">
+        <Legend />
+      </div>
       {shown.length > 1 ? (
         <div data-testid="gpu-usage-fleet" className="flex flex-col gap-2 px-4 py-3">
           <div className="flex items-baseline gap-2">
@@ -331,7 +341,7 @@ export function ForkGpuUsageSection(props: {
           <TimeAxis minutes={minutes} />
         </div>
       ) : null}
-      {shown.map((machine) => (
+      {drawn.map((machine) => (
         <MachineUsage
           key={machine.key}
           label={machine.label}
@@ -340,6 +350,6 @@ export function ForkGpuUsageSection(props: {
           minutes={minutes}
         />
       ))}
-    </SettingsSection>
+    </FoldedSettingsSection>
   );
 }

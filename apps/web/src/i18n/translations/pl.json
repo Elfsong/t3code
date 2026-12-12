@@ -24854,13 +24854,11 @@
   "55d137a1c8f3c496": "W tym wątku nie ma jeszcze swarmu",
   "3bdf308cad06ac5b": "Uruchom go poleceniem /swarm z zadaniem.",
   "879e4616c9c496c7": "Swarm",
-  "f5c7418ede25255c": "1 godz. temu",
   "1ef1442917d6e9f8": [["minutes"], " min temu"],
   "9863a397b40f027e": ["Użycie GPU na ", ["machine"]],
   "0bf9426615141488": ["Użycie GPU ", ["index"], " na ", ["machine"]],
   "55468f88c5874b74": "Użycie GPU",
   "87723eba48e04637": "Pokazywany czas",
-  "9646fc82d7f38596": "1 godz.",
   "3d799f1cb8173d21": [["minutes"], " min"],
   "71bf0dc15f35eb89": ["GPU: ", ["cards"], ", maszyny: ", ["machines"]],
   "39c54d27e48fea8a": "Użycie GPU na wszystkich maszynach",
@@ -24876,5 +24874,15 @@
   "375e336e59a42ccb": ["Zmień ikonę: ", ["label"]],
   "19461776e5520ee3": ["Włącz łączenie dla: ", ["label"]],
   "850c4d31e7d2a9c7": [["label"], " może teraz łączyć się z innymi maszynami"],
-  "96163623bd036696": "Przeciągnij jej plus na inną maszynę, aby je połączyć."
+  "96163623bd036696": "Przeciągnij jej plus na inną maszynę, aby je połączyć.",
+  "76fe7a5e92db293a": [["hours"], " godz. temu"],
+  "b6ea58668f6f63ae": [["hours"], " godz."],
+  "5a5ac20f97b68bfa": [
+    ["cards"],
+    " GPU · ",
+    ["busy"],
+    "% wykorzystania · ",
+    ["memory"],
+    "% pamięci"
+  ]
 }

@@ -15,8 +15,9 @@ export interface UsageLines {
   readonly memory: ReadonlyArray<UsagePoint>;
 }
 
-export const GPU_USAGE_KEPT_SAMPLES = 720;
-export const GPU_USAGE_RANGES_MINUTES = [5, 15, 60] as const;
+// A day of readings, one every five seconds.
+export const GPU_USAGE_KEPT_SAMPLES = 17_280;
+export const GPU_USAGE_RANGES_MINUTES = [10, 240, 1_440] as const;
 export type GpuUsageRangeMinutes = (typeof GPU_USAGE_RANGES_MINUTES)[number];
 
 /** Where a machine's GPUs are read: its SSH route, through the devbox for a GPU worker. */
@@ -129,15 +130,35 @@ type Run = ReadonlyArray<readonly [x: number, y: number]>;
 // two neighbours on either side, which keeps a spike visible and takes the teeth out of the line.
 const SMOOTHED_OVER = 2;
 
+// How far apart, in box units, two drawn points are at the least.
+const POINT_EVERY = 2;
+
 /** The points inside the box as runs of joined readings, smoothed, in box coordinates. */
 function usageRuns(points: ReadonlyArray<UsagePoint>, box: UsageBox): ReadonlyArray<Run> {
   const span = box.to - box.from;
   if (span <= 0) return [];
+  // A day holds far more readings than the box has room for: those that would land on the same
+  // spot are drawn as their mean, and a stretch counts as unread only once it is wider than that.
+  const step = (span / box.width) * POINT_EVERY;
+  const gap = Math.max(GAP_MS, 3 * step);
+  const spots: Array<{ slot: number; at: number; value: number; count: number }> = [];
+  for (const point of points) {
+    if (point.at < box.from - gap || point.at > box.to) continue;
+    const slot = Math.floor((point.at - box.from) / step);
+    const spot = spots.at(-1);
+    if (spot?.slot === slot) {
+      spot.at += point.at;
+      spot.value += point.value;
+      spot.count += 1;
+    } else {
+      spots.push({ slot, at: point.at, value: point.value, count: 1 });
+    }
+  }
   const runs: Array<Array<UsagePoint>> = [];
   let previousAt: number | null = null;
-  for (const point of points) {
-    if (point.at < box.from - GAP_MS || point.at > box.to) continue;
-    if (previousAt !== null && point.at - previousAt <= GAP_MS) runs.at(-1)!.push(point);
+  for (const spot of spots) {
+    const point = { at: spot.at / spot.count, value: spot.value / spot.count };
+    if (previousAt !== null && point.at - previousAt <= gap) runs.at(-1)!.push(point);
     else runs.push([point]);
     previousAt = point.at;
   }
@@ -207,6 +228,12 @@ export function usageAreaPath(points: ReadonlyArray<UsagePoint>, box: UsageBox):
     .map((run, index) => `${index === 0 ? "" : bridge(runs[index - 1]!, run)}${curve(run)}`)
     .join("");
   return `M${at(first[0], box.height)}L${at(first[0], first[1])}${line}L${at(last[0], box.height)}Z`;
+}
+
+/** A machine's readings from just before `from` on, so a long history costs nothing to draw. */
+export function usageSince(usage: DesktopSshGpuUsage, from: number): DesktopSshGpuUsage {
+  const first = usage.samples.findIndex((sample) => sample.at >= from);
+  return first <= 0 ? usage : { ...usage, samples: usage.samples.slice(first) };
 }
 
 /** The newest moment any machine reported: the charts' right edge. */

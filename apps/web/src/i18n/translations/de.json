@@ -23292,13 +23292,11 @@
   "55d137a1c8f3c496": "In diesem Thread gibt es noch keinen Swarm",
   "3bdf308cad06ac5b": "Starte einen mit /swarm und einer Aufgabe.",
   "879e4616c9c496c7": "Swarm",
-  "f5c7418ede25255c": "vor 1 Std.",
   "1ef1442917d6e9f8": ["vor ", ["minutes"], " Min."],
   "9863a397b40f027e": ["GPU-Auslastung von ", ["machine"]],
   "0bf9426615141488": ["Auslastung von GPU ", ["index"], " auf ", ["machine"]],
   "55468f88c5874b74": "GPU-Auslastung",
   "87723eba48e04637": "Angezeigter Zeitraum",
-  "9646fc82d7f38596": "1 Std.",
   "3d799f1cb8173d21": [["minutes"], " Min."],
   "71bf0dc15f35eb89": [["cards"], " GPUs auf ", ["machines"], " Maschinen"],
   "39c54d27e48fea8a": "GPU-Auslastung aller Maschinen",
@@ -23314,5 +23312,8 @@
   "375e336e59a42ccb": ["Symbol von ", ["label"], " ändern"],
   "19461776e5520ee3": ["Verknüpfen für ", ["label"], " einschalten"],
   "850c4d31e7d2a9c7": [["label"], " kann jetzt mit anderen Maschinen verknüpft werden"],
-  "96163623bd036696": "Ziehe das Plus auf eine andere Maschine, um sie zu verknüpfen."
+  "96163623bd036696": "Ziehe das Plus auf eine andere Maschine, um sie zu verknüpfen.",
+  "76fe7a5e92db293a": ["vor ", ["hours"], " Std."],
+  "b6ea58668f6f63ae": [["hours"], " Std."],
+  "5a5ac20f97b68bfa": [["cards"], " GPUs · ", ["busy"], "% Auslastung · ", ["memory"], "% Speicher"]
 }

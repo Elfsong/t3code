@@ -23217,13 +23217,11 @@
   "55d137a1c8f3c496": "Aún no hay ningún swarm en este hilo",
   "3bdf308cad06ac5b": "Inicia uno con /swarm y una tarea.",
   "879e4616c9c496c7": "Swarm",
-  "f5c7418ede25255c": "hace 1 h",
   "1ef1442917d6e9f8": ["hace ", ["minutes"], " min"],
   "9863a397b40f027e": ["Uso de GPU de ", ["machine"]],
   "0bf9426615141488": ["Uso de la GPU ", ["index"], " de ", ["machine"]],
   "55468f88c5874b74": "Uso de GPU",
   "87723eba48e04637": "Tiempo mostrado",
-  "9646fc82d7f38596": "1 h",
   "3d799f1cb8173d21": [["minutes"], " min"],
   "71bf0dc15f35eb89": [["cards"], " GPU en ", ["machines"], " máquinas"],
   "39c54d27e48fea8a": "Uso de GPU de todas las máquinas",
@@ -23239,5 +23237,8 @@
   "375e336e59a42ccb": ["Cambiar el icono de ", ["label"]],
   "19461776e5520ee3": ["Activar la vinculación para ", ["label"]],
   "850c4d31e7d2a9c7": [["label"], " ya puede vincularse a otras máquinas"],
-  "96163623bd036696": "Arrastra su signo más sobre otra máquina para vincularlas."
+  "96163623bd036696": "Arrastra su signo más sobre otra máquina para vincularlas.",
+  "76fe7a5e92db293a": ["hace ", ["hours"], " h"],
+  "b6ea58668f6f63ae": [["hours"], " h"],
+  "5a5ac20f97b68bfa": [["cards"], " GPU · ", ["busy"], "% de uso · ", ["memory"], "% de memoria"]
 }
