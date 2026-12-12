@@ -2082,17 +2082,15 @@ const FleetScene = memo(function FleetScene({
             tabIndex={-1}
             aria-pressed={isSelected("edge", edge.id)}
             aria-label={linkName(edge, back, labelOf, gt, m)}
-            // Hangs off its own lane and grows away from the lanes beside it.
+            // Upright on its own lane, centred where the layout put it.
             style={{
-              top: badge.y,
-              height: badge.height,
-              maxWidth: badge.width,
-              ...(badge.side === 1
-                ? { left: badge.x }
-                : { right: layout.width - badge.x - badge.width }),
+              left: badge.x,
+              top: badge.y + badge.height / 2,
+              width: badge.width,
+              maxHeight: badge.height,
             }}
             className={cn(
-              "absolute flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-1.5 text-2xs leading-none outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-pressed:border-primary aria-pressed:text-primary",
+              "absolute flex -translate-y-1/2 cursor-pointer flex-col items-center gap-1.5 overflow-hidden rounded-full border border-border bg-card py-2 text-2xs leading-none outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-pressed:border-primary aria-pressed:text-primary",
               lit === null || lit.edges.has(edge.id) ? healthTone(health) : null,
               badge.onDemand && "z-10 shadow-sm/5",
               fadeName(lit !== null && !lit.edges.has(edge.id)),
@@ -2111,7 +2109,9 @@ const FleetScene = memo(function FleetScene({
               access={edge.link.access}
               className={cn(lit !== null && !lit.edges.has(edge.id) && "opacity-45")}
             />
-            <span className="truncate">{m(accessConfig[edge.link.access].label)}</span>
+            <span className="whitespace-nowrap [writing-mode:vertical-rl]">
+              {m(accessConfig[edge.link.access].label)}
+            </span>
           </button>
         );
         return <ForkLinkAccessMenu key={edge.id} trigger={pill} choices={choices} />;

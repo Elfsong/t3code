@@ -941,10 +941,11 @@ export interface FleetRouteGeometry {
 }
 
 /**
- * Room for a link's access in words. `side` is the way it grows from the lane it sits on.
+ * Room for a link's access in words, upright on the lane it names and centred on it: the name
+ * is drawn in the middle of this, as tall as it needs.
  * `onDemand` names one with no clear place: shown only while its link is in focus.
  */
-export type FleetLinkBadge = FleetRect & { readonly side: 1 | -1; readonly onDemand: boolean };
+export type FleetLinkBadge = FleetRect & { readonly onDemand: boolean };
 
 export interface FleetArrow {
   readonly x: number;
@@ -1123,7 +1124,7 @@ const BETWEEN = { step: 14 };
  */
 const LINK_PORT = { first: 10, pitch: FLEET_LANE_PITCH, margin: 4 };
 const CORNER = 8;
-const BADGE = { width: 120, height: 20, overhang: 5, gap: 4 };
+const BADGE = { width: 24, height: 124, gap: 4 };
 
 /** Horizontal, a vertical run at `viaX`, then horizontal again, with rounded turns. */
 function elbowPath(x0: number, y0: number, viaX: number, x1: number, y1: number): string {
@@ -1916,10 +1917,10 @@ function layoutFleetGraphAt(
     height = Math.max(height, pill.y + pill.height);
   });
 
-  // A link between environments names its access on its own lane, in a gap between two cards:
-  // the one just past the environment it leaves, or the next one free. It grows away from the
-  // other lanes passing there. Where no place is clear of every lane and every other name, the
-  // name is shown only while its link is in focus, so it never covers a line that is being read.
+  // A link between environments names its access upright on its own lane, as near the middle of
+  // the lane as a gap between two cards has room for it, where no other line crosses; with no
+  // such gap, at the middle itself. Where that is not clear of every other name, the name is
+  // shown only while its link is in focus, so it never covers one that is being read.
   const runs = between.map((link) => ({
     link,
     x: cardX - metrics.betweenFirst - betweenLane.get(link.id)! * BETWEEN.step,
@@ -1929,20 +1930,20 @@ function layoutFleetGraphAt(
   const badges: FleetLinkBadge[] = [];
   for (const run of runs) {
     const { link, x } = run;
-    const down = indexOf(link.to) > indexOf(link.from);
+    const middle = (run.from + run.to) / 2;
     const gaps: number[] = [];
     for (let index = low(link); index < high(link); index += 1) {
       const above = nodes.get(hosts[index]!.id)!;
       const below = nodes.get(hosts[index + 1]!.id)!;
-      gaps.push(above.y + above.height + GROUP_GAP / 2, below.y - GROUP_GAP / 2);
+      const room = below.y - (above.y + above.height);
+      if (room >= BADGE.height) gaps.push((above.y + above.height + below.y) / 2);
     }
-    if (!down) gaps.reverse();
-    const place = (at: number, side: 1 | -1): FleetLinkBadge => ({
-      x: side === 1 ? x - BADGE.overhang : x + BADGE.overhang - BADGE.width,
+    gaps.sort((left, right) => Math.abs(left - middle) - Math.abs(right - middle));
+    const place = (at: number): FleetLinkBadge => ({
+      x: x - BADGE.width / 2,
       y: at - BADGE.height / 2,
       width: BADGE.width,
       height: BADGE.height,
-      side,
       onDemand: false,
     });
     const clearOfLanes = (badge: FleetLinkBadge) =>
@@ -1971,7 +1972,7 @@ function layoutFleetGraphAt(
           pill.y < badge.y + badge.height &&
           badge.y < pill.y + pill.height,
       );
-    const options = gaps.flatMap((at) => [place(at, 1), place(at, -1)]);
+    const options = [...gaps, middle].map(place);
     const clear = options.find(
       (option) => clearOfNames(option) && clearOfLanes(option) && clearOfRoutes(option),
     );
