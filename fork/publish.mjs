@@ -61,7 +61,7 @@ const previous = tags
   .map((name) => Number(/^t4-v(\d+)$/.exec(name)?.[1]))
   .filter((number) => Number.isInteger(number) && number < build)
   .toSorted((left, right) => right - left)[0];
-const range = previous === undefined ? ["-15"] : [`t4-v${previous}..${head}`];
+const range = previous === undefined ? ["-15", head] : [`t4-v${previous}..${head}`];
 const changes = run("git", ["log", "--format=%s", ...range])
   .out.split("\n")
   .filter((title) => title !== "" && !title.startsWith("chore(fork): T4 build"))
