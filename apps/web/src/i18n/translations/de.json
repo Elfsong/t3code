@@ -23298,5 +23298,8 @@
   "462095c763185056": "jetzt",
   "6d8f1331ee3bb437": "Auslastung",
   "19f49d6dd1bd57a7": "Alle Maschinen",
-  "a8fce5a5f98bd287": "Speichernutzung"
+  "a8fce5a5f98bd287": "Speichernutzung",
+  "7bb7b0d80e8b1866": [["host"], " · Worker ", ["id"]],
+  "7bd284c84fae0c20": "Die verbundenen Maschinen werden nach ihren GPUs gefragt…",
+  "a8ef8a8c817bd668": "Keine verbundene Maschine hat eine GPU. Ein GPU-Worker an einer verbundenen Devbox erscheint hier von selbst."
 }

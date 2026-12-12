@@ -1,9 +1,11 @@
+import { useAtomValue } from "@effect/atom-react";
 import type { DesktopSshGpuUsage } from "@t3tools/contracts";
 import { T, useGT } from "gt-react";
 import { useId, useState } from "react";
 
 import { cn } from "~/lib/utils";
 import type { EnvironmentPresentation } from "~/state/environments";
+import { desktopSshHostInventoriesAtom } from "~/state/desktopSshHostInventory";
 import { useGpuUsage } from "~/state/forkGpuUsage";
 
 import { Toggle, ToggleGroup } from "../ui/toggle-group";
@@ -21,6 +23,7 @@ import {
   type GpuUsageRangeMinutes,
   type UsageLines,
 } from "./ForkGpuUsage.logic";
+import { gpuWorkerHostTarget, unsavedGpuWorkers } from "./ForkGpuWorkers.logic";
 import { SettingsSection } from "./settingsLayout";
 
 const CHART_WIDTH = 600;
@@ -224,18 +227,61 @@ export function ForkGpuUsageSection(props: {
 }) {
   const gt = useGT();
   const [minutes, setMinutes] = useState<GpuUsageRangeMinutes>(15);
-  const machines = props.environments.flatMap((environment) => {
+  const connected = props.environments.filter(
+    (environment) => environment.connection.phase === "connected",
+  );
+  const saved = connected.flatMap((environment) => {
     const target = gpuUsageTarget(environment);
-    return environment.connection.phase === "connected" && target !== null
-      ? [{ environment, target }]
-      : [];
+    return target === null
+      ? []
+      : [{ key: environment.environmentId as string, label: environment.label, target }];
   });
+  // A worker attached to a connected devbox is read through the devbox, saved in T4 or not.
+  const hosts = connected.flatMap((environment) => {
+    const target = gpuWorkerHostTarget(environment);
+    return target === null ? [] : [{ label: environment.label, target }];
+  });
+  const inventories = useAtomValue(desktopSshHostInventoriesAtom(hosts.map((host) => host.target)));
+  const attached = hosts.flatMap((host, index) => {
+    const inventory = inventories[index];
+    if (inventory?._tag !== "Success") return [];
+    return unsavedGpuWorkers(inventory.value.gpuWorkers, props.environments).map((worker) => ({
+      key: `worker:${worker.id}`,
+      label: gt`${{ host: host.label }} · worker ${{ id: worker.id }}`,
+      target: {
+        ...host.target,
+        hop: {
+          hostname: worker.hostname,
+          port: worker.port,
+          username: worker.username,
+          serverHome: "",
+        },
+      },
+    }));
+  });
+  const machines = [...saved, ...attached];
   const answers = useGpuUsage(machines.map((machine) => machine.target));
   const shown = machines.flatMap((machine, index) => {
     const usage = answers[index];
     return usage && usage.devices.length > 0 ? [{ ...machine, usage }] : [];
   });
-  if (typeof window === "undefined" || !window.desktopBridge || shown.length === 0) return null;
+  if (typeof window === "undefined" || !window.desktopBridge || machines.length === 0) return null;
+  if (shown.length === 0) {
+    return (
+      <SettingsSection id="gpu-usage" title={gt`GPU usage`}>
+        <p className="m-0 px-4 py-3 text-sm text-muted-foreground">
+          {answers.some((answer) => answer === null || answer.available === null) ? (
+            <T>Asking the connected machines for their GPUs…</T>
+          ) : (
+            <T>
+              No connected machine has a GPU. A GPU worker attached to a connected devbox shows up
+              here on its own.
+            </T>
+          )}
+        </p>
+      </SettingsSection>
+    );
+  }
 
   const to = latestUsageAt(shown.map((machine) => machine.usage));
   const window_ = { from: to - minutes * 60_000, to };
@@ -287,8 +333,8 @@ export function ForkGpuUsageSection(props: {
       ) : null}
       {shown.map((machine) => (
         <MachineUsage
-          key={machine.environment.environmentId}
-          label={machine.environment.label}
+          key={machine.key}
+          label={machine.label}
           usage={machine.usage}
           window={window_}
           minutes={minutes}
