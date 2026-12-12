@@ -240,6 +240,8 @@ function LinkEnvironmentAction({ environmentId }: { readonly environmentId: Envi
 export interface LinkEnvironmentPrefill {
   /** The machine to link to, by environment id, or `ANOTHER_ADDRESS` with `address`. */
   readonly choice: string | null;
+  /** The access to start from: the link's own, when it is opened to change it. */
+  readonly access?: AuthMcpClientAccess;
   readonly address?: string;
   /** With `address`: more addresses for the same machine, used while `address` is left as is. */
   readonly alternateAddresses?: ReadonlyArray<string>;
@@ -302,7 +304,7 @@ export function LinkEnvironmentDialog({
   const [choice, setChoice] = useState<string | null>(prefill?.choice ?? null);
   const [address, setAddress] = useState(prefill?.address ?? "");
   const [pairingCode, setPairingCode] = useState("");
-  const [access, setAccess] = useState<AuthMcpClientAccess>("approval-required");
+  const [access, setAccess] = useState<AuthMcpClientAccess>(prefill?.access ?? "approval-required");
   const [busy, setBusy] = useState(false);
   // Machines whose minting already failed, so the dialog asks for a code instead.
   const [mintFailed, setMintFailed] = useState<ReadonlySet<EnvironmentId>>(new Set());
@@ -379,7 +381,7 @@ export function LinkEnvironmentDialog({
       setChoice(prefill?.choice ?? null);
       setAddress(prefill?.address ?? "");
       setPairingCode("");
-      setAccess("approval-required");
+      setAccess(prefill?.access ?? "approval-required");
       setMintFailed(new Set());
       setThroughFailed(new Set());
       setAlsoLinkBack(false);

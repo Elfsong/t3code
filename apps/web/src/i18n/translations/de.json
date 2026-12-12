@@ -23324,5 +23324,14 @@
     "% Speicher"
   ],
   "5627891a1f741b61": "Andere T4-App",
-  "16721950f48c3977": "T4-App"
+  "16721950f48c3977": "T4-App",
+  "cdcc2341938279bd": [
+    "Was Agenten auf ",
+    ["source"],
+    " auf ",
+    ["target"],
+    " tun dürfen: ",
+    ["access"],
+    ". Ändern…"
+  ]
 }

@@ -18,6 +18,7 @@ import {
   AuthAccessReadScope,
   AuthAccessWriteScope,
   type AuthClientMetadataDeviceType,
+  type AuthMcpClientAccess,
   type EnvironmentId,
 } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
@@ -58,7 +59,7 @@ import {
   useState,
 } from "react";
 
-import { ForkLinkOffHandle, ForkMapIconMenu } from "./ForkMapControls";
+import { ForkLinkAccessMenu, ForkLinkOffHandle, ForkMapIconMenu } from "./ForkMapControls";
 import { currentDeviceId } from "~/connection/platform";
 import { hasCloudPublicConfig } from "~/cloud/publicConfig";
 import { isElectron } from "~/env";
@@ -564,6 +565,7 @@ export function EnvironmentsMap({
   const openLinkDialog = (
     environmentId: EnvironmentId,
     offer: Extract<FleetLinkOffer, { kind: "link" }> | null,
+    access?: AuthMcpClientAccess,
   ) => {
     setDropped(null);
     setLinkRequest((current) => ({
@@ -574,8 +576,9 @@ export function EnvironmentsMap({
         offer === null
           ? { choice: null }
           : offer.target.kind === "machine"
-            ? { choice: offer.target.environmentId }
+            ? { choice: offer.target.environmentId, ...(access === undefined ? {} : { access }) }
             : {
+                ...(access === undefined ? {} : { access }),
                 choice: ANOTHER_ADDRESS,
                 address: offer.target.addresses[0] ?? "",
                 ...(offer.target.addresses.length > 1
@@ -591,6 +594,20 @@ export function EnvironmentsMap({
   const requestOneLink = (sourceId: string, targetId: string) => {
     const offer = fleetLinkOffer(graph, sourceId, targetId);
     if (offer.kind === "link") openLinkDialog(offer.sourceEnvironmentId, offer);
+  };
+  /** The link from `sourceId` to `targetId` made again, starting from the access it has. */
+  const requestRelink = (sourceId: string, targetId: string) => {
+    const offer = fleetLinkOffer(graph, sourceId, targetId);
+    const own = graph.edges.find(
+      (edge) => edge.kind === "link" && edge.from === sourceId && edge.to === targetId,
+    );
+    if (offer.kind === "link") {
+      openLinkDialog(
+        offer.sourceEnvironmentId,
+        offer,
+        own?.kind === "link" ? own.link.access : undefined,
+      );
+    }
   };
   // One way in for every gesture: the handle, a drop, the details and the toolbar.
   const requestLink = (sourceId: string, targetId: string | null) => {
@@ -652,6 +669,7 @@ export function EnvironmentsMap({
         onTick={tick}
         onClearTicked={() => setTicked(NO_SELECTION)}
         onLink={requestLink}
+        onRelink={requestRelink}
         {...(onConnect === undefined ? {} : { onConnect })}
         onLinkSeveral={requestBatch}
         dropped={dropped}
@@ -716,6 +734,8 @@ interface FleetSceneProps {
   readonly onSelect: (focus: FleetFocus | null) => void;
   readonly onTick: (ids: ReadonlyArray<string>, mode: "toggle" | "add") => void;
   readonly onLink: (sourceId: string, targetId: string | null) => void;
+  /** Make an existing link again, to change its access. */
+  readonly onRelink: (sourceId: string, targetId: string) => void;
   readonly onConnect?: (environment: EnvironmentPresentation | null) => void;
   readonly onToggleStack: (stackId: string) => void;
 }
@@ -1505,6 +1525,7 @@ const FleetScene = memo(function FleetScene({
   onSelect,
   onTick,
   onLink,
+  onRelink,
   onConnect,
   onToggleStack,
   onReveal,
@@ -2019,9 +2040,15 @@ const FleetScene = memo(function FleetScene({
         ) {
           return null;
         }
-        return (
+        const choices = [edge, ...(back === undefined ? [] : [back])]
+          .filter((each) => fleetLinkOffer(graph, each.from, each.to).kind === "link")
+          .map((each) => ({
+            key: each.id,
+            label: gt`What agents on ${{ source: labelOf(each.from) }} may do on ${{ target: labelOf(each.to) }}: ${{ access: m(accessConfig[each.link.access].label) }}. Change…`,
+            onPick: () => onRelink(each.from, each.to),
+          }));
+        const pill = (
           <button
-            key={edge.id}
             type="button"
             data-fleet-item=""
             tabIndex={-1}
@@ -2042,7 +2069,9 @@ const FleetScene = memo(function FleetScene({
               badge.onDemand && "z-10 shadow-sm/5",
               fadeName(lit !== null && !lit.edges.has(edge.id)),
             )}
-            onClick={() => onSelect(isSelected("edge", edge.id) ? null : target)}
+            onClick={() =>
+              onSelect(choices.length === 0 && isSelected("edge", edge.id) ? null : target)
+            }
             onFocus={() => setHover(target)}
             onBlur={() => setHover(null)}
             {...hoverProps(target)}
@@ -2057,6 +2086,7 @@ const FleetScene = memo(function FleetScene({
             <span className="truncate">{m(accessConfig[edge.link.access].label)}</span>
           </button>
         );
+        return <ForkLinkAccessMenu key={edge.id} trigger={pill} choices={choices} />;
       })}
       {stacks.map((stack) => {
         const geometry = layout.stacks.get(stack.id);

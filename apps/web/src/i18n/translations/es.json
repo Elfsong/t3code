@@ -23242,5 +23242,14 @@
   "b6ea58668f6f63ae": [["hours"], " h"],
   "5a5ac20f97b68bfa": [["cards"], " GPU · ", ["busy"], "% de uso · ", ["memory"], "% de memoria"],
   "5627891a1f741b61": "Otra app T4",
-  "16721950f48c3977": "App T4"
+  "16721950f48c3977": "App T4",
+  "cdcc2341938279bd": [
+    "Lo que los agentes de ",
+    ["source"],
+    " pueden hacer en ",
+    ["target"],
+    ": ",
+    ["access"],
+    ". Cambiar…"
+  ]
 }

@@ -1,12 +1,12 @@
 import { AuthSettingsWriteScope, type EnvironmentId, type ServerConfig } from "@t3tools/contracts";
 import { useGT } from "gt-react";
 import { PlusIcon } from "lucide-react";
-import type { CSSProperties, SyntheticEvent } from "react";
+import type { CSSProperties, ReactElement, SyntheticEvent } from "react";
 
 import { useUpdateEnvironmentSettings } from "~/hooks/useSettings";
 import { cn } from "~/lib/utils";
 import { useEnvironmentScope } from "~/state/session";
-import { Menu, MenuPopup, MenuTrigger } from "../ui/menu";
+import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
 import { toastManager } from "../ui/toast";
 import { EnvironmentIconChoices } from "./EnvironmentIconPicker";
 
@@ -102,5 +102,46 @@ export function ForkLinkOffHandle(control: MapControlProps) {
     >
       <PlusIcon aria-hidden className="size-3" strokeWidth={2.5} />
     </button>
+  );
+}
+
+/**
+ * T4 fork: the access named on a link is the way to change it. A link's access is fixed when it
+ * is made, so each choice opens the link dialog to make that link again with another access.
+ */
+export function ForkLinkAccessMenu({
+  trigger,
+  choices,
+}: {
+  readonly trigger: ReactElement;
+  readonly choices: ReadonlyArray<{
+    readonly key: string;
+    readonly label: string;
+    readonly onPick: () => void;
+  }>;
+}) {
+  // See ForkMapIconMenu: the popup's presses and keys are not the map's.
+  const keepFromMap = (event: SyntheticEvent) => {
+    if (!(event.target as Element).closest("[data-fleet-item]")) event.stopPropagation();
+  };
+  if (choices.length === 0) return trigger;
+  return (
+    <div
+      className="contents"
+      onPointerDown={keepFromMap}
+      onClick={keepFromMap}
+      onKeyDown={keepFromMap}
+    >
+      <Menu>
+        <MenuTrigger render={trigger} />
+        <MenuPopup align="start">
+          {choices.map((choice) => (
+            <MenuItem key={choice.key} onClick={choice.onPick}>
+              {choice.label}
+            </MenuItem>
+          ))}
+        </MenuPopup>
+      </Menu>
+    </div>
   );
 }
