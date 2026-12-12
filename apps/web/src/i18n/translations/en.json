@@ -22951,5 +22951,6 @@
   "76fe7a5e92db293a": [["hours"], " h ago"],
   "b6ea58668f6f63ae": [["hours"], " h"],
   "5a5ac20f97b68bfa": [["cards"], " GPUs · ", ["busy"], "% utilization · ", ["memory"], "% memory"],
-  "5627891a1f741b61": "Another T4 app"
+  "5627891a1f741b61": "Another T4 app",
+  "16721950f48c3977": "T4 app"
 }

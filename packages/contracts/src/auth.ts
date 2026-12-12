@@ -221,6 +221,9 @@ export const AuthClientPresentationMetadata = Schema.Struct({
   os: Schema.optionalKey(TrimmedNonEmptyString),
   osMajorVersion: Schema.optionalKey(Schema.Int),
   deviceModel: Schema.optionalKey(TrimmedNonEmptyString),
+  /** T4 fork: the computer's name and an id of this install, shown where its sign-ins are listed. */
+  deviceName: Schema.optionalKey(TrimmedNonEmptyString),
+  deviceId: Schema.optionalKey(TrimmedNonEmptyString),
   surface: Schema.optionalKey(ClientSurface),
   webDeployment: Schema.optionalKey(ClientWebDeployment),
   browser: Schema.optionalKey(TrimmedNonEmptyString),

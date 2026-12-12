@@ -422,22 +422,37 @@ describe("layoutFleetGraph", () => {
 
 describe("fleetDevices", () => {
   // An app with an SSH and a T3 Connect route is signed in twice; only one sign-in is "current".
-  it("leaves out this app's own T3 Connect sign-in, and keeps another app's", () => {
+  it("leaves out this app's own other sign-ins, and names another computer", () => {
     const now = DateTime.makeUnsafe("2026-12-12T08:00:00Z");
-    const session = (subject: string, userAgent: string) =>
+    const session = (subject: string, userAgent: string, os = "macOS") =>
       ({
         subject,
         current: false,
         connected: true,
         lastConnectedAt: now,
-        client: { deviceType: "desktop", os: "macOS", browser: "Electron", userAgent },
+        client: { deviceType: "desktop", os, browser: "Electron", userAgent },
       }) as unknown as AuthClientSession;
     const devices = (sessions: ReadonlyArray<AuthClientSession>, ownConnect: boolean) =>
-      fleetDevices([{ environmentId: EnvironmentId.make("a"), sessions, ownConnect }], now, "me");
+      fleetDevices([{ environmentId: EnvironmentId.make("a"), sessions, ownConnect }], now, {
+        userAgent: "me",
+        deviceId: "mine",
+      });
 
+    // Before installs had ids: only the T3 Connect sign-in of the very same app is this one's.
     expect(devices([session("cloud-connect", "me")], true)).toEqual([]);
     expect(devices([session("cloud-connect", "other")], true)).toHaveLength(1);
     expect(devices([session("cloud-connect", "me")], false)).toHaveLength(1);
     expect(devices([session("one-time-token", "me")], true)).toHaveLength(1);
+    // With ids: the same app on another computer is another device, and is named.
+    expect(devices([session("one-time-token", "me", "macOS · Mine · mine")], false)).toEqual([]);
+    expect(
+      devices(
+        [
+          session("cloud-connect", "me", "macOS · Studio · other"),
+          session("one-time-token", "me", "macOS · Studio · other"),
+        ],
+        true,
+      ),
+    ).toMatchObject([{ name: "Studio", os: "macOS" }]);
   });
 });

@@ -73,10 +73,16 @@ export function clientPresentationMetadata(input: {
   readonly appVersion: string;
   readonly hosted: boolean;
   readonly identity: BrowserIdentity;
-  readonly desktopBridge: Pick<DesktopBridge, "getClientPlatform"> | undefined;
+  readonly desktopBridge:
+    | Pick<DesktopBridge, "getClientPlatform" | "getClientDeviceName">
+    | undefined;
+  /** T4 fork: an id of this install, so two computers of one name are still two. */
+  readonly deviceId?: string | null;
 }): AuthClientPresentationMetadata {
   if (input.desktopBridge !== undefined) {
+    const deviceName = input.desktopBridge.getClientDeviceName?.().trim() ?? "";
     return {
+      ...(deviceName === "" || !input.deviceId ? {} : { deviceName, deviceId: input.deviceId }),
       // oxlint-disable-next-line t3code/no-untranslated-copy -- client label stored on the server
       label: "T4 Desktop",
       deviceType: "desktop",

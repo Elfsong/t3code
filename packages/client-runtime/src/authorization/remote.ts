@@ -8,6 +8,7 @@ import {
   type AuthWebSocketTicketResult,
   type AuthWebSocketTicketUse,
 } from "@t3tools/contracts";
+import { describedClientOs } from "@t3tools/shared/clientDevice";
 import { encodeOAuthScope } from "@t3tools/shared/oauthScope";
 import { hashTelemetryId } from "@t3tools/shared/telemetryId";
 import * as Effect from "effect/Effect";
@@ -32,7 +33,18 @@ const isUndeclaredStatusError = Schema.is(RemoteEnvironmentAuthUndeclaredStatusE
 const clientMetadataTokenExchangeFields = (
   clientMetadata: AuthClientPresentationMetadata | undefined,
 ) => {
-  const displayOs = clientMetadata?.os;
+  // T4 fork: a server keeps the system a client names as it is given, and that is the one free
+  // field every sign-in carries. The computer's name and install id ride along in it, so servers
+  // need no change to tell two computers apart. It goes only to the environment signed in to.
+  const system = clientMetadata?.os;
+  const displayOs =
+    system && system !== "unknown" && system !== "other"
+      ? describedClientOs({
+          system,
+          name: clientMetadata?.deviceName ?? null,
+          id: clientMetadata?.deviceId ?? null,
+        })
+      : system;
   return {
     ...(clientMetadata?.label ? { client_label: clientMetadata.label } : {}),
     ...(clientMetadata?.deviceType ? { client_device_type: clientMetadata.deviceType } : {}),

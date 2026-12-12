@@ -176,8 +176,35 @@ const layerWakeups = Wakeups.layer({
   ),
 });
 
+const DEVICE_ID_KEY = "t4:device-id";
+
+/** T4 fork: made once per install and kept, so this app knows its own sign-ins on a server. */
+export function currentDeviceId(): string | null {
+  try {
+    const known = localStorage.getItem(DEVICE_ID_KEY);
+    if (known) return known;
+    const made = [...crypto.getRandomValues(new Uint8Array(4))]
+      .map((byte) => byte.toString(16).padStart(2, "0"))
+      .join("");
+    localStorage.setItem(DEVICE_ID_KEY, made);
+    return made;
+  } catch {
+    return null;
+  }
+}
+
+/** What this app says of itself, or nothing where there is no page to read it from. */
+function ownClientMetadata() {
+  try {
+    return currentClientMetadata();
+  } catch {
+    return undefined;
+  }
+}
+
 export function currentClientMetadata() {
   return clientPresentationMetadata({
+    deviceId: currentDeviceId(),
     appVersion: APP_VERSION,
     hosted: isHostedStaticApp(),
     identity: {
@@ -312,7 +339,12 @@ const authenticateDesktopSshEnvironment = Effect.fn(
     });
   }
   const access = yield* Effect.tryPromise({
-    try: () => bridge.bootstrapSshBearerSession(bootstrap.httpBaseUrl, pairingToken),
+    try: () => {
+      const self = ownClientMetadata();
+      return self === undefined
+        ? bridge.bootstrapSshBearerSession(bootstrap.httpBaseUrl, pairingToken)
+        : bridge.bootstrapSshBearerSession(bootstrap.httpBaseUrl, pairingToken, self);
+    },
     catch: (cause) => {
       const error = sshPreparationError(cause);
       // A reused remote server on another build can fail to decode the grant

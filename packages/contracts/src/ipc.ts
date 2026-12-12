@@ -10,7 +10,7 @@ import type {
   BrowserImportSource,
   BrowserImportSourceId,
 } from "./browserImport.ts";
-import { AuthAccessTokenResult, AuthSessionState } from "./auth.ts";
+import { AuthAccessTokenResult, AuthClientPresentationMetadata, AuthSessionState } from "./auth.ts";
 import { AdvertisedEndpoint } from "./remoteAccess.ts";
 import { ExecutionEnvironmentDescriptor } from "./environment.ts";
 import { type ClientSettings, type QuitConfirmationMode, SnapShotShortcut } from "./settings.ts";
@@ -564,6 +564,8 @@ export const DesktopSshBearerRequestInputSchema = Schema.Struct({
 export const DesktopSshBearerBootstrapInputSchema = Schema.Struct({
   httpBaseUrl: Schema.String,
   credential: Schema.String,
+  /** T4 fork: what the app says of itself, so an SSH sign-in is not a nameless device. */
+  clientMetadata: Schema.optionalKey(AuthClientPresentationMetadata),
 });
 
 export const DesktopSshPasswordPromptResolutionInputSchema = Schema.Struct({
@@ -1210,6 +1212,8 @@ export interface DesktopBridge {
   getRelayTelemetryEnabled: () => boolean | null;
   getPathForFile: (file: File) => string;
   getClientPlatform: () => string;
+  /** T4 fork: this computer's name; empty when it could not be read. */
+  getClientDeviceName?: () => string;
   restartAudioService?: () => Promise<boolean>;
   setNotificationBadge: (badge: { count: number; image: string | null }) => Promise<void>;
   onNotificationBadgeClear: (listener: () => void) => () => void;
@@ -1281,6 +1285,7 @@ export interface DesktopBridge {
   bootstrapSshBearerSession: (
     httpBaseUrl: string,
     credential: string,
+    clientMetadata?: AuthClientPresentationMetadata,
   ) => Promise<AuthAccessTokenResult>;
   fetchSshSessionState: (httpBaseUrl: string, bearerToken: string) => Promise<AuthSessionState>;
   onSshPasswordPrompt: (listener: (request: DesktopSshPasswordPromptRequest) => void) => () => void;

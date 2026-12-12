@@ -12,6 +12,7 @@ import {
   type EnvironmentMachineKind,
   type PeerLinkSummary,
 } from "@t3tools/contracts";
+import { parseClientOs } from "@t3tools/shared/clientDevice";
 import * as DateTime from "effect/DateTime";
 
 export const FLEET_CLIENT_NODE_ID = "client";
@@ -209,12 +210,17 @@ export function fleetDevices(
     readonly ownConnect?: boolean;
   }>,
   now: DateTime.Utc,
-  /** How this app names itself to a server: its user agent. */
-  self: string | null = null,
+  /** What this app says of itself at sign-in: its user agent, and its install's id if it has one. */
+  self: { readonly userAgent: string | null; readonly deviceId: string | null } = {
+    userAgent: null,
+    deviceId: null,
+  },
 ): Array<
   Omit<FleetDeviceInput, "label" | "detail"> & {
     readonly os: string | null;
     readonly browser: string | null;
+    /** The computer's name, from a T4 desktop that gives one. */
+    readonly name: string | null;
   }
 > {
   const since = DateTime.subtract(now, { hours: FLEET_DEVICE_KEPT_HOURS });
@@ -225,6 +231,7 @@ export function fleetDevices(
       deviceType: AuthClientMetadataDeviceType;
       os: string | null;
       browser: string | null;
+      name: string | null;
       sessions: Map<EnvironmentId, { via: FleetSessionVia; connected: boolean }>;
     }
   >();
@@ -236,25 +243,40 @@ export function fleetDevices(
       if (!session.connected && !recent) continue;
       const via: FleetSessionVia = session.subject === "cloud-connect" ? "connect" : "paired";
       const { client: described } = session;
+      const device = described.os === undefined ? null : parseClientOs(described.os);
       // An app with two routes to a machine is signed in twice, and only the route in use is
-      // marked as its own. Its T3 Connect sign-in is told by naming itself exactly as this app.
-      if (via === "connect" && host.ownConnect === true && described.userAgent === self) continue;
+      // marked as its own. The other is told by this install's id; a sign-in from before ids
+      // gives none, and is this app's own if it is its T3 Connect one and names the same app.
+      if (device?.id != null && device.id === self.deviceId) continue;
+      if (
+        device?.id == null &&
+        via === "connect" &&
+        host.ownConnect === true &&
+        described.userAgent === self.userAgent
+      ) {
+        continue;
+      }
       // An SSH sign-in describes no device; once replaced, this app's own old one would
       // otherwise read as an unnamed second device.
       const undescribed = described.deviceType === "unknown" && described.os === undefined;
       if (undescribed && !session.connected) continue;
-      const os = described.os ?? null;
-      const key = [via, described.deviceType, os ?? "", described.browser ?? ""].join("|");
-      const device = devices.get(key) ?? {
+      const os = device?.system ?? null;
+      // A computer with an id is one device however it signed in.
+      const key =
+        device?.id != null
+          ? `id|${device.id}`
+          : [via, described.deviceType, os ?? "", described.browser ?? ""].join("|");
+      const entry = devices.get(key) ?? {
         key,
         deviceType: described.deviceType,
         os,
         browser: described.browser ?? null,
+        name: device?.name ?? null,
         sessions: new Map(),
       };
-      devices.set(key, device);
-      const known = device.sessions.get(host.environmentId);
-      device.sessions.set(host.environmentId, {
+      devices.set(key, entry);
+      const known = entry.sessions.get(host.environmentId);
+      entry.sessions.set(host.environmentId, {
         via,
         connected: session.connected || known?.connected === true,
       });
@@ -267,6 +289,7 @@ export function fleetDevices(
       deviceType: device.deviceType,
       os: device.os,
       browser: device.browser,
+      name: device.name,
       sessions: [...device.sessions].map(([environmentId, session]) => ({
         environmentId,
         ...session,

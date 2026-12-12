@@ -336,6 +336,10 @@
       "types": "./src/threadPullRequests.ts",
       "import": "./src/threadPullRequests.ts"
     },
+    "./clientDevice": {
+      "types": "./src/clientDevice.ts",
+      "import": "./src/clientDevice.ts"
+    },
     "./swarm": {
       "types": "./src/swarm.ts",
       "import": "./src/swarm.ts"

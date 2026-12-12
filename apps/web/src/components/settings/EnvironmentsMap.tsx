@@ -59,6 +59,7 @@ import {
 } from "react";
 
 import { ForkLinkOffHandle, ForkMapIconMenu } from "./ForkMapControls";
+import { currentDeviceId } from "~/connection/platform";
 import { hasCloudPublicConfig } from "~/cloud/publicConfig";
 import { isElectron } from "~/env";
 import { useLiveRefresh } from "~/hooks/useLiveRefresh";
@@ -378,15 +379,21 @@ function useFleetGraph() {
       };
     }),
     now,
-    typeof navigator === "undefined" ? null : navigator.userAgent,
+    {
+      userAgent: typeof navigator === "undefined" ? null : navigator.userAgent,
+      deviceId: currentDeviceId(),
+    },
   ).map((device) => ({
     ...device,
     // The icon says what kind of device it is; what runs there and its system say which one.
     // T4 fork: the desktop app is named as such, so another Mac running it is not just "macOS".
-    ...deviceName(
-      device.browser === "Electron" ? gt`Another T4 app` : device.browser,
-      device.os ?? deviceTypeLabel(device.deviceType, gt),
-    ),
+    // A computer that gives its name goes by it, and says what it is underneath.
+    ...(device.name === null
+      ? deviceName(
+          device.browser === "Electron" ? gt`Another T4 app` : device.browser,
+          device.os ?? deviceTypeLabel(device.deviceType, gt),
+        )
+      : deviceName(device.name, [gt`T4 app`, device.os].filter(Boolean).join(" · "))),
   }));
   const { machines: connect, problem: connectProblem } = useConnectMachines();
   const machines = linkableMachines({

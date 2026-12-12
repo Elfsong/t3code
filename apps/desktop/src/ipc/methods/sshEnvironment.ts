@@ -224,11 +224,13 @@ export const bootstrapSshBearerSession = DesktopIpc.makeIpcMethod({
   handler: Effect.fn("desktop.ipc.sshEnvironment.bootstrapBearerSession")(function* ({
     httpBaseUrl,
     credential,
+    clientMetadata,
   }) {
     return yield* withLoopbackSshApi("bootstrap-bearer-session", (resolvedHttpBaseUrl) =>
       bootstrapRemoteBearerSession({
         httpBaseUrl: resolvedHttpBaseUrl,
         credential,
+        ...(clientMetadata === undefined ? {} : { clientMetadata }),
       }),
     )(httpBaseUrl);
   }),
