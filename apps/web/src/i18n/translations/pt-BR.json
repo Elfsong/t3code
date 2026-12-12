@@ -23263,5 +23263,24 @@
     ": ",
     ["access"],
     ". Alterar…"
+  ],
+  "ceeabe002ef3f55f": ["Remover ", ["label"], " deste app…"],
+  "aa3c35a6ff65e3c7": [
+    "Alterar o acesso de ",
+    ["source"],
+    " → ",
+    ["target"],
+    " (",
+    ["access"],
+    ")…"
+  ],
+  "fb3baf4a5845cfca": ["Esquecer o vínculo ", ["source"], " → ", ["target"], "…"],
+  "18df4a1fbee65990": ["Remover a rota ", ["route"], " para ", ["label"], "…"],
+  "a1b181db64722ba6": [
+    "Remover a rota ",
+    ["route"],
+    " para ",
+    ["label"],
+    "? Este app mantém as outras rotas para lá."
   ]
 }

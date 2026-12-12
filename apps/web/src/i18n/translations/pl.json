@@ -24895,5 +24895,16 @@
     ": ",
     ["access"],
     ". Zmień…"
+  ],
+  "ceeabe002ef3f55f": ["Usuń ", ["label"], " z tej aplikacji…"],
+  "aa3c35a6ff65e3c7": ["Zmień dostęp ", ["source"], " → ", ["target"], " (", ["access"], ")…"],
+  "fb3baf4a5845cfca": ["Zapomnij połączenie ", ["source"], " → ", ["target"], "…"],
+  "18df4a1fbee65990": ["Usuń trasę ", ["route"], " do ", ["label"], "…"],
+  "a1b181db64722ba6": [
+    "Usunąć trasę ",
+    ["route"],
+    " do ",
+    ["label"],
+    "? Ta aplikacja zachowa pozostałe trasy do tej maszyny."
   ]
 }

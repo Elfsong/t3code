@@ -23251,5 +23251,24 @@
     ": ",
     ["access"],
     ". Cambiar…"
+  ],
+  "ceeabe002ef3f55f": ["Quitar ", ["label"], " de esta app…"],
+  "aa3c35a6ff65e3c7": [
+    "Cambiar el acceso de ",
+    ["source"],
+    " → ",
+    ["target"],
+    " (",
+    ["access"],
+    ")…"
+  ],
+  "fb3baf4a5845cfca": ["Olvidar el enlace ", ["source"], " → ", ["target"], "…"],
+  "18df4a1fbee65990": ["Quitar la ruta ", ["route"], " a ", ["label"], "…"],
+  "a1b181db64722ba6": [
+    "¿Quitar la ruta ",
+    ["route"],
+    " a ",
+    ["label"],
+    "? Esta app conserva sus otras rutas allí."
   ]
 }

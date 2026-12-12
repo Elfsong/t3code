@@ -59,6 +59,7 @@ import {
   useState,
 } from "react";
 
+import { useForkMapMenu, type ForkMapRemoval } from "./ForkMapMenu";
 import { ForkLinkAccessMenu, ForkLinkOffHandle, ForkMapIconMenu } from "./ForkMapControls";
 import { currentDeviceId } from "~/connection/platform";
 import { hasCloudPublicConfig } from "~/cloud/publicConfig";
@@ -506,6 +507,7 @@ type CodeOnlyDrop = Extract<FleetLinkAction, { kind: "code-only" }>;
  */
 export function EnvironmentsMap({
   onConnect,
+  removal,
   ...props
 }: Pick<
   FleetDetailsProps,
@@ -514,6 +516,8 @@ export function EnvironmentsMap({
   readonly footerId?: string;
   /** T4 fork: this app's plus asks to add a machine (null), or a route to a saved one. */
   readonly onConnect?: (environment: EnvironmentPresentation | null) => void;
+  /** T4 fork: lets a secondary click on a machine or a route remove it from this app. */
+  readonly removal?: ForkMapRemoval;
 }) {
   const { graph, environments, connectProblem } = useFleetGraph();
   const [expanded, setExpanded] = useState(NO_STACKS);
@@ -639,6 +643,14 @@ export function EnvironmentsMap({
     }
     openLinkDialog(action.sourceEnvironmentId, action.offer);
   };
+  const gt = useGT();
+  const openMenu = useForkMapMenu({
+    graph,
+    environments,
+    removal,
+    onRelink: requestRelink,
+    routeName: (edge) => edge.routeLabel ?? routeKindLabel(edge.routeKind, gt),
+  });
   const requestBatch = (sourceId: string) => {
     const source = graph.nodes.find((node) => node.id === sourceId);
     if (source?.kind !== "environment" || source.linking !== "ready") return;
@@ -670,6 +682,7 @@ export function EnvironmentsMap({
         onClearTicked={() => setTicked(NO_SELECTION)}
         onLink={requestLink}
         onRelink={requestRelink}
+        onMenu={(target, position) => void openMenu(target, position)}
         {...(onConnect === undefined ? {} : { onConnect })}
         onLinkSeveral={requestBatch}
         dropped={dropped}
@@ -736,6 +749,11 @@ interface FleetSceneProps {
   readonly onLink: (sourceId: string, targetId: string | null) => void;
   /** Make an existing link again, to change its access. */
   readonly onRelink: (sourceId: string, targetId: string) => void;
+  /** A secondary click on a machine, a route or a link. */
+  readonly onMenu: (
+    target: FleetFocus,
+    position: { readonly x: number; readonly y: number },
+  ) => void;
   readonly onConnect?: (environment: EnvironmentPresentation | null) => void;
   readonly onToggleStack: (stackId: string) => void;
 }
@@ -1526,6 +1544,7 @@ const FleetScene = memo(function FleetScene({
   onTick,
   onLink,
   onRelink,
+  onMenu,
   onConnect,
   onToggleStack,
   onReveal,
@@ -1622,9 +1641,17 @@ const FleetScene = memo(function FleetScene({
     selection?.kind === "node" &&
     !layout.nodes.has(selection.id) &&
     stack.memberIds.includes(selection.id);
+  const menuProps = (target: FleetFocus) => ({
+    onContextMenu: (event: MouseEvent<Element>) => {
+      event.preventDefault();
+      event.stopPropagation();
+      onMenu(target, { x: event.clientX, y: event.clientY });
+    },
+  });
   const hoverProps = (target: FleetFocus) => ({
     onPointerEnter: () => setHover(target),
     onPointerLeave: () => setHover(null),
+    ...menuProps(target),
   });
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -1979,6 +2006,7 @@ const FleetScene = memo(function FleetScene({
           <span
             key={edge.id}
             aria-hidden
+            {...menuProps({ kind: "edge", id: edge.id })}
             style={{ left: pill.x, top: pill.y, width: pill.width, height: pill.height }}
             className={cn(
               "absolute flex items-center justify-center rounded-full border bg-background px-1.5 text-2xs leading-none text-muted-foreground",

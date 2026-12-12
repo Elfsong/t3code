@@ -22961,5 +22961,16 @@
     ": ",
     ["access"],
     ". Change…"
+  ],
+  "ceeabe002ef3f55f": ["Remove ", ["label"], " from this app…"],
+  "aa3c35a6ff65e3c7": ["Change access of ", ["source"], " → ", ["target"], " (", ["access"], ")…"],
+  "fb3baf4a5845cfca": ["Forget the link ", ["source"], " → ", ["target"], "…"],
+  "18df4a1fbee65990": ["Remove the ", ["route"], " route to ", ["label"], "…"],
+  "a1b181db64722ba6": [
+    "Remove the ",
+    ["route"],
+    " route to ",
+    ["label"],
+    "? This app keeps its other routes there."
   ]
 }

@@ -23333,5 +23333,23 @@
     " tun dürfen: ",
     ["access"],
     ". Ändern…"
+  ],
+  "ceeabe002ef3f55f": [["label"], " aus dieser App entfernen…"],
+  "aa3c35a6ff65e3c7": [
+    "Zugriff von ",
+    ["source"],
+    " → ",
+    ["target"],
+    " ändern (",
+    ["access"],
+    ")…"
+  ],
+  "fb3baf4a5845cfca": ["Verknüpfung ", ["source"], " → ", ["target"], " vergessen…"],
+  "18df4a1fbee65990": [["route"], "-Route zu ", ["label"], " entfernen…"],
+  "a1b181db64722ba6": [
+    ["route"],
+    "-Route zu ",
+    ["label"],
+    " entfernen? Diese App behält ihre anderen Routen dorthin."
   ]
 }

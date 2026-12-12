@@ -1930,6 +1930,13 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
                 ? handleAddBackendDialogOpenChange(true)
                 : openAddRoute(environment)
             }
+            removal={{
+              can: (environment) =>
+                listedEnvironments.some(
+                  (listed) => listed.environmentId === environment.environmentId,
+                ),
+              remove: (environment) => void handleRemoveSavedBackend(environment),
+            }}
             renderSavedEnvironment={(environment) =>
               listedEnvironments.some(
                 (listed) => listed.environmentId === environment.environmentId,

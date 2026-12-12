@@ -23100,5 +23100,16 @@
     ": ",
     ["access"],
     ". Ändra…"
+  ],
+  "ceeabe002ef3f55f": ["Ta bort ", ["label"], " från den här appen…"],
+  "aa3c35a6ff65e3c7": ["Ändra åtkomst för ", ["source"], " → ", ["target"], " (", ["access"], ")…"],
+  "fb3baf4a5845cfca": ["Glöm länken ", ["source"], " → ", ["target"], "…"],
+  "18df4a1fbee65990": ["Ta bort ", ["route"], "-rutten till ", ["label"], "…"],
+  "a1b181db64722ba6": [
+    "Ta bort ",
+    ["route"],
+    "-rutten till ",
+    ["label"],
+    "? Appen behåller sina andra rutter dit."
   ]
 }

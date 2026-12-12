@@ -698,19 +698,17 @@ export function peerLinkStatusText(health: PeerLinkHealth, gt: ReturnType<typeof
 }
 
 /** Forgets `link` from `environmentId` after the user confirms. */
-export function useForgetPeerLink(environmentId: EnvironmentId, link: PeerLinkSummary) {
+/** Forgets a link after asking; resolves once it is settled either way. */
+export function useForgetAnyPeerLink() {
   const gt = useGT();
   const unlink = useAtomCommand(peerLinkEnvironment.unlink, { label: UNLINK_COMMAND_LABEL });
-  const [busy, setBusy] = useState(false);
-  const forget = async () => {
+  return async (environmentId: EnvironmentId, link: PeerLinkSummary) => {
     const confirmed = await (requestConfirmDialog(
       gt`Forget ${{ label: link.label }}? Agents here stop working there, and their session on ${{ label: link.label }} ends too if it answers.`,
       { variant: "destructive" },
     ) ?? Promise.resolve(false));
     if (!confirmed) return;
-    setBusy(true);
     const result = await unlink({ environmentId, input: { environmentId: link.environmentId } });
-    setBusy(false);
     if (result._tag === "Success") {
       if (result.value.removed && result.value.endedThere !== true) {
         toastManager.add({
@@ -722,6 +720,16 @@ export function useForgetPeerLink(environmentId: EnvironmentId, link: PeerLinkSu
     } else if (!isAtomCommandInterrupted(result)) {
       failureToast(gt`Could not forget the link`, String(squashAtomCommandFailure(result)));
     }
+  };
+}
+
+export function useForgetPeerLink(environmentId: EnvironmentId, link: PeerLinkSummary) {
+  const forgetAny = useForgetAnyPeerLink();
+  const [busy, setBusy] = useState(false);
+  const forget = async () => {
+    setBusy(true);
+    await forgetAny(environmentId, link);
+    setBusy(false);
   };
   return { busy, forget };
 }
