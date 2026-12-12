@@ -174,9 +174,17 @@ export function usagePath(points: ReadonlyArray<UsagePoint>, box: UsageBox): str
     .join("");
 }
 
+/** An easy curve from the last value before a stretch without readings to the first after. */
+function bridge(from: Run, to: Run): string {
+  const [fromX, fromY] = from.at(-1)!;
+  const [toX, toY] = to[0]!;
+  const middle = (fromX + toX) / 2;
+  return `C${at(middle, fromY)} ${at(middle, toY)} ${at(toX, toY)}`;
+}
+
 /**
- * What joins the line across each stretch without readings: an easy curve from the last value
- * before to the first after. Drawn fainter than the line, since nothing was measured there.
+ * What joins the line across each stretch without readings. Drawn dashed, since nothing was
+ * measured there.
  */
 export function usageBridgePath(points: ReadonlyArray<UsagePoint>, box: UsageBox): string {
   const runs = usageRuns(points, box);
@@ -184,22 +192,21 @@ export function usageBridgePath(points: ReadonlyArray<UsagePoint>, box: UsageBox
     .slice(1)
     .map((run, index) => {
       const [fromX, fromY] = runs[index]!.at(-1)!;
-      const [toX, toY] = run[0]!;
-      const middle = (fromX + toX) / 2;
-      return `M${at(fromX, fromY)}C${at(middle, fromY)} ${at(middle, toY)} ${at(toX, toY)}`;
+      return `M${at(fromX, fromY)}${bridge(runs[index]!, run)}`;
     })
     .join("");
 }
 
-/** The same line closed down to the box's floor, to fill what is under it. */
+/** The whole line, bridges included, closed down to the box's floor, to fill what is under it. */
 export function usageAreaPath(points: ReadonlyArray<UsagePoint>, box: UsageBox): string {
-  return usageRuns(points, box)
-    .filter((run) => run.length > 1)
-    .map(
-      (run) =>
-        `M${at(run[0]![0], box.height)}L${at(run[0]![0], run[0]![1])}${curve(run)}L${at(run.at(-1)![0], box.height)}Z`,
-    )
+  const runs = usageRuns(points, box);
+  const first = runs[0]?.[0];
+  const last = runs.at(-1)?.at(-1);
+  if (first === undefined || last === undefined || first === last) return "";
+  const line = runs
+    .map((run, index) => `${index === 0 ? "" : bridge(runs[index - 1]!, run)}${curve(run)}`)
     .join("");
+  return `M${at(first[0], box.height)}L${at(first[0], first[1])}${line}L${at(last[0], box.height)}Z`;
 }
 
 /** The newest moment any machine reported: the charts' right edge. */

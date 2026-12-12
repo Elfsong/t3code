@@ -80,10 +80,9 @@ function UsageChart(props: {
           fill="none"
           vectorEffect="non-scaling-stroke"
           stroke="currentColor"
-          strokeWidth={1}
-          strokeDasharray="1 3"
-          strokeLinecap="round"
-          opacity={0.6}
+          strokeWidth={1.5}
+          strokeDasharray="5 3"
+          opacity={0.85}
           className={className}
         />
       ))}
