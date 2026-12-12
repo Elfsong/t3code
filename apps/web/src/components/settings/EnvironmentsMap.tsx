@@ -1427,6 +1427,9 @@ const COLUMN_TITLES = (gt: GT): Record<FleetColumn, string> => ({
   targets: gt`Linked machines`,
 });
 
+/** How near a link handle, in map units, a dragged line has to come to catch on it. */
+const LINK_SNAP_RADIUS = 30;
+
 interface LinkDrag {
   readonly sourceId: string;
   readonly x: number;
@@ -1609,12 +1612,25 @@ const FleetScene = memo(function FleetScene({
     return { x: (event.clientX - bounds.left) / scale, y: (event.clientY - bounds.top) / scale };
   };
   const dropTargetAt = (sourceId: string, event: PointerEvent<HTMLElement>) => {
+    const accepts = (id: string) =>
+      id !== sourceId && fleetLinkAction(graph, stacks, selected, sourceId, id) !== null;
+    // A machine's link handle catches the line from a little way off: it is the obvious place
+    // to aim at, and it sits half outside its card.
+    const point = toScene(event);
+    let nearest: { readonly id: string; readonly distance: number } | null = null;
+    if (point !== null) {
+      for (const [id, handle] of layout.handles) {
+        const distance = Math.hypot(handle.x - point.x, handle.y - point.y);
+        if (distance <= LINK_SNAP_RADIUS && distance < (nearest?.distance ?? Infinity)) {
+          if (accepts(id)) nearest = { id, distance };
+        }
+      }
+    }
+    if (nearest !== null) return nearest.id;
     const over = document
       .elementFromPoint(event.clientX, event.clientY)
       ?.closest<HTMLElement>("[data-fleet-node]")?.dataset.fleetNode;
-    return over !== undefined && fleetLinkAction(graph, stacks, selected, sourceId, over) !== null
-      ? over
-      : null;
+    return over !== undefined && accepts(over) ? over : null;
   };
   const handleProps = (sourceId: string) => ({
     onPointerDown: (event: PointerEvent<HTMLButtonElement>) => {
@@ -1666,6 +1682,8 @@ const FleetScene = memo(function FleetScene({
 
   const dragSource = linkDrag === null ? undefined : layout.handles.get(linkDrag.sourceId);
   const dragOver = linkDrag?.overId ?? null;
+  // Over a machine, the line ends on that machine's handle instead of under the pointer.
+  const dragSnap = dragOver === null ? undefined : layout.handles.get(dragOver);
 
   return (
     <div
@@ -1850,10 +1868,14 @@ const FleetScene = memo(function FleetScene({
         })}
         {linkDrag !== null && dragSource !== undefined ? (
           <path
-            d={`M${dragSource.x} ${dragSource.y}C${dragSource.x + 48} ${dragSource.y} ${linkDrag.x - 48} ${linkDrag.y} ${linkDrag.x} ${linkDrag.y}`}
+            d={
+              dragSnap === undefined
+                ? `M${dragSource.x} ${dragSource.y}C${dragSource.x + 48} ${dragSource.y} ${linkDrag.x - 48} ${linkDrag.y} ${linkDrag.x} ${linkDrag.y}`
+                : `M${dragSource.x} ${dragSource.y}C${dragSource.x + 56} ${dragSource.y} ${dragSnap.x + 56} ${dragSnap.y} ${dragSnap.x} ${dragSnap.y}`
+            }
             stroke="currentColor"
             strokeWidth="1.75"
-            strokeDasharray="5 4"
+            strokeDasharray={dragSnap === undefined ? "5 4" : undefined}
             className="pointer-events-none text-primary"
           />
         ) : null}
@@ -2401,6 +2423,7 @@ const FleetScene = memo(function FleetScene({
                 className={cn(
                   "absolute flex size-4.5 cursor-crosshair touch-none items-center justify-center rounded-full bg-primary text-primary-foreground outline-none hover:scale-110 focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 forced-colors:border",
                   fade(nodeDimmed(node.id)),
+                  over && "scale-125 ring-2 ring-primary/35",
                 )}
                 {...handleProps(node.id)}
               >

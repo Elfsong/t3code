@@ -23,7 +23,7 @@ import {
   type GpuUsageRangeMinutes,
   type UsageLines,
 } from "./ForkGpuUsage.logic";
-import { gpuWorkerHostTarget, unsavedGpuWorkers } from "./ForkGpuWorkers.logic";
+import { gpuWorkerHostTarget, gpuWorkerName, unsavedGpuWorkers } from "./ForkGpuWorkers.logic";
 import { SettingsSection } from "./settingsLayout";
 
 const CHART_WIDTH = 600;
@@ -247,7 +247,7 @@ export function ForkGpuUsageSection(props: {
     if (inventory?._tag !== "Success") return [];
     return unsavedGpuWorkers(inventory.value.gpuWorkers, props.environments).map((worker) => ({
       key: `worker:${worker.id}`,
-      label: gt`${{ host: host.label }} · worker ${{ id: worker.id }}`,
+      label: gpuWorkerName(host.label, worker),
       target: {
         ...host.target,
         hop: {

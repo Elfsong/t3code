@@ -56,7 +56,7 @@ describe("GPU worker environments", () => {
     });
     expect(second.target.hop).toMatchObject({
       serverHome: ".t3-gpu-2",
-      serverLabel: "Devbox · GPU 2",
+      serverLabel: "Devbox · b",
     });
     expect(second.replaces).toBeNull();
 
@@ -67,7 +67,12 @@ describe("GPU worker environments", () => {
       saved: [first],
       live: [live[1]!],
     });
-    expect(successor.target.hop).toMatchObject({ port: 9002, serverHome: ".t3-gpu-1" });
+    // "first" is a name someone chose, so it stays with the home.
+    expect(successor.target.hop).toMatchObject({
+      port: 9002,
+      serverHome: ".t3-gpu-1",
+      serverLabel: "first",
+    });
     expect(successor.replaces).toEqual({
       environmentId: first.environmentId,
       routeIds: ["ssh:first"],

@@ -141,9 +141,11 @@ export function planGpuWorkerConnection(input: {
         port: input.worker.port,
         username: input.worker.username,
         serverHome: gone?.routes[0]?.hop.serverHome ?? `.t3-gpu-${slot}`,
-        // A worker's own name is a pod name that changes with every worker.
-        // oxlint-disable-next-line t3code/no-untranslated-copy -- machine name stored on its server
-        serverLabel: gone?.label ?? `${input.hostLabel} · GPU${slot === 1 ? "" : ` ${slot}`}`,
+        // A name someone gave the worker before it stays; one T4 made follows the new worker.
+        serverLabel:
+          gone !== undefined && !isGpuWorkerName(input.hostLabel, gone.label)
+            ? gone.label
+            : gpuWorkerName(input.hostLabel, input.worker),
         specs: {
           cpu: input.worker.cpu,
           memoryGb: input.worker.memoryGb,
@@ -160,6 +162,15 @@ export function planGpuWorkerConnection(input: {
           },
   };
 }
+
+/** A worker is named after its devbox and its own id, which is what `mlx` and Merlin call it. */
+export const gpuWorkerName = (hostLabel: string, worker: Pick<DesktopSshGpuWorker, "id">) =>
+  `${hostLabel} · ${worker.id}`;
+
+/** Whether T4 made the name, now or when workers were still numbered "GPU 2". */
+const isGpuWorkerName = (hostLabel: string, label: string) =>
+  label.startsWith(`${hostLabel} · `) &&
+  /^(?:GPU(?: \d+)?|[\w-]+)$/u.test(label.slice(hostLabel.length + 3));
 
 const gpuLabel = (worker: DesktopSshGpuWorker) =>
   worker.gpuType === null

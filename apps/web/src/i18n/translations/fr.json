@@ -23339,7 +23339,6 @@
   "6d8f1331ee3bb437": "Utilisation",
   "19f49d6dd1bd57a7": "Toutes les machines",
   "a8fce5a5f98bd287": "Utilisation mémoire",
-  "7bb7b0d80e8b1866": [["host"], " · worker ", ["id"]],
   "7bd284c84fae0c20": "Interrogation des machines connectées sur leurs GPU…",
   "a8ef8a8c817bd668": "Aucune machine connectée n’a de GPU. Un worker GPU rattaché à une devbox connectée apparaît ici automatiquement."
 }
