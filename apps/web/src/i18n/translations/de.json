@@ -10249,7 +10249,14 @@
   "247271111f0b1553": ["Bei ", ["server"], " anmelden"],
   "44217ed844aab32e": ["Nicht mehr nach der Anmeldung bei ", ["server"], " fragen"],
   "7833bb766b06f6d4": "Nicht mehr fragen",
-  "55fb1ca47f770d90": ["Für alle ", { "i": 1, "v": "v" }, " Server nicht mehr fragen"],
+  "55fb1ca47f770d90": [
+    "Für alle ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " Server nicht mehr fragen"
+  ],
   "03266c0790a8be16": ["Bei ", ["server"], " angemeldet"],
   "8cafd7a6eb935f59": [["server"], " braucht eine Anmeldung in T4"],
   "40444c5493b45927": "Der Agent braucht diese Anmeldung, um den Server zu nutzen. Du schließt sie in deinem Browser ab.",
@@ -23300,5 +23307,12 @@
   "19f49d6dd1bd57a7": "Alle Maschinen",
   "a8fce5a5f98bd287": "Speichernutzung",
   "7bd284c84fae0c20": "Die verbundenen Maschinen werden nach ihren GPUs gefragt…",
-  "a8ef8a8c817bd668": "Keine verbundene Maschine hat eine GPU. Ein GPU-Worker an einer verbundenen Devbox erscheint hier von selbst."
+  "a8ef8a8c817bd668": "Keine verbundene Maschine hat eine GPU. Ein GPU-Worker an einer verbundenen Devbox erscheint hier von selbst.",
+  "85a7f5d69baec524": "Diese App mit einer Maschine verbinden: drücken, um eine hinzuzufügen, oder auf eine Maschine ziehen, um eine Route zu ihr hinzuzufügen",
+  "ab00efa3c306f402": ["Route zu ", ["target"], " hinzufügen"],
+  "01978cf888d09539": "Auf einer Maschine ablegen, um eine Route zu ihr hinzuzufügen",
+  "375e336e59a42ccb": ["Symbol von ", ["label"], " ändern"],
+  "19461776e5520ee3": ["Verknüpfen für ", ["label"], " einschalten"],
+  "850c4d31e7d2a9c7": [["label"], " kann jetzt mit anderen Maschinen verknüpft werden"],
+  "96163623bd036696": "Ziehe das Plus auf eine andere Maschine, um sie zu verknüpfen."
 }

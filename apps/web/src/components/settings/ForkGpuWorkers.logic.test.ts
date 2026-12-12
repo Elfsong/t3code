@@ -3,7 +3,7 @@ import { type DesktopSshGpuWorker, EnvironmentId } from "@t3tools/contracts";
 import * as Option from "effect/Option";
 import { describe, expect, it } from "vite-plus/test";
 
-import { nestGpuWorkers, planGpuWorkerConnection } from "./ForkGpuWorkers.logic";
+import { gpuWorkerRenames, nestGpuWorkers, planGpuWorkerConnection } from "./ForkGpuWorkers.logic";
 
 const host = { alias: "devbox", hostname: "devbox.example.com", username: "me", port: 22 };
 
@@ -87,5 +87,21 @@ describe("GPU worker environments", () => {
     expect(nested.topLevel).toEqual([devbox]);
     expect(nested.workersByHost.get(devbox.environmentId)).toEqual([gpu]);
     expect(nestGpuWorkers([gpu]).topLevel).toEqual([gpu]);
+  });
+
+  // A rename writes to the worker's server, so a name someone chose must never match.
+  it("renames only the workers T4 named, after the worker they reach now", () => {
+    const hop = { port: 9001, serverHome: ".t3-gpu-1" };
+    const renames = (label: string) =>
+      gpuWorkerRenames({
+        hostLabel: "Devbox",
+        live: [worker("1222667", 9001)],
+        saved: [{ ...saved("gpu", hop), label }],
+      }).map(({ name }) => name);
+
+    expect(renames("Devbox · GPU 2")).toEqual(["Devbox · 1222667"]);
+    expect(renames("Devbox · 1200000")).toEqual(["Devbox · 1222667"]);
+    expect(renames("Devbox · 1222667")).toEqual([]);
+    expect(renames("Devbox · training")).toEqual([]);
   });
 });

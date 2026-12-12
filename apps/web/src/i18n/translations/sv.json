@@ -10117,7 +10117,14 @@
   "247271111f0b1553": ["Logga in på ", ["server"]],
   "44217ed844aab32e": ["Fråga inte igen om inloggning till ", ["server"]],
   "7833bb766b06f6d4": "Fråga inte igen",
-  "55fb1ca47f770d90": ["Fråga inte igen för alla ", { "i": 1, "v": "v" }, " servrar"],
+  "55fb1ca47f770d90": [
+    "Fråga inte igen för alla ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " servrar"
+  ],
   "03266c0790a8be16": ["Inloggad på ", ["server"]],
   "8cafd7a6eb935f59": [["server"], " behöver en inloggning i T4"],
   "40444c5493b45927": "Agenten behöver den här inloggningen för att använda servern. Du slutför den i webbläsaren.",
@@ -23074,5 +23081,12 @@
   "19f49d6dd1bd57a7": "Alla maskiner",
   "a8fce5a5f98bd287": "Minnesanvändning",
   "7bd284c84fae0c20": "Frågar de anslutna maskinerna efter deras GPU:er…",
-  "a8ef8a8c817bd668": "Ingen ansluten maskin har någon GPU. En GPU-worker kopplad till en ansluten devbox visas här av sig själv."
+  "a8ef8a8c817bd668": "Ingen ansluten maskin har någon GPU. En GPU-worker kopplad till en ansluten devbox visas här av sig själv.",
+  "85a7f5d69baec524": "Anslut den här appen till en maskin: tryck för att lägga till en, eller dra till en maskin för att lägga till en rutt till den",
+  "ab00efa3c306f402": ["Lägg till en rutt till ", ["target"]],
+  "01978cf888d09539": "Släpp på en maskin för att lägga till en rutt till den",
+  "375e336e59a42ccb": ["Ändra ikonen för ", ["label"]],
+  "19461776e5520ee3": ["Slå på länkning för ", ["label"]],
+  "850c4d31e7d2a9c7": [["label"], " kan nu länkas till andra maskiner"],
+  "96163623bd036696": "Dra dess plus till en annan maskin för att länka dem."
 }

@@ -10156,7 +10156,14 @@
   "247271111f0b1553": ["Iniciar sesión en ", ["server"]],
   "44217ed844aab32e": ["No volver a pedir iniciar sesión en ", ["server"]],
   "7833bb766b06f6d4": "No volver a preguntar",
-  "55fb1ca47f770d90": ["No volver a preguntar por los ", { "i": 1, "v": "v" }, " servidores"],
+  "55fb1ca47f770d90": [
+    "No volver a preguntar por los ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " servidores"
+  ],
   "03266c0790a8be16": ["Sesión iniciada en ", ["server"]],
   "8cafd7a6eb935f59": [["server"], " necesita un inicio de sesión en T4"],
   "40444c5493b45927": "El agente necesita este inicio de sesión para usar el servidor. Lo terminarás en tu navegador.",
@@ -23225,5 +23232,12 @@
   "19f49d6dd1bd57a7": "Todas las máquinas",
   "a8fce5a5f98bd287": "Uso de memoria",
   "7bd284c84fae0c20": "Preguntando a las máquinas conectadas por sus GPU…",
-  "a8ef8a8c817bd668": "Ninguna máquina conectada tiene GPU. Un worker con GPU adjunto a una devbox conectada aparece aquí automáticamente."
+  "a8ef8a8c817bd668": "Ninguna máquina conectada tiene GPU. Un worker con GPU adjunto a una devbox conectada aparece aquí automáticamente.",
+  "85a7f5d69baec524": "Conectar esta app a una máquina: pulsa para añadir una o arrastra sobre una máquina para añadirle una ruta",
+  "ab00efa3c306f402": ["Añadir una ruta a ", ["target"]],
+  "01978cf888d09539": "Suelta sobre una máquina para añadirle una ruta",
+  "375e336e59a42ccb": ["Cambiar el icono de ", ["label"]],
+  "19461776e5520ee3": ["Activar la vinculación para ", ["label"]],
+  "850c4d31e7d2a9c7": [["label"], " ya puede vincularse a otras máquinas"],
+  "96163623bd036696": "Arrastra su signo más sobre otra máquina para vincularlas."
 }

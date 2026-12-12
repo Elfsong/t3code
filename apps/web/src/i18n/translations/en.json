@@ -22942,5 +22942,12 @@
   "19f49d6dd1bd57a7": "All machines",
   "a8fce5a5f98bd287": "Memory usage",
   "7bd284c84fae0c20": "Asking the connected machines for their GPUs…",
-  "a8ef8a8c817bd668": "No connected machine has a GPU. A GPU worker attached to a connected devbox shows up here on its own."
+  "a8ef8a8c817bd668": "No connected machine has a GPU. A GPU worker attached to a connected devbox shows up here on its own.",
+  "85a7f5d69baec524": "Connect this app to a machine: press to add one, or drag onto a machine to add a route to it",
+  "ab00efa3c306f402": ["Add a route to ", ["target"]],
+  "01978cf888d09539": "Drop on a machine to add a route to it",
+  "375e336e59a42ccb": ["Change the icon of ", ["label"]],
+  "19461776e5520ee3": ["Turn on linking for ", ["label"]],
+  "850c4d31e7d2a9c7": [["label"], " can now link to other machines"],
+  "96163623bd036696": "Drag its plus onto another machine to link them."
 }

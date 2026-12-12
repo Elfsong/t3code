@@ -2,15 +2,17 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import type { DesktopSshGpuWorker } from "@t3tools/contracts";
+import { AuthSettingsWriteScope, type DesktopSshGpuWorker } from "@t3tools/contracts";
 import { useGT } from "gt-react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 
 import { environmentCatalog } from "~/connection/catalog";
 import { connectSshEnvironment as connectSshEnvironmentAtom } from "~/connection/onboarding";
 import { desktopSshHostInventoryAtom } from "~/state/desktopSshHostInventory";
 import type { EnvironmentPresentation } from "~/state/environments";
+import { useUpdateEnvironmentSettings } from "~/hooks/useSettings";
 import { useEnvironmentQueryData } from "~/state/query";
+import { useEnvironmentScope } from "~/state/session";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { Button } from "../ui/button";
 import { stackedThreadToast, toastManager } from "../ui/toast";
@@ -18,6 +20,7 @@ import { formatDesktopSshConnectionError } from "./ConnectionsSettings.logic";
 import { EnvironmentRow } from "./EnvironmentRow";
 import {
   gpuWorkerHostTarget,
+  gpuWorkerRenames,
   gpuWorkerSpecs,
   planGpuWorkerConnection,
   unsavedGpuWorkers,
@@ -114,4 +117,58 @@ export function ForkGpuWorkerRows({
       ))}
     </div>
   );
+}
+
+// One ask per name: a refused rename says so once instead of on every render.
+const askedNames = new Set<string>();
+
+function FollowWorkerName({
+  environmentId,
+  name,
+}: {
+  readonly environmentId: EnvironmentPresentation["environmentId"];
+  readonly name: string;
+}) {
+  const updateSettings = useUpdateEnvironmentSettings(environmentId);
+  const canWrite = useEnvironmentScope(environmentId, AuthSettingsWriteScope);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the name lives on the worker's server; writing it there is the sync
+  useEffect(() => {
+    const key = `${environmentId}\n${name}`;
+    if (!canWrite || askedNames.has(key)) return;
+    askedNames.add(key);
+    updateSettings({ environmentName: name });
+  });
+  return null;
+}
+
+/**
+ * T4 fork: a saved worker T4 named is called after the worker it reaches now. The name is the
+ * server's, so it is set there and every client sees it.
+ */
+export function ForkGpuWorkerNames({
+  host,
+  saved,
+}: {
+  readonly host: EnvironmentPresentation;
+  readonly saved: ReadonlyArray<EnvironmentPresentation>;
+}) {
+  const hostTarget = gpuWorkerHostTarget(host);
+  const listable =
+    window.desktopBridge !== undefined &&
+    hostTarget !== null &&
+    host.entry.enabled &&
+    host.connection.phase === "connected";
+  const live =
+    useEnvironmentQueryData(listable ? desktopSshHostInventoryAtom(hostTarget) : null)
+      ?.gpuWorkers ?? NO_WORKERS;
+  const renames = gpuWorkerRenames({
+    hostLabel: host.label,
+    live,
+    saved: saved.filter(
+      (worker) =>
+        worker.connection.phase === "connected" &&
+        worker.serverConfig?.environment.capabilities.environmentName === true,
+    ),
+  });
+  return renames.map((rename) => <FollowWorkerName key={rename.environmentId} {...rename} />);
 }

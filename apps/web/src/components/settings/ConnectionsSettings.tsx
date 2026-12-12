@@ -35,7 +35,7 @@ import * as Cause from "effect/Cause";
 
 import { isPinnedSectionBoundary } from "../../hooks/useEnvironmentPin";
 import { ForkGpuUsageSection } from "./ForkGpuUsage";
-import { ForkGpuWorkerRows } from "./ForkGpuWorkers";
+import { ForkGpuWorkerNames, ForkGpuWorkerRows } from "./ForkGpuWorkers";
 import { nestGpuWorkers } from "./ForkGpuWorkers.logic";
 import { isLocalEnvironmentDisabled } from "../../localEnvironment";
 import {
@@ -1925,6 +1925,11 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
           <EnvironmentsMap
             footerId={searchableSetting("linked-environments").id}
             onAddEnvironment={openAddEnvironment}
+            onConnect={(environment) =>
+              environment === null
+                ? handleAddBackendDialogOpenChange(true)
+                : openAddRoute(environment)
+            }
             renderSavedEnvironment={(environment) =>
               listedEnvironments.some(
                 (listed) => listed.environmentId === environment.environmentId,
@@ -2015,6 +2020,12 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
             />
           ))
         : null}
+      {[...gpuWorkersByHost].map(([hostId, workers]) => {
+        const host = listedEnvironments.find((entry) => entry.environmentId === hostId);
+        return host === undefined ? null : (
+          <ForkGpuWorkerNames key={hostId} host={host} saved={workers} />
+        );
+      })}
       <ForkGpuUsageSection environments={listedEnvironments} />
       <LoadBalancingSettings environments={loadBalancingEnvironments} />
       <PullRequestRoutingSettings environments={loadBalancingEnvironments} />

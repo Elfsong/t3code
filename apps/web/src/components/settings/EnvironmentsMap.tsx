@@ -58,6 +58,7 @@ import {
   useState,
 } from "react";
 
+import { ForkLinkOffHandle, ForkMapIconMenu } from "./ForkMapControls";
 import { hasCloudPublicConfig } from "~/cloud/publicConfig";
 import { isElectron } from "~/env";
 import { useLiveRefresh } from "~/hooks/useLiveRefresh";
@@ -468,12 +469,17 @@ type CodeOnlyDrop = Extract<FleetLinkAction, { kind: "code-only" }>;
  * Every machine this app knows about, how it reaches each one, and which of them are linked.
  * Selecting a machine shows the controls the list has for it.
  */
-export function EnvironmentsMap(
-  props: Pick<
-    FleetDetailsProps,
-    "renderSavedEnvironment" | "renderConnectMachine" | "onAddEnvironment"
-  > & { readonly footerId?: string },
-) {
+export function EnvironmentsMap({
+  onConnect,
+  ...props
+}: Pick<
+  FleetDetailsProps,
+  "renderSavedEnvironment" | "renderConnectMachine" | "onAddEnvironment"
+> & {
+  readonly footerId?: string;
+  /** T4 fork: this app's plus asks to add a machine (null), or a route to a saved one. */
+  readonly onConnect?: (environment: EnvironmentPresentation | null) => void;
+}) {
   const { graph, environments, connectProblem } = useFleetGraph();
   const [expanded, setExpanded] = useState(NO_STACKS);
   const stacks = fleetStacks(graph, expanded);
@@ -554,6 +560,15 @@ export function EnvironmentsMap(
   };
   // One way in for every gesture: the handle, a drop, the details and the toolbar.
   const requestLink = (sourceId: string, targetId: string | null) => {
+    if (sourceId === FLEET_CLIENT_NODE_ID) {
+      const node = graph.nodes.find((entry) => entry.id === targetId);
+      const environment =
+        node?.kind === "environment"
+          ? environments.find((entry) => entry.environmentId === node.environmentId)
+          : undefined;
+      if (targetId === null || environment !== undefined) onConnect?.(environment ?? null);
+      return;
+    }
     const action = fleetLinkAction(graph, stacks, selected, sourceId, targetId);
     if (action === null) return;
     if (action.kind === "code-only") {
@@ -603,6 +618,7 @@ export function EnvironmentsMap(
         onTick={tick}
         onClearTicked={() => setTicked(NO_SELECTION)}
         onLink={requestLink}
+        {...(onConnect === undefined ? {} : { onConnect })}
         onLinkSeveral={requestBatch}
         dropped={dropped}
         onLinkOne={requestOneLink}
@@ -666,6 +682,7 @@ interface FleetSceneProps {
   readonly onSelect: (focus: FleetFocus | null) => void;
   readonly onTick: (ids: ReadonlyArray<string>, mode: "toggle" | "add") => void;
   readonly onLink: (sourceId: string, targetId: string | null) => void;
+  readonly onConnect?: (environment: EnvironmentPresentation | null) => void;
   readonly onToggleStack: (stackId: string) => void;
 }
 
@@ -1448,6 +1465,7 @@ const FleetScene = memo(function FleetScene({
   onSelect,
   onTick,
   onLink,
+  onConnect,
   onToggleStack,
   onReveal,
 }: FleetSceneProps & {
@@ -1517,16 +1535,17 @@ const FleetScene = memo(function FleetScene({
     isSelected("edge", edge.id) || (lit?.edges.has(edge.id) ?? false);
   // Painted last, so the links in focus lie over the ones that are not.
   const paintOrder = lit === null ? links : links.toSorted((a, b) => +linkLit(a) - +linkLit(b));
-  const dragAction = (targetId: string) =>
-    linkDrag === null
-      ? null
-      : fleetLinkAction(graph, stacks, selected, linkDrag.sourceId, targetId);
+  // T4 fork: a line from this app ends on a saved machine, where it adds a route.
+  const linkable = (sourceId: string, targetId: string) =>
+    sourceId === FLEET_CLIENT_NODE_ID
+      ? nodeById.get(targetId)?.kind === "environment"
+      : fleetLinkAction(graph, stacks, selected, sourceId, targetId) !== null;
   // A stack fades as a whole, by the links and machines it stands for.
   const nodeDimmed = (id: string) =>
     layout.stacks.has(id)
       ? false
       : linkDrag !== null
-        ? id !== linkDrag.sourceId && dragAction(id) === null
+        ? id !== linkDrag.sourceId && !linkable(linkDrag.sourceId, id)
         : (lit !== null && !lit.nodes.has(id)) || (matches !== null && !matches.has(id));
   // By the links it stands for: a host and a member can both be lit through other links.
   const stackLit = (stack: FleetStack) =>
@@ -1612,8 +1631,7 @@ const FleetScene = memo(function FleetScene({
     return { x: (event.clientX - bounds.left) / scale, y: (event.clientY - bounds.top) / scale };
   };
   const dropTargetAt = (sourceId: string, event: PointerEvent<HTMLElement>) => {
-    const accepts = (id: string) =>
-      id !== sourceId && fleetLinkAction(graph, stacks, selected, sourceId, id) !== null;
+    const accepts = (id: string) => id !== sourceId && linkable(sourceId, id);
     // A machine's link handle catches the line from a little way off: it is the obvious place
     // to aim at, and it sits half outside its card.
     const point = toScene(event);
@@ -2184,7 +2202,7 @@ const FleetScene = memo(function FleetScene({
         }
         if (node.kind === "client") {
           const ClientIcon = isElectron ? AppWindowIcon : GlobeIcon;
-          return (
+          const card = (
             <button
               key={node.id}
               {...focusProps(target, rect, node.label)}
@@ -2196,6 +2214,28 @@ const FleetScene = memo(function FleetScene({
               <ClientIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
               <span className="truncate text-xs font-semibold">{node.label}</span>
             </button>
+          );
+          const clientHandle = onConnect === undefined ? undefined : layout.handles.get(node.id);
+          if (clientHandle === undefined) return card;
+          // T4 fork: this app's own plus. A press adds a machine; a drag onto one adds a route to it.
+          return (
+            <div key={node.id}>
+              {card}
+              <button
+                type="button"
+                data-fleet-item=""
+                tabIndex={node.id === tabStop ? 0 : -1}
+                aria-label={gt`Connect this app to a machine: press to add one, or drag onto a machine to add a route to it`}
+                style={{ left: clientHandle.x - 9, top: clientHandle.y - 9 }}
+                className={cn(
+                  "absolute flex size-4.5 cursor-crosshair touch-none items-center justify-center rounded-full bg-primary text-primary-foreground outline-none hover:scale-110 focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150 forced-colors:border",
+                  fade(nodeDimmed(node.id)),
+                )}
+                {...handleProps(node.id)}
+              >
+                <PlusIcon aria-hidden className="size-3" strokeWidth={2.5} />
+              </button>
+            </div>
           );
         }
         const incoming = links.filter((edge) => edge.to === node.id);
@@ -2406,6 +2446,27 @@ const FleetScene = memo(function FleetScene({
                 </span>
               </span>
             </button>
+            {node.phase === "connected" && environment?.serverConfig ? (
+              <ForkMapIconMenu
+                environmentId={node.environmentId}
+                serverConfig={environment.serverConfig}
+                label={node.label}
+                tabIndex={node.id === tabStop ? 0 : -1}
+                style={{ left: rect.x + 10, top: rect.y + rect.height / 2 - 12 }}
+                className={fade(nodeDimmed(node.id))}
+              />
+            ) : null}
+            {handle !== undefined &&
+            node.linking === "off" &&
+            environment?.serverConfig?.environment.capabilities.peerLinks === true ? (
+              <ForkLinkOffHandle
+                environmentId={node.environmentId}
+                label={node.label}
+                tabIndex={node.id === tabStop ? 0 : -1}
+                style={{ left: handle.x - 9, top: handle.y - 9 }}
+                className={fade(nodeDimmed(node.id))}
+              />
+            ) : null}
             {handle !== undefined && node.linking === "ready" ? (
               <button
                 type="button"
@@ -2457,8 +2518,16 @@ const FleetScene = memo(function FleetScene({
       {linkDrag !== null ? (
         <DragHint x={linkDrag.x} y={linkDrag.y}>
           {dragOver !== null
-            ? actionText(dragAction(dragOver), nodeById.get(dragOver)?.label ?? "", gt)
-            : gt`Drop on a machine to link`}
+            ? linkDrag.sourceId === FLEET_CLIENT_NODE_ID
+              ? gt`Add a route to ${{ target: nodeById.get(dragOver)?.label ?? "" }}`
+              : actionText(
+                  fleetLinkAction(graph, stacks, selected, linkDrag.sourceId, dragOver),
+                  nodeById.get(dragOver)?.label ?? "",
+                  gt,
+                )
+            : linkDrag.sourceId === FLEET_CLIENT_NODE_ID
+              ? gt`Drop on a machine to add a route to it`
+              : gt`Drop on a machine to link`}
         </DragHint>
       ) : null}
     </div>

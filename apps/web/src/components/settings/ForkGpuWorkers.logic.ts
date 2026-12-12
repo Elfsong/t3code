@@ -170,7 +170,25 @@ export const gpuWorkerName = (hostLabel: string, worker: Pick<DesktopSshGpuWorke
 /** Whether T4 made the name, now or when workers were still numbered "GPU 2". */
 const isGpuWorkerName = (hostLabel: string, label: string) =>
   label.startsWith(`${hostLabel} · `) &&
-  /^(?:GPU(?: \d+)?|[\w-]+)$/u.test(label.slice(hostLabel.length + 3));
+  /^(?:GPU(?: \d+)?|\d+)$/u.test(label.slice(hostLabel.length + 3));
+
+/**
+ * The saved workers whose name T4 made and no longer says which worker they are: one named
+ * before workers went by their id, or one whose home a new worker took over.
+ */
+export function gpuWorkerRenames(input: {
+  readonly hostLabel: string;
+  readonly live: ReadonlyArray<DesktopSshGpuWorker>;
+  readonly saved: ReadonlyArray<WorkerEnvironment & { readonly label: string }>;
+}): ReadonlyArray<{ readonly environmentId: EnvironmentId; readonly name: string }> {
+  return input.saved.flatMap((environment) => {
+    const hops = workerRoutes(environment).map(({ hop }) => hop);
+    const worker = input.live.find((candidate) => hops.some((hop) => reaches(hop, candidate)));
+    if (worker === undefined || !isGpuWorkerName(input.hostLabel, environment.label)) return [];
+    const name = gpuWorkerName(input.hostLabel, worker);
+    return name === environment.label ? [] : [{ environmentId: environment.environmentId, name }];
+  });
+}
 
 const gpuLabel = (worker: DesktopSshGpuWorker) =>
   worker.gpuType === null

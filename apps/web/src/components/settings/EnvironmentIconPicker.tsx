@@ -38,7 +38,8 @@ function resolveEnvironmentIconPickerLock(
   return null;
 }
 
-export function EnvironmentIconMenu({
+/** The kinds a machine can be shown as, as the items of a menu. */
+export function EnvironmentIconChoices({
   environmentId,
   serverConfig,
 }: {
@@ -56,45 +57,59 @@ export function EnvironmentIconMenu({
   const resolved = resolveEnvironmentMachineKind(serverConfig);
 
   return (
+    <>
+      {lock !== null ? (
+        <>
+          <MenuItem disabled className="whitespace-normal">
+            {lock}
+          </MenuItem>
+          <MenuSeparator />
+        </>
+      ) : null}
+      <MenuRadioGroup
+        value={resolved}
+        onValueChange={(next) => {
+          if (lock !== null || !isEnvironmentMachineKind(next)) return;
+          updateSettings({ environmentIcon: next === detected ? null : next });
+        }}
+      >
+        {ENVIRONMENT_MACHINE_KINDS.map((kind) => (
+          <MenuRadioItem key={kind} value={kind} disabled={lock !== null}>
+            <span className="flex min-w-0 items-center gap-2">
+              <EnvironmentMachineIcon kind={kind} className="size-3.5 shrink-0" />
+              <span className="min-w-0 flex-1 truncate">
+                {resolve(ENVIRONMENT_MACHINE_KIND_LABELS[kind])}
+              </span>
+              {kind === detected ? (
+                <span className="shrink-0 text-xs text-muted-foreground">
+                  {serverConfig?.environment.platform.machine
+                    ? gt({ context: "machine kind detected automatically" })`detected`
+                    : gt({ context: "machine kind used when none is detected" })`default`}
+                </span>
+              ) : null}
+            </span>
+          </MenuRadioItem>
+        ))}
+      </MenuRadioGroup>
+    </>
+  );
+}
+
+export function EnvironmentIconMenu({
+  environmentId,
+  serverConfig,
+}: {
+  readonly environmentId: EnvironmentId;
+  readonly serverConfig: Pick<ServerConfig, "environment"> | null;
+}) {
+  return (
     <MenuSub>
       <MenuSubTrigger>
-        <EnvironmentMachineIcon kind={resolved} />
+        <EnvironmentMachineIcon kind={resolveEnvironmentMachineKind(serverConfig)} />
         <T>Icon</T>
       </MenuSubTrigger>
       <MenuSubPopup>
-        {lock !== null ? (
-          <>
-            <MenuItem disabled className="whitespace-normal">
-              {lock}
-            </MenuItem>
-            <MenuSeparator />
-          </>
-        ) : null}
-        <MenuRadioGroup
-          value={resolved}
-          onValueChange={(next) => {
-            if (lock !== null || !isEnvironmentMachineKind(next)) return;
-            updateSettings({ environmentIcon: next === detected ? null : next });
-          }}
-        >
-          {ENVIRONMENT_MACHINE_KINDS.map((kind) => (
-            <MenuRadioItem key={kind} value={kind} disabled={lock !== null}>
-              <span className="flex min-w-0 items-center gap-2">
-                <EnvironmentMachineIcon kind={kind} className="size-3.5 shrink-0" />
-                <span className="min-w-0 flex-1 truncate">
-                  {resolve(ENVIRONMENT_MACHINE_KIND_LABELS[kind])}
-                </span>
-                {kind === detected ? (
-                  <span className="shrink-0 text-xs text-muted-foreground">
-                    {serverConfig?.environment.platform.machine
-                      ? gt({ context: "machine kind detected automatically" })`detected`
-                      : gt({ context: "machine kind used when none is detected" })`default`}
-                  </span>
-                ) : null}
-              </span>
-            </MenuRadioItem>
-          ))}
-        </MenuRadioGroup>
+        <EnvironmentIconChoices environmentId={environmentId} serverConfig={serverConfig} />
       </MenuSubPopup>
     </MenuSub>
   );

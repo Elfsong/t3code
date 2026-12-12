@@ -11139,7 +11139,14 @@
   "247271111f0b1553": ["Zaloguj się do ", ["server"]],
   "44217ed844aab32e": ["Nie pytaj ponownie o logowanie do ", ["server"]],
   "7833bb766b06f6d4": "Nie pytaj ponownie",
-  "55fb1ca47f770d90": ["Nie pytaj ponownie o żaden z ", { "i": 1, "v": "v" }, " serwerów"],
+  "55fb1ca47f770d90": [
+    "Nie pytaj ponownie o żaden z ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " serwerów"
+  ],
   "03266c0790a8be16": ["Zalogowano do ", ["server"]],
   "8cafd7a6eb935f59": [["server"], " wymaga zalogowania w T4"],
   "40444c5493b45927": "Agent potrzebuje tego logowania, aby korzystać z serwera. Dokończysz je w przeglądarce.",
@@ -24862,5 +24869,12 @@
   "19f49d6dd1bd57a7": "Wszystkie maszyny",
   "a8fce5a5f98bd287": "Użycie pamięci",
   "7bd284c84fae0c20": "Pytanie połączonych maszyn o ich GPU…",
-  "a8ef8a8c817bd668": "Żadna połączona maszyna nie ma GPU. Worker GPU podłączony do połączonego devboxa pojawi się tutaj sam."
+  "a8ef8a8c817bd668": "Żadna połączona maszyna nie ma GPU. Worker GPU podłączony do połączonego devboxa pojawi się tutaj sam.",
+  "85a7f5d69baec524": "Połącz tę aplikację z maszyną: naciśnij, aby dodać nową, lub przeciągnij na maszynę, aby dodać do niej trasę",
+  "ab00efa3c306f402": ["Dodaj trasę do: ", ["target"]],
+  "01978cf888d09539": "Upuść na maszynie, aby dodać do niej trasę",
+  "375e336e59a42ccb": ["Zmień ikonę: ", ["label"]],
+  "19461776e5520ee3": ["Włącz łączenie dla: ", ["label"]],
+  "850c4d31e7d2a9c7": [["label"], " może teraz łączyć się z innymi maszynami"],
+  "96163623bd036696": "Przeciągnij jej plus na inną maszynę, aby je połączyć."
 }

@@ -10227,7 +10227,14 @@
   "247271111f0b1553": ["Se connecter à ", ["server"]],
   "44217ed844aab32e": ["Ne plus demander de se connecter à ", ["server"]],
   "7833bb766b06f6d4": "Ne plus demander",
-  "55fb1ca47f770d90": ["Ne plus demander pour les ", { "i": 1, "v": "v" }, " serveurs"],
+  "55fb1ca47f770d90": [
+    "Ne plus demander pour les ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " serveurs"
+  ],
   "03266c0790a8be16": ["Connecté à ", ["server"]],
   "8cafd7a6eb935f59": [["server"], " nécessite une connexion dans T4"],
   "40444c5493b45927": "L'agent a besoin de cette connexion pour utiliser le serveur. Vous la terminerez dans votre navigateur.",
@@ -23340,5 +23347,12 @@
   "19f49d6dd1bd57a7": "Toutes les machines",
   "a8fce5a5f98bd287": "Utilisation mémoire",
   "7bd284c84fae0c20": "Interrogation des machines connectées sur leurs GPU…",
-  "a8ef8a8c817bd668": "Aucune machine connectée n’a de GPU. Un worker GPU rattaché à une devbox connectée apparaît ici automatiquement."
+  "a8ef8a8c817bd668": "Aucune machine connectée n’a de GPU. Un worker GPU rattaché à une devbox connectée apparaît ici automatiquement.",
+  "85a7f5d69baec524": "Connecter cette app à une machine : appuyez pour en ajouter une, ou faites glisser sur une machine pour lui ajouter une route",
+  "ab00efa3c306f402": ["Ajouter une route vers ", ["target"]],
+  "01978cf888d09539": "Déposez sur une machine pour lui ajouter une route",
+  "375e336e59a42ccb": ["Changer l’icône de ", ["label"]],
+  "19461776e5520ee3": ["Activer la liaison pour ", ["label"]],
+  "850c4d31e7d2a9c7": [["label"], " peut maintenant se lier à d’autres machines"],
+  "96163623bd036696": "Faites glisser son plus sur une autre machine pour les lier."
 }

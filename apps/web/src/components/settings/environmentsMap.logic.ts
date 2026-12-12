@@ -1806,6 +1806,7 @@ function layoutFleetGraphAt(
     y: clientCenterY - CLIENT.height / 2,
     ...CLIENT_SIZE,
   });
+  handles.set(FLEET_CLIENT_NODE_ID, { x: CLIENT_SIZE.width, y: clientCenterY });
   const deviceCenters = new Map<string, number>();
   graph.nodes
     .filter((node) => node.kind === "client" && node.device !== null)
