@@ -88,6 +88,6 @@ describe("GPU usage lines", () => {
       ],
       { from: 0, to: 100_000, width: 100, height: 10 },
     );
-    expect(path).toBe("M0.0 10.0L5.0 0.0M100.0 5.0");
+    expect(path).toBe("M0.0 8.0L5.0 2.0M100.0 5.0");
   });
 });

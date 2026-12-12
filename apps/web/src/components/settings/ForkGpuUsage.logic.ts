@@ -113,29 +113,52 @@ export function fleetUsageLines(usages: ReadonlyArray<DesktopSshGpuUsage>): Usag
 // Readings further apart than this are not joined: the machine was not being read in between.
 const GAP_MS = 30_000;
 
-/** The line as an SVG path in a `width` by `height` box, newest at the right edge. */
-export function usagePath(
+// Room above and below, so a line at 0 or 100 is not cut in half by the box's edge.
+const LINE_INSET = 2;
+
+interface UsageBox {
+  readonly from: number;
+  readonly to: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** The points inside the box as runs of joined readings, in box coordinates. */
+function usageRuns(
   points: ReadonlyArray<UsagePoint>,
-  box: {
-    readonly from: number;
-    readonly to: number;
-    readonly width: number;
-    readonly height: number;
-  },
-): string {
+  box: UsageBox,
+): ReadonlyArray<ReadonlyArray<readonly [x: string, y: string]>> {
   const span = box.to - box.from;
-  if (span <= 0) return "";
-  let path = "";
+  if (span <= 0) return [];
+  const runs: Array<Array<readonly [string, string]>> = [];
   let previousAt: number | null = null;
   for (const point of points) {
     if (point.at < box.from - GAP_MS || point.at > box.to) continue;
-    const x = ((point.at - box.from) / span) * box.width;
-    const y = box.height - (point.value / 100) * box.height;
-    const joined = previousAt !== null && point.at - previousAt <= GAP_MS;
-    path += `${joined ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`;
+    const x = (((point.at - box.from) / span) * box.width).toFixed(1);
+    const y = (LINE_INSET + (1 - point.value / 100) * (box.height - 2 * LINE_INSET)).toFixed(1);
+    if (previousAt !== null && point.at - previousAt <= GAP_MS) runs.at(-1)!.push([x, y]);
+    else runs.push([[x, y]]);
     previousAt = point.at;
   }
-  return path;
+  return runs;
+}
+
+/** The line as an SVG path in a `width` by `height` box, newest at the right edge. */
+export function usagePath(points: ReadonlyArray<UsagePoint>, box: UsageBox): string {
+  return usageRuns(points, box)
+    .map((run) => run.map(([x, y], index) => `${index === 0 ? "M" : "L"}${x} ${y}`).join(""))
+    .join("");
+}
+
+/** The same line closed down to the box's floor, to fill what is under it. */
+export function usageAreaPath(points: ReadonlyArray<UsagePoint>, box: UsageBox): string {
+  return usageRuns(points, box)
+    .filter((run) => run.length > 1)
+    .map(
+      (run) =>
+        `M${run[0]![0]} ${box.height}${run.map(([x, y]) => `L${x} ${y}`).join("")}L${run.at(-1)![0]} ${box.height}Z`,
+    )
+    .join("");
 }
 
 /** The newest moment any machine reported: the charts' right edge. */

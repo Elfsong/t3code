@@ -1,6 +1,6 @@
 import type { DesktopSshGpuUsage } from "@t3tools/contracts";
 import { T, useGT } from "gt-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { cn } from "~/lib/utils";
 import type { EnvironmentPresentation } from "~/state/environments";
@@ -15,6 +15,7 @@ import {
   gpuUsageTarget,
   latestUsageAt,
   machineUsageLines,
+  usageAreaPath,
   usagePath,
   type GpuUsageRangeMinutes,
   type UsageLines,
@@ -23,7 +24,7 @@ import { SettingsSection } from "./settingsLayout";
 
 const CHART_WIDTH = 600;
 const BUSY_CLASS = "text-info";
-const MEMORY_CLASS = "text-warning";
+const MEMORY_CLASS = "text-success";
 
 interface ChartWindow {
   readonly from: number;
@@ -38,15 +39,22 @@ function UsageChart(props: {
   readonly label: string;
 }) {
   const box = { ...props.window, width: CHART_WIDTH, height: props.height };
+  const fillId = useId();
   return (
     <svg
       role="img"
       aria-label={props.label}
       viewBox={`0 0 ${CHART_WIDTH} ${props.height}`}
       preserveAspectRatio="none"
-      className="block w-full overflow-visible rounded-sm bg-muted/40"
+      className="block w-full overflow-hidden rounded-md bg-muted/30"
       style={{ height: props.height }}
     >
+      <defs>
+        <linearGradient id={fillId} x1="0" x2="0" y1="0" y2="1" className={BUSY_CLASS}>
+          <stop offset="0%" stopColor="currentColor" stopOpacity={0.28} />
+          <stop offset="100%" stopColor="currentColor" stopOpacity={0.02} />
+        </linearGradient>
+      </defs>
       {[0.25, 0.5, 0.75].map((share) => (
         <line
           key={share}
@@ -55,19 +63,12 @@ function UsageChart(props: {
           y1={props.height * share}
           y2={props.height * share}
           vectorEffect="non-scaling-stroke"
-          className="stroke-border/70"
+          className="stroke-border/40"
           strokeWidth={1}
+          strokeDasharray="2 4"
         />
       ))}
-      <path
-        d={usagePath(props.lines.memory, box)}
-        fill="none"
-        vectorEffect="non-scaling-stroke"
-        stroke="currentColor"
-        strokeWidth={1.5}
-        strokeLinejoin="round"
-        className={MEMORY_CLASS}
-      />
+      <path d={usageAreaPath(props.lines.busy, box)} fill={`url(#${fillId})`} stroke="none" />
       <path
         d={usagePath(props.lines.busy, box)}
         fill="none"
@@ -75,7 +76,18 @@ function UsageChart(props: {
         stroke="currentColor"
         strokeWidth={1.5}
         strokeLinejoin="round"
+        strokeLinecap="round"
         className={BUSY_CLASS}
+      />
+      <path
+        d={usagePath(props.lines.memory, box)}
+        fill="none"
+        vectorEffect="non-scaling-stroke"
+        stroke="currentColor"
+        strokeWidth={1.25}
+        strokeLinejoin="round"
+        strokeLinecap="round"
+        className={MEMORY_CLASS}
       />
     </svg>
   );
