@@ -1,0 +1,270 @@
+import type { DesktopSshGpuUsage } from "@t3tools/contracts";
+import { T, useGT } from "gt-react";
+import { useState } from "react";
+
+import { cn } from "~/lib/utils";
+import type { EnvironmentPresentation } from "~/state/environments";
+import { useGpuUsage } from "~/state/forkGpuUsage";
+
+import { Toggle, ToggleGroup } from "../ui/toggle-group";
+import {
+  deviceUsageLines,
+  fleetUsageLines,
+  GPU_USAGE_RANGES_MINUTES,
+  gigabytes,
+  gpuUsageTarget,
+  latestUsageAt,
+  machineUsageLines,
+  usagePath,
+  type GpuUsageRangeMinutes,
+  type UsageLines,
+} from "./ForkGpuUsage.logic";
+import { SettingsSection } from "./settingsLayout";
+
+const CHART_WIDTH = 600;
+const BUSY_CLASS = "text-info";
+const MEMORY_CLASS = "text-warning";
+
+interface ChartWindow {
+  readonly from: number;
+  readonly to: number;
+}
+
+/** Busy and memory over time, both as a share of 100. The box stretches; strokes do not. */
+function UsageChart(props: {
+  readonly lines: UsageLines;
+  readonly window: ChartWindow;
+  readonly height: number;
+  readonly label: string;
+}) {
+  const box = { ...props.window, width: CHART_WIDTH, height: props.height };
+  return (
+    <svg
+      role="img"
+      aria-label={props.label}
+      viewBox={`0 0 ${CHART_WIDTH} ${props.height}`}
+      preserveAspectRatio="none"
+      className="block w-full overflow-visible rounded-sm bg-muted/40"
+      style={{ height: props.height }}
+    >
+      {[0.25, 0.5, 0.75].map((share) => (
+        <line
+          key={share}
+          x1={0}
+          x2={CHART_WIDTH}
+          y1={props.height * share}
+          y2={props.height * share}
+          vectorEffect="non-scaling-stroke"
+          className="stroke-border/70"
+          strokeWidth={1}
+        />
+      ))}
+      <path
+        d={usagePath(props.lines.memory, box)}
+        fill="none"
+        vectorEffect="non-scaling-stroke"
+        stroke="currentColor"
+        strokeWidth={1.5}
+        strokeLinejoin="round"
+        className={MEMORY_CLASS}
+      />
+      <path
+        d={usagePath(props.lines.busy, box)}
+        fill="none"
+        vectorEffect="non-scaling-stroke"
+        stroke="currentColor"
+        strokeWidth={1.5}
+        strokeLinejoin="round"
+        className={BUSY_CLASS}
+      />
+    </svg>
+  );
+}
+
+function TimeAxis({ minutes }: { readonly minutes: GpuUsageRangeMinutes }) {
+  const gt = useGT();
+  return (
+    <div className="flex justify-between text-2xs text-muted-foreground">
+      <span>{minutes === 60 ? gt`1 h ago` : gt`${{ minutes }} min ago`}</span>
+      <span>
+        <T>now</T>
+      </span>
+    </div>
+  );
+}
+
+function Legend() {
+  return (
+    <span className="flex items-center gap-3 text-2xs text-muted-foreground">
+      <span className="flex items-center gap-1">
+        <span aria-hidden className={cn("h-0.5 w-3 rounded-full bg-current", BUSY_CLASS)} />
+        <T>Utilization</T>
+      </span>
+      <span className="flex items-center gap-1">
+        <span aria-hidden className={cn("h-0.5 w-3 rounded-full bg-current", MEMORY_CLASS)} />
+        <T>Memory</T>
+      </span>
+    </span>
+  );
+}
+
+function Now(props: { readonly lines: UsageLines }) {
+  const busy = props.lines.busy.at(-1)?.value;
+  const memory = props.lines.memory.at(-1)?.value;
+  if (busy === undefined || memory === undefined) return null;
+  return (
+    <span className="flex items-center gap-2 text-xs tabular-nums">
+      <span className={BUSY_CLASS}>{Math.round(busy)}%</span>
+      <span className={MEMORY_CLASS}>{Math.round(memory)}%</span>
+    </span>
+  );
+}
+
+function deviceSummary(usage: DesktopSshGpuUsage): string {
+  const counts = new Map<string, number>();
+  for (const device of usage.devices) {
+    const name = device.name.replace(/^nvidia\s+/iu, "");
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+  return [...counts].map(([name, count]) => `${count} × ${name}`).join(", ");
+}
+
+function MachineUsage(props: {
+  readonly label: string;
+  readonly usage: DesktopSshGpuUsage;
+  readonly window: ChartWindow;
+  readonly minutes: GpuUsageRangeMinutes;
+}) {
+  const gt = useGT();
+  const { usage } = props;
+  const overall = machineUsageLines(usage);
+  const latest = usage.samples.at(-1);
+  const usedMb = latest?.readings.reduce((sum, reading) => sum + reading.memoryUsedMb, 0) ?? 0;
+  const totalMb = usage.devices.reduce((sum, device) => sum + device.memoryTotalMb, 0);
+  return (
+    <div data-testid="gpu-usage-machine" className="flex flex-col gap-2 px-4 py-3">
+      <div className="flex min-w-0 items-baseline gap-2">
+        <span className="min-w-0 truncate text-sm font-medium">{props.label}</span>
+        <span className="min-w-0 truncate text-xs text-muted-foreground">
+          {deviceSummary(usage)}
+        </span>
+        <span className="ml-auto shrink-0 text-xs text-muted-foreground tabular-nums">
+          {gigabytes(usedMb)} / {gigabytes(totalMb)} GB
+        </span>
+        <Now lines={overall} />
+      </div>
+      <UsageChart
+        lines={overall}
+        window={props.window}
+        height={64}
+        label={gt`GPU usage of ${{ machine: props.label }}`}
+      />
+      <TimeAxis minutes={props.minutes} />
+      <ul className="m-0 grid list-none grid-cols-2 gap-x-4 gap-y-2 p-0 lg:grid-cols-4">
+        {usage.devices.map((device, position) => {
+          const lines = deviceUsageLines(usage, position);
+          const reading = latest?.readings[position];
+          return (
+            <li key={device.index} className="flex min-w-0 flex-col gap-1">
+              <span className="flex items-baseline gap-1.5 text-2xs text-muted-foreground">
+                <span className="font-medium text-foreground">GPU {device.index}</span>
+                <span className="ml-auto tabular-nums">
+                  {gigabytes(reading?.memoryUsedMb ?? 0)} / {gigabytes(device.memoryTotalMb)} GB
+                </span>
+                <span className={cn("tabular-nums", BUSY_CLASS)}>
+                  {Math.round(reading?.utilization ?? 0)}%
+                </span>
+              </span>
+              <UsageChart
+                lines={lines}
+                window={props.window}
+                height={32}
+                label={gt`Usage of GPU ${{ index: device.index }} of ${{ machine: props.label }}`}
+              />
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/** T4 fork: how busy the GPUs of the connected SSH machines are, over time. */
+export function ForkGpuUsageSection(props: {
+  readonly environments: ReadonlyArray<EnvironmentPresentation>;
+}) {
+  const gt = useGT();
+  const [minutes, setMinutes] = useState<GpuUsageRangeMinutes>(15);
+  const machines = props.environments.flatMap((environment) => {
+    const target = gpuUsageTarget(environment);
+    return environment.connection.phase === "connected" && target !== null
+      ? [{ environment, target }]
+      : [];
+  });
+  const answers = useGpuUsage(machines.map((machine) => machine.target));
+  const shown = machines.flatMap((machine, index) => {
+    const usage = answers[index];
+    return usage && usage.devices.length > 0 ? [{ ...machine, usage }] : [];
+  });
+  if (typeof window === "undefined" || !window.desktopBridge || shown.length === 0) return null;
+
+  const to = latestUsageAt(shown.map((machine) => machine.usage));
+  const window_ = { from: to - minutes * 60_000, to };
+  const fleet = fleetUsageLines(shown.map((machine) => machine.usage));
+  const cards = shown.reduce((sum, machine) => sum + machine.usage.devices.length, 0);
+  return (
+    <SettingsSection
+      id="gpu-usage"
+      title={gt`GPU usage`}
+      titleAction={
+        <ToggleGroup
+          aria-label={gt`Time shown`}
+          value={[String(minutes)]}
+          onValueChange={(next) => {
+            const picked = GPU_USAGE_RANGES_MINUTES.find((range) => String(range) === next[0]);
+            if (picked !== undefined) setMinutes(picked);
+          }}
+        >
+          {GPU_USAGE_RANGES_MINUTES.map((range) => (
+            <Toggle key={range} value={String(range)}>
+              {range === 60 ? gt`1 h` : gt`${{ minutes: range }} min`}
+            </Toggle>
+          ))}
+        </ToggleGroup>
+      }
+      headerAction={<Legend />}
+    >
+      {shown.length > 1 ? (
+        <div data-testid="gpu-usage-fleet" className="flex flex-col gap-2 px-4 py-3">
+          <div className="flex items-baseline gap-2">
+            <span className="text-sm font-medium">
+              <T>All machines</T>
+            </span>
+            <span className="text-xs text-muted-foreground">
+              {gt`${{ cards }} GPUs on ${{ machines: shown.length }} machines`}
+            </span>
+            <span className="ml-auto">
+              <Now lines={fleet} />
+            </span>
+          </div>
+          <UsageChart
+            lines={fleet}
+            window={window_}
+            height={64}
+            label={gt`GPU usage of all machines`}
+          />
+          <TimeAxis minutes={minutes} />
+        </div>
+      ) : null}
+      {shown.map((machine) => (
+        <MachineUsage
+          key={machine.environment.environmentId}
+          label={machine.environment.label}
+          usage={machine.usage}
+          window={window_}
+          minutes={minutes}
+        />
+      ))}
+    </SettingsSection>
+  );
+}

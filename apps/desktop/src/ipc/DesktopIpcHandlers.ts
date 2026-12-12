@@ -30,6 +30,7 @@ import {
   fetchSshEnvironmentDescriptor,
   fetchSshSessionState,
   inspectSshHost,
+  readSshGpuUsage,
   releaseSshTunnelClaim,
   resolveSshHost,
   resolveSshPasswordPrompt,
@@ -149,6 +150,7 @@ export const installDesktopIpcHandlers = Effect.fn("desktop.ipc.installHandlers"
   yield* ipc.handle(discoverSshHosts);
   yield* ipc.handle(resolveSshHost);
   yield* ipc.handle(inspectSshHost);
+  yield* ipc.handle(readSshGpuUsage);
   yield* ipc.handle(ensureSshEnvironment);
   yield* ipc.handle(disconnectSshEnvironment);
   yield* ipc.handle(releaseSshTunnelClaim);

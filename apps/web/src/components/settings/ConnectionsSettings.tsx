@@ -34,6 +34,7 @@ import {
 import * as Cause from "effect/Cause";
 
 import { isPinnedSectionBoundary } from "../../hooks/useEnvironmentPin";
+import { ForkGpuUsageSection } from "./ForkGpuUsage";
 import { ForkGpuWorkerRows } from "./ForkGpuWorkers";
 import { nestGpuWorkers } from "./ForkGpuWorkers.logic";
 import { isLocalEnvironmentDisabled } from "../../localEnvironment";
@@ -2014,6 +2015,7 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
             />
           ))
         : null}
+      <ForkGpuUsageSection environments={listedEnvironments} />
       <LoadBalancingSettings environments={loadBalancingEnvironments} />
       <PullRequestRoutingSettings environments={loadBalancingEnvironments} />
     </SettingsPageContainer>

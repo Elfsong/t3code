@@ -23324,5 +23324,18 @@
   "17066f21a694a95e": "Le coordinateur n’a encore démarré aucun membre.",
   "55d137a1c8f3c496": "Pas encore de swarm dans ce fil",
   "3bdf308cad06ac5b": "Démarrez-en un avec /swarm et une tâche.",
-  "879e4616c9c496c7": "Swarm"
+  "879e4616c9c496c7": "Swarm",
+  "f5c7418ede25255c": "il y a 1 h",
+  "1ef1442917d6e9f8": ["il y a ", ["minutes"], " min"],
+  "9863a397b40f027e": ["Utilisation GPU de ", ["machine"]],
+  "0bf9426615141488": ["Utilisation du GPU ", ["index"], " de ", ["machine"]],
+  "55468f88c5874b74": "Utilisation GPU",
+  "87723eba48e04637": "Durée affichée",
+  "9646fc82d7f38596": "1 h",
+  "3d799f1cb8173d21": [["minutes"], " min"],
+  "71bf0dc15f35eb89": [["cards"], " GPU sur ", ["machines"], " machines"],
+  "39c54d27e48fea8a": "Utilisation GPU de toutes les machines",
+  "462095c763185056": "maintenant",
+  "6d8f1331ee3bb437": "Utilisation",
+  "19f49d6dd1bd57a7": "Toutes les machines"
 }

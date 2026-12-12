@@ -1,0 +1,93 @@
+import type { DesktopSshGpuUsage } from "@t3tools/contracts";
+import { describe, expect, it } from "vite-plus/test";
+
+import { fleetUsageLines, machineUsageLines, mergeGpuUsage, usagePath } from "./ForkGpuUsage.logic";
+
+const usage = (
+  totals: ReadonlyArray<number>,
+  samples: ReadonlyArray<readonly [number, ReadonlyArray<readonly [number, number]>]>,
+): DesktopSshGpuUsage => ({
+  available: true,
+  devices: totals.map((memoryTotalMb, index) => ({ index, name: "GPU", memoryTotalMb })),
+  samples: samples.map(([at, readings]) => ({
+    at,
+    readings: readings.map(([utilization, memoryUsedMb]) => ({ utilization, memoryUsedMb })),
+  })),
+});
+
+describe("GPU usage lines", () => {
+  it("a machine is its cards' mean busyness and the share of all their memory", () => {
+    const lines = machineUsageLines(
+      usage(
+        [100, 300],
+        [
+          [
+            1_000,
+            [
+              [20, 100],
+              [60, 100],
+            ],
+          ],
+        ],
+      ),
+    );
+    expect(lines.busy).toEqual([{ at: 1_000, value: 40 }]);
+    expect(lines.memory).toEqual([{ at: 1_000, value: 50 }]);
+  });
+
+  it("the fleet weighs every card the same, whichever machine it is on", () => {
+    const lines = fleetUsageLines([
+      usage([100], [[10_000, [[100, 100]]]]),
+      usage(
+        [100, 100, 100],
+        [
+          [
+            12_000,
+            [
+              [0, 0],
+              [0, 0],
+              [0, 0],
+            ],
+          ],
+        ],
+      ),
+    ]);
+    expect(lines.busy).toEqual([{ at: 10_000, value: 25 }]);
+    expect(lines.memory).toEqual([{ at: 10_000, value: 25 }]);
+  });
+
+  it("an answer adds only samples newer than the ones known", () => {
+    const known = usage(
+      [100],
+      [
+        [1_000, [[1, 1]]],
+        [2_000, [[2, 2]]],
+      ],
+    );
+    const next = {
+      ...usage(
+        [100],
+        [
+          [2_000, [[2, 2]]],
+          [3_000, [[3, 3]]],
+        ],
+      ),
+      devices: [],
+    };
+    const merged = mergeGpuUsage(known, next);
+    expect(merged.samples.map((sample) => sample.at)).toEqual([1_000, 2_000, 3_000]);
+    expect(merged.devices).toHaveLength(1);
+  });
+
+  it("does not join readings across a stretch with none", () => {
+    const path = usagePath(
+      [
+        { at: 0, value: 0 },
+        { at: 5_000, value: 100 },
+        { at: 100_000, value: 50 },
+      ],
+      { from: 0, to: 100_000, width: 100, height: 10 },
+    );
+    expect(path).toBe("M0.0 10.0L5.0 0.0M100.0 5.0");
+  });
+});

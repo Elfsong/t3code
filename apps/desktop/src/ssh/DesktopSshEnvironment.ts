@@ -3,6 +3,7 @@ import type {
   DesktopSshEnvironmentBootstrap,
   DesktopSshEnvironmentTarget,
   DesktopSshEnvironmentEnsureOptions,
+  DesktopSshGpuUsage,
   DesktopSshHostInventory,
 } from "@t3tools/contracts";
 import { CLI_RELEASE_BASE_URL_ENV } from "@t3tools/shared/cliRelease";
@@ -19,6 +20,7 @@ import {
   SshPasswordPromptError,
   SshReadinessError,
 } from "@t3tools/ssh/errors";
+import { makeGpuUsageReader } from "@t3tools/ssh/gpuUsage";
 import { inspectSshHost } from "@t3tools/ssh/gpuWorkers";
 import * as SshTunnel from "@t3tools/ssh/tunnel";
 import * as Context from "effect/Context";
@@ -72,6 +74,10 @@ export class DesktopSshEnvironment extends Context.Service<
     readonly inspectHost: (
       target: DesktopSshEnvironmentTarget,
     ) => Effect.Effect<DesktopSshHostInventory, SshCommandError | SshInvalidTargetError>;
+    readonly readGpuUsage: (
+      target: DesktopSshEnvironmentTarget,
+      after: number,
+    ) => Effect.Effect<DesktopSshGpuUsage>;
     readonly ensureEnvironment: (
       target: DesktopSshEnvironmentTarget,
       options?: DesktopSshEnvironmentEnsureOptions,
@@ -205,6 +211,7 @@ export const make = Effect.gen(function* () {
   const prompts = yield* DesktopSshPasswordPrompts.DesktopSshPasswordPrompts;
   const runtimeContext = yield* Effect.context<DesktopSshEnvironmentRuntimeServices>();
   const passwordPrompt = SshAuth.SshPasswordPrompt.of(makePasswordPrompt(prompts));
+  const readGpuUsage = yield* makeGpuUsageReader;
   const powerMonitor = yield* ElectronPowerMonitor.ElectronPowerMonitor;
   const runSync = Effect.runSyncWith(yield* Effect.context<never>());
   yield* powerMonitor.onSimpleEvent("resume", () => {
@@ -221,6 +228,7 @@ export const make = Effect.gen(function* () {
     inspectHost: Effect.fn("desktop.ssh.inspectHost")(function* (target) {
       return yield* inspectSshHost(target);
     }, Effect.provide(runtimeContext)),
+    readGpuUsage,
     ensureEnvironment: Effect.fn("desktop.ssh.ensureEnvironment")(
       function* (target, ensureOptions) {
         return yield* manager.ensureEnvironment(target, ensureOptions);

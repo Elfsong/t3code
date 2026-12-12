@@ -41,6 +41,8 @@ export interface RunSshCommandOptions extends SshAuthOptions {
   readonly timeoutMs?: number;
   /** Keep the end of long failed-command stdout, where the final cause usually is. */
   readonly keepErrorOutputTail?: boolean;
+  /** T4 fork: filled as output arrives, for a caller that reads a long command while it runs. */
+  readonly liveOutput?: { stdout: string; stderr: string };
 }
 
 function parseSshConfigOutput(stdout: string): Map<string, string> {
@@ -456,7 +458,7 @@ export const runSshCommand = Effect.fn("ssh/command.runSshCommand")(function* (
   SshCommandError | SshInvalidTargetError,
   ChildProcessSpawner.ChildProcessSpawner | FileSystem.FileSystem | Path.Path
 > {
-  const output: SshCommandOutput = { stdout: "", stderr: "" };
+  const output: SshCommandOutput = input.liveOutput ?? { stdout: "", stderr: "" };
   return yield* Effect.scopedWith((commandScope) =>
     runSshCommandInScope(target, input, commandScope, output),
   ).pipe(

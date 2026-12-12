@@ -13,6 +13,8 @@ import {
   DesktopSshEnvironmentEnsureInputSchema,
   DesktopSshEnvironmentEnsureResultSchema,
   DesktopSshEnvironmentTargetSchema,
+  DesktopSshGpuUsageInputSchema,
+  DesktopSshGpuUsageSchema,
   DesktopSshHostInventorySchema,
   DesktopSshHttpBaseUrlInputSchema,
   DesktopSshPasswordPromptCancelledType,
@@ -138,6 +140,16 @@ export const inspectSshHost = DesktopIpc.makeIpcMethod({
   handler: Effect.fn("desktop.ipc.sshEnvironment.inspectHost")(function* (target) {
     const sshEnvironment = yield* DesktopSshEnvironment.DesktopSshEnvironment;
     return yield* sshEnvironment.inspectHost(target);
+  }),
+});
+
+export const readSshGpuUsage = DesktopIpc.makeIpcMethod({
+  channel: IpcChannels.READ_SSH_GPU_USAGE_CHANNEL,
+  payload: DesktopSshGpuUsageInputSchema,
+  result: DesktopSshGpuUsageSchema,
+  handler: Effect.fn("desktop.ipc.sshEnvironment.readGpuUsage")(function* ({ target, after }) {
+    const sshEnvironment = yield* DesktopSshEnvironment.DesktopSshEnvironment;
+    return yield* sshEnvironment.readGpuUsage(target, after);
   }),
 });
 

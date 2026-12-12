@@ -455,6 +455,34 @@ export const DesktopSshHostInventorySchema = Schema.Struct({
 });
 export type DesktopSshHostInventory = typeof DesktopSshHostInventorySchema.Type;
 
+/** T4 fork: one reading of every GPU of a machine. */
+export const DesktopSshGpuUsageSampleSchema = Schema.Struct({
+  /** Epoch milliseconds by the machine's own clock. */
+  at: Schema.Number,
+  /** One per device, in the devices' order: percent busy and megabytes in use. */
+  readings: Schema.Array(
+    Schema.Struct({ utilization: Schema.Number, memoryUsedMb: Schema.Number }),
+  ),
+});
+export type DesktopSshGpuUsageSample = typeof DesktopSshGpuUsageSampleSchema.Type;
+
+export const DesktopSshGpuUsageSchema = Schema.Struct({
+  /** False once the machine said it has no GPUs; null until it said anything. */
+  available: Schema.NullOr(Schema.Boolean),
+  devices: Schema.Array(
+    Schema.Struct({ index: Schema.Number, name: Schema.String, memoryTotalMb: Schema.Number }),
+  ),
+  samples: Schema.Array(DesktopSshGpuUsageSampleSchema),
+});
+export type DesktopSshGpuUsage = typeof DesktopSshGpuUsageSchema.Type;
+
+export const DesktopSshGpuUsageInputSchema = Schema.Struct({
+  target: DesktopSshEnvironmentTargetSchema,
+  /** Only samples newer than this, so a watcher asks for what it lacks. */
+  after: Schema.Number,
+});
+export type DesktopSshGpuUsageInput = typeof DesktopSshGpuUsageInputSchema.Type;
+
 export type DesktopSshHostSource = "ssh-config" | "known-hosts";
 export const DesktopSshHostSourceSchema = Schema.Literals(["ssh-config", "known-hosts"]);
 
@@ -1223,6 +1251,8 @@ export interface DesktopBridge {
   resolveSshHost: (alias: string) => Promise<DesktopSshEnvironmentTarget>;
   /** T4 fork: an SSH host's own size and the GPU workers attached to it, read on the host. */
   inspectSshHost: (target: DesktopSshEnvironmentTarget) => Promise<DesktopSshHostInventory>;
+  /** T4 fork: how busy a machine's GPUs were; asking keeps the machine watched. */
+  readSshGpuUsage: (input: DesktopSshGpuUsageInput) => Promise<DesktopSshGpuUsage>;
   requestSnapShotPermissions: (includeAccessibility: boolean) => Promise<void>;
   getSnapShotState: () => Promise<DesktopSnapShotState>;
   setupSnapShot: (action: DesktopSnapShotSetupAction) => Promise<void>;
