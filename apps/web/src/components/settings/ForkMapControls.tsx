@@ -107,7 +107,7 @@ export function ForkLinkOffHandle(control: MapControlProps) {
 }
 
 /**
- * T4 fork: a link's meter says what the link is when pointed at, and pressed it opens the same
+ * T4 fork: a link's badge says what the link is when pointed at, and pressed it opens the same
  * with the ways to change it. A link's access is fixed when it is made, so each choice opens the
  * link dialog to make that link again with another access.
  */

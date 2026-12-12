@@ -27,6 +27,9 @@ import { AsyncResult } from "effect/reactivity";
 import { useGT, useMessages, plural, part, n } from "gt-react";
 import {
   AppWindowIcon,
+  ArrowDownIcon,
+  ArrowUpDownIcon,
+  ArrowUpIcon,
   BotIcon,
   CheckIcon,
   CircleHelpIcon,
@@ -2090,6 +2093,8 @@ const FleetScene = memo(function FleetScene({
             ))}
           </div>
         );
+        const pointsUp =
+          (layout.nodes.get(edge.to)?.y ?? 0) < (layout.nodes.get(edge.from)?.y ?? 0);
         const pill = (
           <button
             type="button"
@@ -2100,7 +2105,7 @@ const FleetScene = memo(function FleetScene({
             // On its own lane, where the layout put it.
             style={{ left: badge.x, top: badge.y, width: badge.width, height: badge.height }}
             className={cn(
-              "absolute flex cursor-pointer items-center justify-center rounded-full border border-border bg-card outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-pressed:border-primary aria-pressed:text-primary",
+              "absolute flex cursor-pointer items-center justify-center rounded-full border border-border bg-card outline-none hover:border-foreground/35 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-pressed:border-primary aria-pressed:text-primary",
               lit === null || lit.edges.has(edge.id) ? healthTone(health) : null,
               badge.onDemand && "z-10 shadow-sm/5",
               fadeName(lit !== null && !lit.edges.has(edge.id)),
@@ -2112,10 +2117,13 @@ const FleetScene = memo(function FleetScene({
             onBlur={() => setHover(null)}
             {...hoverProps(target)}
           >
-            <AccessMeter
-              access={edge.link.access}
-              className={cn(lit !== null && !lit.edges.has(edge.id) && "opacity-45")}
-            />
+            {back !== undefined ? (
+              <ArrowUpDownIcon aria-hidden className="size-3 shrink-0" />
+            ) : pointsUp ? (
+              <ArrowUpIcon aria-hidden className="size-3 shrink-0" />
+            ) : (
+              <ArrowDownIcon aria-hidden className="size-3 shrink-0" />
+            )}
           </button>
         );
         return <ForkLinkAccessMenu key={edge.id} trigger={pill} info={info} choices={choices} />;

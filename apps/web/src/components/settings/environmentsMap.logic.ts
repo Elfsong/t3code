@@ -941,7 +941,7 @@ export interface FleetRouteGeometry {
 }
 
 /**
- * Where a link's access meter sits, centred on the lane it names.
+ * Where a link's direction badge sits, centred on the lane it names.
  * `onDemand` names one with no clear place: shown only while its link is in focus.
  */
 export type FleetLinkBadge = FleetRect & { readonly onDemand: boolean };
@@ -1123,7 +1123,7 @@ const BETWEEN = { step: 14 };
  */
 const LINK_PORT = { first: 10, pitch: FLEET_LANE_PITCH, margin: 4 };
 const CORNER = 8;
-const BADGE = { width: 26, height: 20, gap: 4 };
+const BADGE = { width: 20, height: 20, gap: 4 };
 
 /** Horizontal, a vertical run at `viaX`, then horizontal again, with rounded turns. */
 function elbowPath(x0: number, y0: number, viaX: number, x1: number, y1: number): string {
@@ -1916,9 +1916,9 @@ function layoutFleetGraphAt(
     height = Math.max(height, pill.y + pill.height);
   });
 
-  // A link between environments shows its access as a meter on its own lane, as near the middle
+  // A link between environments shows its direction badge on its own lane, as near the middle
   // of the lane as a gap between two cards has room for it, where no other line crosses; with no
-  // such gap, at the middle itself. Where that is not clear of every other meter, it is shown
+  // such gap, at the middle itself. Where that is not clear of every other badge, it is shown
   // only while its link is in focus, so it never covers one that is being read.
   const runs = between.map((link) => ({
     link,
