@@ -345,6 +345,13 @@ function useFleetGraph() {
       ? [environment.environmentId]
       : [],
   );
+  const connectRouted = new Set(
+    environments
+      .filter((environment) =>
+        connectionRoutes(environment.entry).some((route) => connectionRouteKind(route) === "relay"),
+      )
+      .map((environment) => environment.environmentId),
+  );
   const access = useAtomValue(fleetAccessAtom(environmentIdsKey(sessionHosts)));
   const now = DateTime.makeUnsafe(nowMinute);
   const devices = fleetDevices(
@@ -353,13 +360,21 @@ function useFleetGraph() {
       return {
         environmentId,
         sessions: event?.type === "snapshot" ? event.payload.clientSessions : [],
+        ownConnect: connectRouted.has(environmentId),
       };
     }),
     now,
+    typeof navigator === "undefined" ? null : navigator.userAgent,
   ).map((device) => ({
     ...device,
-    // The icon says what kind of device it is, so its system is the more telling name.
-    label: device.os ?? deviceTypeLabel(device.deviceType, gt),
+    // The icon says what kind of device it is; what runs there and its system say which one.
+    // T4 fork: the desktop app is named as such, so another Mac running it is not just "macOS".
+    label: [
+      device.browser === "Electron" ? gt`Another T4 app` : device.browser,
+      device.os ?? deviceTypeLabel(device.deviceType, gt),
+    ]
+      .filter((part) => part !== null)
+      .join(" · "),
   }));
   const { machines: connect, problem: connectProblem } = useConnectMachines();
   const machines = linkableMachines({

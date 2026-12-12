@@ -23089,5 +23089,6 @@
   "96163623bd036696": "Dra dess plus till en annan maskin för att länka dem.",
   "76fe7a5e92db293a": [["hours"], " tim sedan"],
   "b6ea58668f6f63ae": [["hours"], " tim"],
-  "5a5ac20f97b68bfa": [["cards"], " GPU:er · ", ["busy"], "% användning · ", ["memory"], "% minne"]
+  "5a5ac20f97b68bfa": [["cards"], " GPU:er · ", ["busy"], "% användning · ", ["memory"], "% minne"],
+  "5627891a1f741b61": "En annan T4-app"
 }

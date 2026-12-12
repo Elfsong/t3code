@@ -23315,5 +23315,13 @@
   "96163623bd036696": "Ziehe das Plus auf eine andere Maschine, um sie zu verknüpfen.",
   "76fe7a5e92db293a": ["vor ", ["hours"], " Std."],
   "b6ea58668f6f63ae": [["hours"], " Std."],
-  "5a5ac20f97b68bfa": [["cards"], " GPUs · ", ["busy"], "% Auslastung · ", ["memory"], "% Speicher"]
+  "5a5ac20f97b68bfa": [
+    ["cards"],
+    " GPUs · ",
+    ["busy"],
+    "% Auslastung · ",
+    ["memory"],
+    "% Speicher"
+  ],
+  "5627891a1f741b61": "Andere T4-App"
 }

@@ -202,9 +202,15 @@ export function fleetDevices(
   hosts: ReadonlyArray<{
     readonly environmentId: EnvironmentId;
     readonly sessions: ReadonlyArray<AuthClientSession>;
+    /** This app has a T3 Connect route of its own to the environment. */
+    readonly ownConnect?: boolean;
   }>,
   now: DateTime.Utc,
-): Array<Omit<FleetDeviceInput, "label"> & { readonly os: string | null }> {
+  /** How this app names itself to a server: its user agent. */
+  self: string | null = null,
+): Array<
+  Omit<FleetDeviceInput, "label"> & { readonly os: string | null; readonly browser: string | null }
+> {
   const since = DateTime.subtract(now, { hours: FLEET_DEVICE_KEPT_HOURS });
   const devices = new Map<
     string,
@@ -212,6 +218,7 @@ export function fleetDevices(
       key: string;
       deviceType: AuthClientMetadataDeviceType;
       os: string | null;
+      browser: string | null;
       sessions: Map<EnvironmentId, { via: FleetSessionVia; connected: boolean }>;
     }
   >();
@@ -223,6 +230,9 @@ export function fleetDevices(
       if (!session.connected && !recent) continue;
       const via: FleetSessionVia = session.subject === "cloud-connect" ? "connect" : "paired";
       const { client: described } = session;
+      // An app with two routes to a machine is signed in twice, and only the route in use is
+      // marked as its own. Its T3 Connect sign-in is told by naming itself exactly as this app.
+      if (via === "connect" && host.ownConnect === true && described.userAgent === self) continue;
       // An SSH sign-in describes no device; once replaced, this app's own old one would
       // otherwise read as an unnamed second device.
       const undescribed = described.deviceType === "unknown" && described.os === undefined;
@@ -233,6 +243,7 @@ export function fleetDevices(
         key,
         deviceType: described.deviceType,
         os,
+        browser: described.browser ?? null,
         sessions: new Map(),
       };
       devices.set(key, device);
@@ -249,6 +260,7 @@ export function fleetDevices(
       key: device.key,
       deviceType: device.deviceType,
       os: device.os,
+      browser: device.browser,
       sessions: [...device.sessions].map(([environmentId, session]) => ({
         environmentId,
         ...session,

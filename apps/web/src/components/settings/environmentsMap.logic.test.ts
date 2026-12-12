@@ -1,4 +1,4 @@
-import { EnvironmentId, type PeerLinkSummary } from "@t3tools/contracts";
+import { type AuthClientSession, EnvironmentId, type PeerLinkSummary } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
 import { describe, expect, it } from "vite-plus/test";
 
@@ -17,6 +17,7 @@ import {
   type FleetEnvironmentInput,
   type FleetLayout,
   type FleetRect,
+  fleetDevices,
 } from "./environmentsMap.logic";
 
 const now = DateTime.makeUnsafe("2026-11-19T12:00:00.000Z");
@@ -416,5 +417,27 @@ describe("layoutFleetGraph", () => {
       "environments",
       "targets",
     ]);
+  });
+});
+
+describe("fleetDevices", () => {
+  // An app with an SSH and a T3 Connect route is signed in twice; only one sign-in is "current".
+  it("leaves out this app's own T3 Connect sign-in, and keeps another app's", () => {
+    const now = DateTime.makeUnsafe("2026-12-12T08:00:00Z");
+    const session = (subject: string, userAgent: string) =>
+      ({
+        subject,
+        current: false,
+        connected: true,
+        lastConnectedAt: now,
+        client: { deviceType: "desktop", os: "macOS", browser: "Electron", userAgent },
+      }) as unknown as AuthClientSession;
+    const devices = (sessions: ReadonlyArray<AuthClientSession>, ownConnect: boolean) =>
+      fleetDevices([{ environmentId: EnvironmentId.make("a"), sessions, ownConnect }], now, "me");
+
+    expect(devices([session("cloud-connect", "me")], true)).toEqual([]);
+    expect(devices([session("cloud-connect", "other")], true)).toHaveLength(1);
+    expect(devices([session("cloud-connect", "me")], false)).toHaveLength(1);
+    expect(devices([session("one-time-token", "me")], true)).toHaveLength(1);
   });
 });

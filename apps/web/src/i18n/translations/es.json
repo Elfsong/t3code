@@ -23240,5 +23240,6 @@
   "96163623bd036696": "Arrastra su signo más sobre otra máquina para vincularlas.",
   "76fe7a5e92db293a": ["hace ", ["hours"], " h"],
   "b6ea58668f6f63ae": [["hours"], " h"],
-  "5a5ac20f97b68bfa": [["cards"], " GPU · ", ["busy"], "% de uso · ", ["memory"], "% de memoria"]
+  "5a5ac20f97b68bfa": [["cards"], " GPU · ", ["busy"], "% de uso · ", ["memory"], "% de memoria"],
+  "5627891a1f741b61": "Otra app T4"
 }
