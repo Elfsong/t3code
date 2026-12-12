@@ -121,3 +121,14 @@ T3CODE_DESKTOP_REUSE_RESOURCE_MONITOR=1 node fork/package.mjs
 - Output lands in `release/` as `T4-v<build>.dmg` (earlier builds and leftovers in `release/old/`), signed with your Xcode "Apple Development" certificate if you have one, otherwise ad hoc (macOS then asks for the Keychain password after every install). Other Macs will block it until you right-click → Open (or run `xattr -dr com.apple.quarantine`), because it is not notarized.
 - Each run raises the number in `fork/build.json`, which names the installer and shows in Finder and Settings → About. Commit it. The app's own version stays upstream's.
 - With no `T3CODE_DESKTOP_UPDATE_REPOSITORY`, the app has no update feed.
+
+To hand a build to other people, commit and push `fork/build.json`, then publish the installer:
+
+```bash
+node fork/publish.mjs
+```
+
+It creates the GitHub release `t4-v<build>` on this repository at that commit, with the installer
+attached and the commit titles since the previous build as notes, and marks it latest, so
+`https://github.com/Elfsong/t3code/releases/latest` always offers the newest T4. The repository is
+public, and so is every release. Server releases (`v<version>`) are pre-releases and never latest.
