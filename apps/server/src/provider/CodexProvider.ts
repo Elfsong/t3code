@@ -143,6 +143,15 @@ const CODEX_CATALOG_REFRESH_POLL = "100 millis" as const;
 const CODEX_CLIENT_NAME = "T4";
 // Handshake plus account/models/skills requests can exceed the shared 10s probe budget.
 const CODEX_AUTH_PROBE_TIMEOUT_MS = 20_000;
+// Codex can wait 30 seconds for its state database before answering initialize or reporting why it exited.
+export const CODEX_STARTUP_TIMEOUT_MS = 35_000;
+export const CODEX_BACKFILL_MESSAGE =
+  "Codex was updating its local database. Refresh provider status in a minute before trying to sign in again.";
+
+export const isCodexBackfillTimeout = (error: CodexErrors.CodexAppServerError) =>
+  error._tag === "CodexAppServerProcessExitedError" &&
+  error.stderr?.includes("timed out waiting for state db backfill") === true;
+
 const CODEX_DISCOVERY_MARGIN_MS = 250;
 // `codex-cli 0.159.0`, `codex-cli 0.160.0-alpha.1` or the npm CLI's bare `0.1.4161006`.
 // Keep a prerelease suffix so compatibility stays unknown for it, as it does for `initialize`.
@@ -770,8 +779,17 @@ const probeCodexAppServerProvider = Effect.fn("probeCodexAppServerProvider")(fun
     } satisfies CodexAppServerProviderSnapshot;
   }
 
-  // Optional discovery must finish before the outer timeout can discard the account result.
-  const deadlineMs = spawnedAtMs + input.probeTimeoutMs - CODEX_DISCOVERY_MARGIN_MS;
+  // A slow initialization still needs time to list models. Don't extend optional work on fast starts.
+  const discoveryMs = resolveProviderProbeTimeoutMs(
+    "codex",
+    CODEX_AUTH_PROBE_TIMEOUT_MS,
+    input.environment,
+  );
+  const deadlineMs =
+    Math.min(
+      spawnedAtMs + input.probeTimeoutMs,
+      DateTime.toEpochMillis(yield* DateTime.now) + discoveryMs,
+    ) - CODEX_DISCOVERY_MARGIN_MS;
   const [skillsResponse, models, { config, nativeUsage, rateLimits }] = yield* Effect.all(
     [
       withCodexDiscoveryDeadline(client.request("skills/list", { cwds: [input.cwd] }), deadlineMs),
@@ -1220,7 +1238,7 @@ export const checkCodexProviderStatus = Effect.fn("checkCodexProviderStatus")(fu
 
   const probeTimeoutMs = resolveProviderProbeTimeoutMs(
     "codex",
-    CODEX_AUTH_PROBE_TIMEOUT_MS,
+    CODEX_STARTUP_TIMEOUT_MS,
     resolvedEnvironment,
   );
   const probeResult = yield* probe({
@@ -1261,12 +1279,14 @@ export const checkCodexProviderStatus = Effect.fn("checkCodexProviderStatus")(fu
         version,
         status: "error",
         auth: { status: "unknown" },
-        message: installed
-          ? `Codex app-server provider probe failed: ${error.message}.`
-          : `Could not start Codex CLI (\`${codexSettings.binaryPath}\`). Check Settings → Providers → Codex → Binary path on the server.` +
-            (codexSettings.binaryPath === "codex"
-              ? " Installing ChatGPT or Codex desktop may not add codex to PATH."
-              : " Make sure the configured executable exists and can be run."),
+        message: isCodexBackfillTimeout(error)
+          ? CODEX_BACKFILL_MESSAGE
+          : installed
+            ? `Codex app-server provider probe failed: ${error.message}.`
+            : `Could not start Codex CLI (\`${codexSettings.binaryPath}\`). Check Settings → Providers → Codex → Binary path on the server.` +
+              (codexSettings.binaryPath === "codex"
+                ? " Installing ChatGPT or Codex desktop may not add codex to PATH."
+                : " Make sure the configured executable exists and can be run."),
       },
     });
   }

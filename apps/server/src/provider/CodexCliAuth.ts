@@ -13,7 +13,12 @@ import type * as CodexClient from "effect-codex-app-server/client";
 import * as CodexErrors from "effect-codex-app-server/errors";
 import type * as CodexSchema from "effect-codex-app-server/schema";
 
-import { withCodexAppServerClient } from "./CodexProvider.ts";
+import {
+  CODEX_BACKFILL_MESSAGE,
+  CODEX_STARTUP_TIMEOUT_MS,
+  isCodexBackfillTimeout,
+  withCodexAppServerClient,
+} from "./CodexProvider.ts";
 
 const METHODS: ReadonlyArray<ProviderAuthMethod> = [
   { id: "chatgpt", name: "ChatGPT account", description: null, type: "agent" },
@@ -64,7 +69,13 @@ export const makeCodexCliAuth = Effect.fn("makeCodexCliAuth")(function* (options
       Effect.mapError((cause) =>
         isSpawnError(cause)
           ? failure(operation, "Codex is not installed. Install Codex, then sign in.", cause)
-          : failure(operation, "Could not start Codex. Try again.", cause),
+          : failure(
+              operation,
+              isCodexBackfillTimeout(cause)
+                ? CODEX_BACKFILL_MESSAGE
+                : "Could not start Codex. Try again.",
+              cause,
+            ),
       ),
     );
 
@@ -107,15 +118,28 @@ export const makeCodexCliAuth = Effect.fn("makeCodexCliAuth")(function* (options
       Queue.offer(completions, notification).pipe(Effect.asVoid),
     );
     // Only a client on this machine (server mode) can reach the CLI's localhost callback.
+    const browser = context.callbackMode === "server";
+    yield* context.setStartingMessage(
+      browser ? "Requesting a sign-in link from Codex…" : "Requesting a device code from Codex…",
+    );
     const started = yield* client
-      .request(
-        "account/login/start",
-        context.callbackMode === "server" ? { type: "chatgpt" } : { type: "chatgptDeviceCode" },
-      )
+      .request("account/login/start", browser ? { type: "chatgpt" } : { type: "chatgptDeviceCode" })
       .pipe(
         Effect.mapError((cause) =>
           loginFailure(isRequestError(cause) ? cause.errorMessage : null, cause),
         ),
+        Effect.timeoutOrElse({
+          duration: "30 seconds",
+          orElse: () =>
+            Effect.fail(
+              failure(
+                "start",
+                browser
+                  ? "Codex did not return a sign-in link in time. Try again."
+                  : "Codex did not return a device code in time. Try again.",
+              ),
+            ),
+        }),
       );
     if (started.type !== "chatgpt" && started.type !== "chatgptDeviceCode")
       return yield* failure("start", "Codex returned an unexpected sign-in response.");
@@ -191,7 +215,19 @@ export const makeCodexCliAuth = Effect.fn("makeCodexCliAuth")(function* (options
     methodId: string,
     context: ProviderAuthFlow.ProviderAuthFlowContext,
   ) {
-    const client = yield* openClient("start");
+    yield* context.setStartingMessage("Waiting for Codex to start…");
+    const client = yield* openClient("start").pipe(
+      Effect.timeoutOrElse({
+        duration: CODEX_STARTUP_TIMEOUT_MS,
+        orElse: () =>
+          Effect.fail(
+            failure(
+              "start",
+              "Codex took too long to start. Refresh provider status and try again.",
+            ),
+          ),
+      }),
+    );
     if (methodId === "apiKey") return yield* signInWithApiKey(client, context);
     return yield* signInWithChatGpt(client, context);
   });

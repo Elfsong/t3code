@@ -1,6 +1,6 @@
 // Mock `codex app-server` for Codex CLI sign-in tests. It ignores its arguments, appends each
 // request to $T3_CODEX_LOGIN_LOG, writes its PID to $T3_CODEX_LOGIN_LOG.pid, and follows
-// $T3_CODEX_LOGIN_SCENARIO: "complete" (default), "hang", "deviceCodeDisabled", "rejectApiKey".
+// $T3_CODEX_LOGIN_SCENARIO: "complete" (default), "hang", "backfill", "deviceCodeDisabled", "rejectApiKey".
 import * as NodeFS from "node:fs";
 import * as NodeReadline from "node:readline";
 
@@ -27,6 +27,13 @@ NodeReadline.createInterface({ input: process.stdin }).on("line", (line) => {
   if (id === undefined) return;
   switch (method) {
     case "initialize":
+      if (scenario === "backfill") {
+        process.stderr.write(
+          "Error: failed to initialize sqlite state runtime under /private-home: timed out waiting for state db backfill at /private-home after 30s (status: running)\n",
+          () => process.exit(1),
+        );
+        return;
+      }
       return write({
         id,
         result: {
