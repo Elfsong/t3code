@@ -19,6 +19,7 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 
 import { ThreadDetailsSection } from "./ThreadDetailsSection";
+import { useNowMinute } from "../../hooks/useNowMinute";
 import { useClientSettings } from "../../hooks/useSettings";
 import { cn } from "../../lib/utils";
 import { ScheduledRelativeLabel } from "../settings/ScheduledRelativeLabel";
@@ -42,6 +43,73 @@ const STATUS_DOT_CLASS: Record<ScheduledTask["lastRunStatus"], string> = {
   succeeded: "bg-emerald-500",
   failed: "bg-destructive",
 };
+
+/**
+ * T4 fork: how far a task is from its last run to its next, from 0 to 1. A repeating interval
+ * starts its lap one interval before the next run; anything else starts at its last run.
+ */
+function runProgress(task: ScheduledTask, nowMs: number): number | null {
+  if (!task.enabled || task.nextRunAt === null || task.blockedByPolicy !== undefined) return null;
+  const next = Date.parse(task.nextRunAt);
+  const start =
+    task.schedule.type === "interval"
+      ? next - task.schedule.everyMs
+      : Date.parse(task.lastRunAt ?? task.updatedAt);
+  if (!(next > start)) return null;
+  return Math.min(1, Math.max(0, (nowMs - start) / (next - start)));
+}
+
+const RING_RADIUS = 5.5;
+const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
+
+/** T4 fork: a ring that closes as the next run comes up. It moves once a minute, not in between. */
+function NextRunRing(props: { readonly task: ScheduledTask }) {
+  const nowMinute = useNowMinute();
+  const progress = runProgress(props.task, Date.parse(`${nowMinute}:00.000Z`));
+  if (progress === null) return null;
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 14 14"
+      data-testid="automation-next-run-ring"
+      className="size-4 shrink-0 -rotate-90"
+      fill="none"
+    >
+      <circle cx="7" cy="7" r={RING_RADIUS} strokeWidth="1.75" className="stroke-border" />
+      <circle
+        cx="7"
+        cy="7"
+        r={RING_RADIUS}
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeDasharray={`${progress * RING_LENGTH} ${RING_LENGTH}`}
+        className="stroke-primary"
+      />
+    </svg>
+  );
+}
+
+/** What the row itself says: when the task runs. When it runs next is the ring's to show. */
+function taskScheduleSummary(
+  task: ScheduledTask,
+  timestampFormat: TimestampFormat,
+  timeZone: string | undefined,
+  resolve: MessageResolver,
+) {
+  return (
+    <>
+      {scheduleLabel(task.schedule, timestampFormat, timeZone, task.nextRunAt, resolve)}
+      {task.blockedByPolicy !== undefined ? (
+        ` · ${task.blockedByPolicy}`
+      ) : task.enabled ? null : (
+        <>
+          {" · "}
+          <T context="automation state">paused</T>
+        </>
+      )}
+    </>
+  );
+}
 
 function taskScheduleLine(
   task: ScheduledTask,
@@ -197,7 +265,7 @@ export function ThreadAutomationsPanel(props: {
               />
             </span>
             <SharedTooltipTrigger
-              render={<div className="min-w-0 flex-1" />}
+              render={<div className="flex min-w-0 flex-1 items-center gap-2" />}
               label={
                 <>
                   <p className="font-medium">{task.title}</p>
@@ -208,12 +276,15 @@ export function ThreadAutomationsPanel(props: {
               }
               side="left"
             >
-              <span className="block truncate text-sm font-medium text-foreground/80">
-                {task.title}
-              </span>
-              <p className="truncate text-2xs text-muted-foreground">
-                {taskScheduleLine(task, timestampFormat, tasksQuery.data?.timeZone, m)}
-              </p>
+              <div className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-medium text-foreground/80">
+                  {task.title}
+                </span>
+                <p className="truncate text-2xs text-muted-foreground">
+                  {taskScheduleSummary(task, timestampFormat, tasksQuery.data?.timeZone, m)}
+                </p>
+              </div>
+              <NextRunRing task={task} />
             </SharedTooltipTrigger>
             <SharedTooltipTrigger
               render={
