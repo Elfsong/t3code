@@ -1,12 +1,13 @@
 import { AuthSettingsWriteScope, type EnvironmentId, type ServerConfig } from "@t3tools/contracts";
 import { useGT } from "gt-react";
 import { PlusIcon } from "lucide-react";
-import type { CSSProperties, ReactElement, SyntheticEvent } from "react";
+import type { CSSProperties, ReactElement, ReactNode, SyntheticEvent } from "react";
 
 import { useUpdateEnvironmentSettings } from "~/hooks/useSettings";
 import { cn } from "~/lib/utils";
 import { useEnvironmentScope } from "~/state/session";
-import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
+import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from "../ui/menu";
+import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { toastManager } from "../ui/toast";
 import { EnvironmentIconChoices } from "./EnvironmentIconPicker";
 
@@ -106,14 +107,18 @@ export function ForkLinkOffHandle(control: MapControlProps) {
 }
 
 /**
- * T4 fork: the access named on a link is the way to change it. A link's access is fixed when it
- * is made, so each choice opens the link dialog to make that link again with another access.
+ * T4 fork: a link's meter says what the link is when pointed at, and pressed it opens the same
+ * with the ways to change it. A link's access is fixed when it is made, so each choice opens the
+ * link dialog to make that link again with another access.
  */
 export function ForkLinkAccessMenu({
   trigger,
+  info,
   choices,
 }: {
   readonly trigger: ReactElement;
+  /** Both ways of the link: who reaches whom, with what access, and how it is doing. */
+  readonly info: ReactNode;
   readonly choices: ReadonlyArray<{
     readonly key: string;
     readonly label: string;
@@ -124,7 +129,9 @@ export function ForkLinkAccessMenu({
   const keepFromMap = (event: SyntheticEvent) => {
     if (!(event.target as Element).closest("[data-fleet-item]")) event.stopPropagation();
   };
-  if (choices.length === 0) return trigger;
+  if (choices.length === 0) {
+    return <SharedTooltipTrigger render={trigger} label={info} side="right" />;
+  }
   return (
     <div
       className="contents"
@@ -133,8 +140,10 @@ export function ForkLinkAccessMenu({
       onKeyDown={keepFromMap}
     >
       <Menu>
-        <MenuTrigger render={trigger} />
-        <MenuPopup align="start">
+        <SharedTooltipTrigger render={<MenuTrigger render={trigger} />} label={info} side="right" />
+        <MenuPopup align="start" side="right">
+          <div className="px-2 py-1.5">{info}</div>
+          <MenuSeparator />
           {choices.map((choice) => (
             <MenuItem key={choice.key} onClick={choice.onPick}>
               {choice.label}

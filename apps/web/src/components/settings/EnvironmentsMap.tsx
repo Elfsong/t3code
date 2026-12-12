@@ -27,7 +27,6 @@ import { AsyncResult } from "effect/reactivity";
 import { useGT, useMessages, plural, part, n } from "gt-react";
 import {
   AppWindowIcon,
-  ArrowUpDownIcon,
   BotIcon,
   CheckIcon,
   CircleHelpIcon,
@@ -2075,6 +2074,22 @@ const FleetScene = memo(function FleetScene({
             label: gt`What agents on ${{ source: labelOf(each.from) }} may do on ${{ target: labelOf(each.to) }}: ${{ access: m(accessConfig[each.link.access].label) }}. Change…`,
             onPick: () => onRelink(each.from, each.to),
           }));
+        const info = (
+          <div className="flex max-w-64 flex-col gap-2 text-left text-xs">
+            {[edge, ...(back === undefined ? [] : [back])].map((each) => (
+              <div key={each.id} className="flex flex-col gap-0.5">
+                <span className="font-medium">
+                  {labelOf(each.from)} → {labelOf(each.to)}
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <AccessMeter access={each.link.access} />
+                  {m(accessConfig[each.link.access].label)} · {healthLabel(each.health, gt)}
+                </span>
+                <span className="opacity-70">{m(accessConfig[each.link.access].description)}</span>
+              </div>
+            ))}
+          </div>
+        );
         const pill = (
           <button
             type="button"
@@ -2082,15 +2097,10 @@ const FleetScene = memo(function FleetScene({
             tabIndex={-1}
             aria-pressed={isSelected("edge", edge.id)}
             aria-label={linkName(edge, back, labelOf, gt, m)}
-            // Upright on its own lane, centred where the layout put it.
-            style={{
-              left: badge.x,
-              top: badge.y + badge.height / 2,
-              width: badge.width,
-              maxHeight: badge.height,
-            }}
+            // On its own lane, where the layout put it.
+            style={{ left: badge.x, top: badge.y, width: badge.width, height: badge.height }}
             className={cn(
-              "absolute flex -translate-y-1/2 cursor-pointer flex-col items-center gap-1.5 overflow-hidden rounded-full border border-border bg-card py-2 text-2xs leading-none outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-pressed:border-primary aria-pressed:text-primary",
+              "absolute flex cursor-pointer items-center justify-center rounded-full border border-border bg-card outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-pressed:border-primary aria-pressed:text-primary",
               lit === null || lit.edges.has(edge.id) ? healthTone(health) : null,
               badge.onDemand && "z-10 shadow-sm/5",
               fadeName(lit !== null && !lit.edges.has(edge.id)),
@@ -2102,19 +2112,13 @@ const FleetScene = memo(function FleetScene({
             onBlur={() => setHover(null)}
             {...hoverProps(target)}
           >
-            {back === undefined ? null : (
-              <ArrowUpDownIcon aria-hidden className="size-3 shrink-0" />
-            )}
             <AccessMeter
               access={edge.link.access}
               className={cn(lit !== null && !lit.edges.has(edge.id) && "opacity-45")}
             />
-            <span className="whitespace-nowrap [writing-mode:vertical-rl]">
-              {m(accessConfig[edge.link.access].label)}
-            </span>
           </button>
         );
-        return <ForkLinkAccessMenu key={edge.id} trigger={pill} choices={choices} />;
+        return <ForkLinkAccessMenu key={edge.id} trigger={pill} info={info} choices={choices} />;
       })}
       {stacks.map((stack) => {
         const geometry = layout.stacks.get(stack.id);
