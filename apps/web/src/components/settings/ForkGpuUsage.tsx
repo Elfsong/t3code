@@ -143,14 +143,15 @@ function Legend() {
   );
 }
 
-function Now(props: { readonly lines: UsageLines }) {
+function Now(props: { readonly lines: UsageLines; readonly memory?: string }) {
   const busy = props.lines.busy.at(-1)?.value;
   const memory = props.lines.memory.at(-1)?.value;
   if (busy === undefined || memory === undefined) return null;
   return (
-    <span className="flex items-center gap-2 text-xs tabular-nums">
-      <span className={BUSY_CLASS}>{Math.round(busy)}%</span>
-      <span className={MEMORY_CLASS}>{Math.round(memory)}%</span>
+    <span className="flex shrink-0 items-baseline gap-2 text-xs tabular-nums">
+      <span className={cn("font-medium", BUSY_CLASS)}>{Math.round(busy)}%</span>
+      <span className={cn("font-medium", MEMORY_CLASS)}>{Math.round(memory)}%</span>
+      {props.memory ? <span className="text-muted-foreground">{props.memory}</span> : null}
     </span>
   );
 }
@@ -169,6 +170,7 @@ function MachineUsage(props: {
   readonly usage: DesktopSshGpuUsage;
   readonly window: ChartWindow;
   readonly minutes: GpuUsageRangeMinutes;
+  readonly wide: boolean;
 }) {
   const gt = useGT();
   const { usage } = props;
@@ -177,50 +179,59 @@ function MachineUsage(props: {
   const usedMb = latest?.readings.reduce((sum, reading) => sum + reading.memoryUsedMb, 0) ?? 0;
   const totalMb = usage.devices.reduce((sum, device) => sum + device.memoryTotalMb, 0);
   return (
-    <div data-testid="gpu-usage-machine" className="flex flex-col gap-2 px-4 py-3">
-      <div className="flex min-w-0 items-baseline gap-2">
-        <span className="min-w-0 truncate text-sm font-medium">{props.label}</span>
-        <span className="min-w-0 truncate text-xs text-muted-foreground">
-          {deviceSummary(usage)}
-        </span>
-        <span className="ml-auto shrink-0 text-xs text-muted-foreground tabular-nums">
-          {gigabytes(usedMb)} / {gigabytes(totalMb)} GB
-        </span>
-        <Now lines={overall} />
+    <li
+      data-testid="gpu-usage-machine"
+      className={cn(
+        "flex min-w-0 flex-col gap-2 rounded-lg border border-border/60 p-3",
+        props.wide && "@2xl:col-span-2",
+      )}
+    >
+      <div className="flex min-w-0 items-start gap-3">
+        <div className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-sm font-medium">{props.label}</span>
+          <span className="truncate text-xs text-muted-foreground">{deviceSummary(usage)}</span>
+        </div>
+        <Now lines={overall} memory={`${gigabytes(usedMb)} / ${gigabytes(totalMb)} GB`} />
       </div>
       <UsageChart
         lines={overall}
         window={props.window}
-        height={64}
+        height={56}
         label={gt`GPU usage of ${{ machine: props.label }}`}
       />
       <TimeAxis minutes={props.minutes} />
-      <ul className="m-0 grid list-none grid-cols-2 gap-x-4 gap-y-2 p-0 lg:grid-cols-4">
-        {usage.devices.map((device, position) => {
-          const lines = deviceUsageLines(usage, position);
-          const reading = latest?.readings[position];
-          return (
-            <li key={device.index} className="flex min-w-0 flex-col gap-1">
-              <span className="flex items-baseline gap-1.5 text-2xs text-muted-foreground">
-                <span className="font-medium text-foreground">GPU {device.index}</span>
-                <span className="ml-auto tabular-nums">
-                  {gigabytes(reading?.memoryUsedMb ?? 0)} / {gigabytes(device.memoryTotalMb)} GB
+      {/* One card's lines are the machine's own, so they are not drawn twice. */}
+      {usage.devices.length > 1 ? (
+        <ul className="m-0 grid list-none grid-cols-2 gap-x-4 gap-y-3 border-t border-border/50 p-0 pt-3 @2xl:grid-cols-4">
+          {usage.devices.map((device, position) => {
+            const lines = deviceUsageLines(usage, position);
+            const reading = latest?.readings[position];
+            const usedShare =
+              device.memoryTotalMb > 0
+                ? ((reading?.memoryUsedMb ?? 0) / device.memoryTotalMb) * 100
+                : 0;
+            return (
+              <li key={device.index} className="flex min-w-0 flex-col gap-1">
+                <span className="flex items-baseline gap-1.5 text-2xs tabular-nums">
+                  <span className="mr-auto font-medium">GPU {device.index}</span>
+                  <span className={BUSY_CLASS}>{Math.round(reading?.utilization ?? 0)}%</span>
+                  <span className={MEMORY_CLASS}>{Math.round(usedShare)}%</span>
+                  <span className="truncate text-muted-foreground">
+                    {gigabytes(reading?.memoryUsedMb ?? 0)} / {gigabytes(device.memoryTotalMb)} GB
+                  </span>
                 </span>
-                <span className={cn("tabular-nums", BUSY_CLASS)}>
-                  {Math.round(reading?.utilization ?? 0)}%
-                </span>
-              </span>
-              <UsageChart
-                lines={lines}
-                window={props.window}
-                height={32}
-                label={gt`Usage of GPU ${{ index: device.index }} of ${{ machine: props.label }}`}
-              />
-            </li>
-          );
-        })}
-      </ul>
-    </div>
+                <UsageChart
+                  lines={lines}
+                  window={props.window}
+                  height={32}
+                  label={gt`Usage of GPU ${{ index: device.index }} of ${{ machine: props.label }}`}
+                />
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+    </li>
   );
 }
 
@@ -292,6 +303,13 @@ export function ForkGpuUsageSection(props: {
   const since = window_.from - (window_.to - window_.from) * 0.05 - 60_000;
   const drawn = shown.map((machine) => ({ ...machine, usage: usageSince(machine.usage, since) }));
   const fleet = fleetUsageLines(drawn.map((machine) => machine.usage));
+  // Small machines sit two to a row; one left alone at the end of a run takes the row.
+  const wide = drawn.map((machine, index) => {
+    if (machine.usage.devices.length > 1) return true;
+    let before = 0;
+    while (index - before > 0 && drawn[index - before - 1]?.usage.devices.length === 1) before += 1;
+    return before % 2 === 0 && drawn[index + 1]?.usage.devices.length !== 1;
+  });
   const cards = shown.reduce((sum, machine) => sum + machine.usage.devices.length, 0);
   return (
     <FoldedSettingsSection
@@ -316,40 +334,47 @@ export function ForkGpuUsageSection(props: {
         </ToggleGroup>
       }
     >
-      <div className="flex justify-end px-4 pt-2">
-        <Legend />
-      </div>
-      {shown.length > 1 ? (
-        <div data-testid="gpu-usage-fleet" className="flex flex-col gap-2 px-4 py-3">
-          <div className="flex items-baseline gap-2">
-            <span className="text-sm font-medium">
-              <T>All machines</T>
-            </span>
-            <span className="text-xs text-muted-foreground">
-              {gt`${{ cards }} GPUs on ${{ machines: shown.length }} machines`}
-            </span>
-            <span className="ml-auto">
-              <Now lines={fleet} />
-            </span>
+      <div className="@container flex flex-col gap-3 px-4 py-3">
+        {shown.length > 1 ? (
+          <div data-testid="gpu-usage-fleet" className="flex flex-col gap-2">
+            <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span className="text-sm font-medium">
+                <T>All machines</T>
+              </span>
+              <span className="text-xs text-muted-foreground">
+                {gt`${{ cards }} GPUs on ${{ machines: shown.length }} machines`}
+              </span>
+              <span className="ml-auto flex items-baseline gap-3">
+                <Legend />
+                <Now lines={fleet} />
+              </span>
+            </div>
+            <UsageChart
+              lines={fleet}
+              window={window_}
+              height={72}
+              label={gt`GPU usage of all machines`}
+            />
+            <TimeAxis minutes={minutes} />
           </div>
-          <UsageChart
-            lines={fleet}
-            window={window_}
-            height={64}
-            label={gt`GPU usage of all machines`}
-          />
-          <TimeAxis minutes={minutes} />
-        </div>
-      ) : null}
-      {drawn.map((machine) => (
-        <MachineUsage
-          key={machine.key}
-          label={machine.label}
-          usage={machine.usage}
-          window={window_}
-          minutes={minutes}
-        />
-      ))}
+        ) : (
+          <div className="flex justify-end">
+            <Legend />
+          </div>
+        )}
+        <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 @2xl:grid-cols-2">
+          {drawn.map((machine, index) => (
+            <MachineUsage
+              key={machine.key}
+              label={machine.label}
+              usage={machine.usage}
+              window={window_}
+              minutes={minutes}
+              wide={wide[index] === true}
+            />
+          ))}
+        </ul>
+      </div>
     </FoldedSettingsSection>
   );
 }
