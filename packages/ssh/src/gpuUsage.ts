@@ -14,7 +14,7 @@ import type { ChildProcessSpawner } from "effect/process";
 import { runSshCommand, shellSingleQuote, targetConnectionKey } from "./command.ts";
 
 export const GPU_USAGE_INTERVAL_SECONDS = 5;
-/** One hour of samples per machine. */
+/** A day of samples per machine. */
 export const GPU_USAGE_KEPT_SAMPLES = 17_280;
 // A session's output is held until it ends, so a session is kept short enough to stay small.
 const SESSION_SECONDS = 1_800;
@@ -22,12 +22,26 @@ const SESSION_SECONDS = 1_800;
 const WATCHED_FOR_MS = 24 * 60 * 60_000;
 const RETRY_AFTER_MS = 30_000;
 
-// A machine can carry `nvidia-smi` and no GPU, so it is asked once before the loop.
-const USAGE_SCRIPT = `nvidia-smi -L </dev/null 2>/dev/null | grep -q . || { echo t4-gpu=none; exit 0; }
+// A machine that said it has no GPU is asked again this often: a worker is listed before its
+// cards are up, and would otherwise stay out for as long as the app runs.
+const NONE_RETRY_AFTER_MS = 5 * 60_000;
+
+// A machine can carry `nvidia-smi` and no GPU, so it is asked once before the loop. Some images
+// link `libnvidia-ml.so.1` to a library of another driver than the one loaded; `nvidia-smi` then
+// finds none, and is handed the one that matches the loaded driver instead.
+const USAGE_SCRIPT = `smi() { nvidia-smi "$@" </dev/null 2>/dev/null; }
+if ! smi -L | grep -q '^GPU'; then
+  loaded=$(awk '/NVRM/ { for (i = 1; i <= NF; i++) if ($i ~ /^[0-9]+[.][0-9.]*[0-9]$/) { print $i; exit } }' /proc/driver/nvidia/version 2>/dev/null)
+  lib=$(ls /usr/lib/x86_64-linux-gnu/libnvidia-ml.so."$loaded" /usr/lib64/libnvidia-ml.so."$loaded" /usr/lib/aarch64-linux-gnu/libnvidia-ml.so."$loaded" 2>/dev/null | head -n 1)
+  if [ -n "$loaded" ] && [ -n "$lib" ]; then
+    smi() { LD_PRELOAD="$lib" nvidia-smi "$@" </dev/null 2>/dev/null; }
+  fi
+  smi -L | grep -q '^GPU' || { echo t4-gpu=none; exit 0; }
+fi
 end=$(( $(date +%s) + ${SESSION_SECONDS} ))
 while [ "$(date +%s)" -lt "$end" ]; do
   printf 't4-at=%s\\n' "$(date +%s)"
-  nvidia-smi --query-gpu=index,name,utilization.gpu,memory.used,memory.total --format=csv,noheader,nounits </dev/null 2>/dev/null
+  smi --query-gpu=index,name,utilization.gpu,memory.used,memory.total --format=csv,noheader,nounits
   echo t4-end
   sleep ${GPU_USAGE_INTERVAL_SECONDS}
 done`;
@@ -116,10 +130,7 @@ export const makeGpuUsageReader = Effect.gen(function* () {
     target: DesktopSshEnvironmentTarget,
     monitor: Monitor,
   ) {
-    while (
-      monitor.available !== false &&
-      (yield* Clock.currentTimeMillis) - monitor.askedAt < WATCHED_FOR_MS
-    ) {
+    while ((yield* Clock.currentTimeMillis) - monitor.askedAt < WATCHED_FOR_MS) {
       const live = { stdout: "", stderr: "" };
       monitor.live = live;
       const startedAt = yield* Clock.currentTimeMillis;
@@ -135,11 +146,13 @@ export const makeGpuUsageReader = Effect.gen(function* () {
       if (session.devices.length > 0) monitor.devices = session.devices;
       monitor.available = session.available ?? monitor.available;
       // A session that ended at once could not reach the machine.
-      if ((yield* Clock.currentTimeMillis) - startedAt < RETRY_AFTER_MS) {
+      if (session.available === false) {
+        yield* Effect.sleep(NONE_RETRY_AFTER_MS);
+      } else if ((yield* Clock.currentTimeMillis) - startedAt < RETRY_AFTER_MS) {
         yield* Effect.sleep(RETRY_AFTER_MS);
       }
     }
-    if (monitor.available !== false) monitors.delete(key);
+    monitors.delete(key);
   });
 
   return Effect.fn("ssh/gpuUsage.read")(function* (
