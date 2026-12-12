@@ -123,30 +123,54 @@ interface UsageBox {
   readonly height: number;
 }
 
-/** The points inside the box as runs of joined readings, in box coordinates. */
-function usageRuns(
-  points: ReadonlyArray<UsagePoint>,
-  box: UsageBox,
-): ReadonlyArray<ReadonlyArray<readonly [x: string, y: string]>> {
+type Run = ReadonlyArray<readonly [x: number, y: number]>;
+
+// Usage jumps from one reading to the next; each point is drawn as the mean of itself and its
+// two neighbours on either side, which keeps a spike visible and takes the teeth out of the line.
+const SMOOTHED_OVER = 2;
+
+/** The points inside the box as runs of joined readings, smoothed, in box coordinates. */
+function usageRuns(points: ReadonlyArray<UsagePoint>, box: UsageBox): ReadonlyArray<Run> {
   const span = box.to - box.from;
   if (span <= 0) return [];
-  const runs: Array<Array<readonly [string, string]>> = [];
+  const runs: Array<Array<UsagePoint>> = [];
   let previousAt: number | null = null;
   for (const point of points) {
     if (point.at < box.from - GAP_MS || point.at > box.to) continue;
-    const x = (((point.at - box.from) / span) * box.width).toFixed(1);
-    const y = (LINE_INSET + (1 - point.value / 100) * (box.height - 2 * LINE_INSET)).toFixed(1);
-    if (previousAt !== null && point.at - previousAt <= GAP_MS) runs.at(-1)!.push([x, y]);
-    else runs.push([[x, y]]);
+    if (previousAt !== null && point.at - previousAt <= GAP_MS) runs.at(-1)!.push(point);
+    else runs.push([point]);
     previousAt = point.at;
   }
-  return runs;
+  return runs.map((run) =>
+    run.map((point, index) => {
+      const near = run.slice(Math.max(0, index - SMOOTHED_OVER), index + SMOOTHED_OVER + 1);
+      const value = near.reduce((sum, each) => sum + each.value, 0) / near.length;
+      return [
+        ((point.at - box.from) / span) * box.width,
+        LINE_INSET + (1 - value / 100) * (box.height - 2 * LINE_INSET),
+      ] as const;
+    }),
+  );
+}
+
+const at = (x: number, y: number) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+
+/** A run as one curve: it bends at each point toward the next, so it never overshoots a value. */
+function curve(run: Run): string {
+  let path = "";
+  for (let index = 1; index < run.length - 1; index += 1) {
+    const [x, y] = run[index]!;
+    const [nextX, nextY] = run[index + 1]!;
+    path += `Q${at(x, y)} ${at((x + nextX) / 2, (y + nextY) / 2)}`;
+  }
+  const last = run.at(-1)!;
+  return run.length > 1 ? `${path}L${at(last[0], last[1])}` : path;
 }
 
 /** The line as an SVG path in a `width` by `height` box, newest at the right edge. */
 export function usagePath(points: ReadonlyArray<UsagePoint>, box: UsageBox): string {
   return usageRuns(points, box)
-    .map((run) => run.map(([x, y], index) => `${index === 0 ? "M" : "L"}${x} ${y}`).join(""))
+    .map((run) => `M${at(run[0]![0], run[0]![1])}${curve(run)}`)
     .join("");
 }
 
@@ -156,7 +180,7 @@ export function usageAreaPath(points: ReadonlyArray<UsagePoint>, box: UsageBox):
     .filter((run) => run.length > 1)
     .map(
       (run) =>
-        `M${run[0]![0]} ${box.height}${run.map(([x, y]) => `L${x} ${y}`).join("")}L${run.at(-1)![0]} ${box.height}Z`,
+        `M${at(run[0]![0], box.height)}L${at(run[0]![0], run[0]![1])}${curve(run)}L${at(run.at(-1)![0], box.height)}Z`,
     )
     .join("");
 }

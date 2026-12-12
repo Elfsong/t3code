@@ -23,8 +23,9 @@ import {
 import { SettingsSection } from "./settingsLayout";
 
 const CHART_WIDTH = 600;
-const BUSY_CLASS = "text-info";
-const MEMORY_CLASS = "text-success";
+// One ink: utilization is the solid line, memory the dashed grey one.
+const BUSY_CLASS = "text-foreground";
+const MEMORY_CLASS = "text-muted-foreground";
 
 interface ChartWindow {
   readonly from: number;
@@ -51,8 +52,8 @@ function UsageChart(props: {
     >
       <defs>
         <linearGradient id={fillId} x1="0" x2="0" y1="0" y2="1" className={BUSY_CLASS}>
-          <stop offset="0%" stopColor="currentColor" stopOpacity={0.28} />
-          <stop offset="100%" stopColor="currentColor" stopOpacity={0.02} />
+          <stop offset="0%" stopColor="currentColor" stopOpacity={0.14} />
+          <stop offset="100%" stopColor="currentColor" stopOpacity={0} />
         </linearGradient>
       </defs>
       {[0.25, 0.5, 0.75].map((share) => (
@@ -86,7 +87,7 @@ function UsageChart(props: {
         stroke="currentColor"
         strokeWidth={1.25}
         strokeLinejoin="round"
-        strokeLinecap="round"
+        strokeDasharray="4 3"
         className={MEMORY_CLASS}
       />
     </svg>
@@ -113,7 +114,10 @@ function Legend() {
         <T>Utilization</T>
       </span>
       <span className="flex items-center gap-1">
-        <span aria-hidden className={cn("h-0.5 w-3 rounded-full bg-current", MEMORY_CLASS)} />
+        <span
+          aria-hidden
+          className={cn("w-3 border-t-2 border-dashed border-current", MEMORY_CLASS)}
+        />
         <T>Memory</T>
       </span>
     </span>

@@ -79,15 +79,17 @@ describe("GPU usage lines", () => {
     expect(merged.devices).toHaveLength(1);
   });
 
-  it("does not join readings across a stretch with none", () => {
+  it("does not join readings across a stretch with none, and smooths what it joins", () => {
     const path = usagePath(
       [
         { at: 0, value: 0 },
         { at: 5_000, value: 100 },
+        { at: 10_000, value: 50 },
         { at: 100_000, value: 50 },
       ],
       { from: 0, to: 100_000, width: 100, height: 10 },
     );
-    expect(path).toBe("M0.0 8.0L5.0 2.0M100.0 5.0");
+    // Each of the first three is the mean of all three: 50, drawn at half height.
+    expect(path).toBe("M0.0 5.0Q5.0 5.0 7.5 5.0L10.0 5.0M100.0 5.0");
   });
 });
