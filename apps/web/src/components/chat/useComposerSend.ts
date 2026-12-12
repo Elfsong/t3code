@@ -3,7 +3,8 @@ import { msg } from "gt-react";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { m } from "~/i18n/messages";
 import { isClearComposerCommand, parseSideChatCommand } from "@t3tools/shared/composerTrigger";
-import { buildSwarmMessage, parseSwarmCommand } from "@t3tools/shared/swarm";
+import { useRightPanelStore } from "~/rightPanelStore";
+import { buildSwarmMessage, isSwarmBoardCommand, parseSwarmCommand } from "@t3tools/shared/swarm";
 import { readWorktreeBaseBranch } from "../../worktreeRepositoryChoiceStore";
 import { armFreshSession, disarmFreshSession, readFreshSessionArm } from "./freshSessionArms";
 import {
@@ -850,6 +851,29 @@ export function useComposerSend(input: ComposerSendInput) {
           ),
         }),
       );
+      return;
+    }
+    if (swarmCommand && isSwarmBoardCommand(swarmCommand) && !isServerThread) {
+      toastManager.add(
+        stackedThreadToast({
+          type: "warning",
+          title: m(msg("No swarm in this thread yet")),
+          description: m(msg("Start one with /swarm and a task.")),
+        }),
+      );
+      return;
+    }
+    if (swarmCommand) {
+      useRightPanelStore
+        .getState()
+        .open(scopeThreadRef(activeThread.environmentId, activeThread.id), "subagents");
+    }
+    if (swarmCommand && isSwarmBoardCommand(swarmCommand)) {
+      clearComposerDraftContent(composerDraftTarget);
+      if (currentRouteThreadKeyRef.current === routeThreadKey) {
+        promptRef.current = "";
+        composerRef.current?.resetCursorState();
+      }
       return;
     }
     const draftPrompt = directAnnotation

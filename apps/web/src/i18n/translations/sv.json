@@ -23051,5 +23051,12 @@
   "bac478fd281eeb97": "Den här anslutningen får inte slå på T3 Connect. Ta bort miljön och lägg till den igen, eller kör `t3 connect link` på maskinen.",
   "c3af789e35782b00": "På, men andra enheter når inte den här maskinen än.",
   "e9924cf58b9565cf": "På: dina andra enheter når den här maskinen och får dess aviseringar.",
-  "6f47681771e39568": "Av: den här maskinen använder ingen av ditt kontos tunnlar."
+  "6f47681771e39568": "Av: den här maskinen använder ingen av ditt kontos tunnlar.",
+  "67070a8be3774058": "Inget har publicerats än. Medlemmar skriver här det de andra behöver veta.",
+  "1435ad11b1e8a56b": "Swarm",
+  "77778bad196b035f": "Medlemmar",
+  "17066f21a694a95e": "Koordinatorn har inte startat några medlemmar än.",
+  "55d137a1c8f3c496": "Det finns ingen swarm i den här tråden än",
+  "3bdf308cad06ac5b": "Starta en med /swarm och en uppgift.",
+  "879e4616c9c496c7": "Swarm"
 }

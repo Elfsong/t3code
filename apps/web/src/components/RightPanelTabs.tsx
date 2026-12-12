@@ -195,6 +195,8 @@ export interface RightPanelTabsProps {
   deviceAvailable: boolean;
   subagentsAvailable?: boolean;
   subagentsStatus?: "approval" | "user_input" | "running" | null | undefined;
+  /** The thread started a swarm: its Subagents tab is the swarm. */
+  subagentsSwarm?: boolean | undefined;
   sideChatAvailable?: boolean;
   /** Overrides the default reason while side chats are available but cannot start. */
   sideChatDisabledReason?: string | null;
@@ -654,6 +656,7 @@ function surfaceTitle(
   sessions: Readonly<Record<string, PreviewSessionSnapshot>>,
   terminalLabelsById: ReadonlyMap<string, string>,
   resolve: MessageResolver = m,
+  swarm = false,
 ): string {
   switch (surface.kind) {
     case "diff":
@@ -674,7 +677,7 @@ function surfaceTitle(
     case "pull-requests":
       return resolve(msg("Linked items"));
     case "subagents":
-      return resolve(msg("Subagents"));
+      return swarm ? resolve(msg("Swarm")) : resolve(msg("Subagents"));
     case "issue":
       // A git host numbers its issues; a tracker with keys of its own, such as Linear, names them.
       return /^\d+$/.test(surface.key) ? `#${surface.key}` : surface.key;
@@ -748,6 +751,8 @@ function SurfaceIcon({
   environmentId: EnvironmentId | null;
   pullRequestStatusSeed: PullRequestTabStatusSeed | undefined;
   subagentsStatus?: "approval" | "user_input" | "running" | null | undefined;
+  /** The thread started a swarm: its Subagents tab is the swarm. */
+  subagentsSwarm?: boolean | undefined;
 }) {
   switch (surface.kind) {
     case "preview":
@@ -1078,6 +1083,8 @@ function RightPanelTab(
     environmentId: EnvironmentId | null;
     pullRequestStatusSeed: PullRequestTabStatusSeed | undefined;
     subagentsStatus?: "approval" | "user_input" | "running" | null | undefined;
+    /** The thread started a swarm: its Subagents tab is the swarm. */
+    subagentsSwarm?: boolean | undefined;
     renaming: boolean;
     canRename: boolean;
     ownsDesktopTitleBar: boolean;
@@ -1705,6 +1712,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
                 props.previewSessions,
                 props.terminalLabelsById,
                 messages,
+                props.subagentsSwarm,
               ),
             }}`
           : gt`Workspace panel`
@@ -1782,6 +1790,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
                         props.previewSessions,
                         props.terminalLabelsById,
                         messages,
+                        props.subagentsSwarm,
                       )}
                       audio={tabAudioState(
                         previewTabId ? (props.desktopByTabId[previewTabId] ?? null) : null,

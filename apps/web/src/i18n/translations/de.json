@@ -23277,5 +23277,12 @@
   "bac478fd281eeb97": "Diese Verbindung darf T3 Connect nicht einschalten. Entferne diese Umgebung und füge sie erneut hinzu, oder führe `t3 connect link` auf dem Rechner aus.",
   "c3af789e35782b00": "Ein, aber andere Geräte erreichen diesen Rechner noch nicht.",
   "e9924cf58b9565cf": "Ein: Deine anderen Geräte erreichen diesen Rechner und erhalten seine Benachrichtigungen.",
-  "6f47681771e39568": "Aus: Dieser Rechner belegt keinen Tunnel deines Kontos."
+  "6f47681771e39568": "Aus: Dieser Rechner belegt keinen Tunnel deines Kontos.",
+  "67070a8be3774058": "Noch keine Beiträge. Mitglieder schreiben hier, was die anderen wissen müssen.",
+  "1435ad11b1e8a56b": "Swarm",
+  "77778bad196b035f": "Mitglieder",
+  "17066f21a694a95e": "Der Koordinator hat noch keine Mitglieder gestartet.",
+  "55d137a1c8f3c496": "In diesem Thread gibt es noch keinen Swarm",
+  "3bdf308cad06ac5b": "Starte einen mit /swarm und einer Aufgabe.",
+  "879e4616c9c496c7": "Swarm"
 }

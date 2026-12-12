@@ -38,6 +38,7 @@ import {
   ChevronDownIcon,
   GitBranchIcon,
   GitForkIcon,
+  NetworkIcon,
   SquareIcon,
 } from "lucide-react";
 import { createContext, Fragment, use, useState, type ReactNode } from "react";
@@ -78,6 +79,8 @@ import { toastManager } from "../ui/toast";
 import { Tooltip, TooltipPopup, TooltipProvider, TooltipTrigger } from "../ui/tooltip";
 import { AgentElapsed } from "./AgentElapsed";
 import { SubagentTooltipContent } from "./SubagentTooltipContent";
+import { swarmTaskOfMessages } from "@t3tools/shared/swarm";
+
 import { SwarmBoardSection } from "./SwarmBoardSection";
 import { phaseElapsed } from "./ThreadLineageWorkflowRow";
 import { ThreadRelationshipIcon, threadRelationshipStatusLabel } from "./ThreadRelationshipIcon";
@@ -819,6 +822,21 @@ function SubagentRowItem(props: {
   );
 }
 
+function SwarmHeader({ task }: { readonly task: string }) {
+  return (
+    <header
+      data-testid="swarm-header"
+      className="flex shrink-0 flex-col gap-1 border-b border-border/60 px-2.5 py-2"
+    >
+      <span className="flex items-center gap-1.5 text-xs font-medium text-foreground">
+        <NetworkIcon aria-hidden className="size-3.5 text-muted-foreground" />
+        <T>Swarm</T>
+      </span>
+      <p className="m-0 line-clamp-3 text-xs break-words text-muted-foreground">{task}</p>
+    </header>
+  );
+}
+
 export function ThreadSubagentsPanel({ threadRef }: { readonly threadRef: ScopedThreadRef }) {
   const configs = useServerConfigs();
   if (configs.get(threadRef.environmentId) === undefined) return null;
@@ -888,7 +906,9 @@ function EnabledThreadSubagentsPanel({ threadRef }: { readonly threadRef: Scoped
     }
   };
 
-  if (overview.rows.length === 0) {
+  const swarmTask = swarmTaskOfMessages(projection?.messages);
+
+  if (overview.rows.length === 0 && swarmTask === null) {
     const loadingEmpty =
       familyReadState === "pending" ||
       (familyReadState !== "failed" &&
@@ -953,8 +973,20 @@ function EnabledThreadSubagentsPanel({ threadRef }: { readonly threadRef: Scoped
         }}
       >
         <div data-testid="thread-subagents-panel" className="flex h-full min-h-0 flex-col">
+          {swarmTask === null ? null : <SwarmHeader task={swarmTask} />}
           <ScrollArea scrollFade className="min-h-0 flex-1">
             <div className="flex flex-col p-1.5">
+              {swarmTask === null ? null : (
+                <h3 className="m-0 flex items-center justify-between px-1 pt-0.5 pb-1 text-2xs font-medium text-muted-foreground">
+                  <T>Members</T>
+                  <span className="tabular-nums">{overview.totalCount}</span>
+                </h3>
+              )}
+              {overview.rows.length === 0 ? (
+                <p className="m-0 px-1 py-2 text-xs text-muted-foreground">
+                  <T>The coordinator has not started any members yet.</T>
+                </p>
+              ) : null}
               <ul aria-label={gt`Subagents`} className="m-0 flex list-none flex-col p-0">
                 {overview.rows.map((row) => (
                   <SubagentRowItem key={row.key} row={row} />
@@ -977,21 +1009,23 @@ function EnabledThreadSubagentsPanel({ threadRef }: { readonly threadRef: Scoped
             </div>
           </ScrollArea>
 
-          <SwarmBoardSection threadRef={threadRef} />
+          <SwarmBoardSection threadRef={threadRef} swarm={swarmTask !== null} />
 
-          <footer className="flex items-center justify-between border-t border-border/60 px-2.5 py-1.5 text-2xs text-muted-foreground">
-            <span className="min-w-0 truncate tabular-nums">
-              {summarizeSubagentStatuses(overview.statuses, m)}
-              {" · "}
-              {gt`${plural(
-                { count: overview.totalCount },
-                {
-                  one: part`${{ count: overview.totalCount }} subagent`,
-                  other: part`${{ count: overview.totalCount }} subagents`,
-                },
-              )}`}
-            </span>
-          </footer>
+          {overview.rows.length === 0 ? null : (
+            <footer className="flex items-center justify-between border-t border-border/60 px-2.5 py-1.5 text-2xs text-muted-foreground">
+              <span className="min-w-0 truncate tabular-nums">
+                {summarizeSubagentStatuses(overview.statuses, m)}
+                {" · "}
+                {gt`${plural(
+                  { count: overview.totalCount },
+                  {
+                    one: part`${{ count: overview.totalCount }} subagent`,
+                    other: part`${{ count: overview.totalCount }} subagents`,
+                  },
+                )}`}
+              </span>
+            </footer>
+          )}
         </div>
       </PanelCtx>
     </TooltipProvider>

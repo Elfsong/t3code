@@ -16,7 +16,14 @@ import { Input } from "../ui/input";
 import { toastManager } from "../ui/toast";
 
 /** The swarm's shared board: what members told each other, and a way to tell them something. */
-export function SwarmBoardSection({ threadRef }: { readonly threadRef: ScopedThreadRef }) {
+export function SwarmBoardSection({
+  threadRef,
+  swarm = false,
+}: {
+  readonly threadRef: ScopedThreadRef;
+  /** The thread started a swarm: the board is named even before anyone posts. */
+  readonly swarm?: boolean;
+}) {
   const gt = useGT();
   const { environmentId, threadId } = threadRef;
   const board = useEnvironmentQuery(
@@ -50,7 +57,7 @@ export function SwarmBoardSection({ threadRef }: { readonly threadRef: ScopedThr
       data-testid="swarm-board"
       className="flex max-h-[55%] min-h-0 shrink-0 flex-col border-t border-border/60"
     >
-      {posts.length === 0 ? null : (
+      {posts.length === 0 && !swarm ? null : (
         <header className="flex items-center justify-between px-2.5 pt-2 pb-1 text-2xs font-medium text-muted-foreground">
           <span>
             <T>Board</T>
@@ -58,6 +65,11 @@ export function SwarmBoardSection({ threadRef }: { readonly threadRef: ScopedThr
           <span className="tabular-nums">{posts.length}</span>
         </header>
       )}
+      {posts.length === 0 && swarm ? (
+        <p className="m-0 px-2.5 pb-2 text-xs text-muted-foreground">
+          <T>Nothing posted yet. Members post here what the others need to know.</T>
+        </p>
+      ) : null}
       {posts.length === 0 ? null : (
         <ol className="m-0 flex min-h-0 list-none flex-col-reverse gap-2 overflow-y-auto px-2.5 pb-2">
           {posts.toReversed().map((entry) => (
@@ -80,7 +92,7 @@ export function SwarmBoardSection({ threadRef }: { readonly threadRef: ScopedThr
         <form
           className={cn(
             "flex items-center gap-1.5 p-1.5",
-            posts.length > 0 && "border-t border-border/60",
+            (posts.length > 0 || swarm) && "border-t border-border/60",
           )}
           onSubmit={(event) => {
             event.preventDefault();

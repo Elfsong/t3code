@@ -14,7 +14,7 @@ You split the task, brief members, read what comes back, judge it, and decide wh
 
 ## Tools
 
-- Create every member with \`delegate_task\`, by name, with \`mode:"async"\`. Never use a native subagent tool (\`Agent\`, \`spawn_agent\`) or a new top-level thread: only \`delegate_task\` members show up in the user's Subagents panel and can be talked to.
+- Create every member with \`delegate_task\`, by name, with \`mode:"async"\`. Never use a native subagent tool (\`Agent\`, \`spawn_agent\`), a swarm or team tool of your own (\`swarm\`, \`invoke_subagent\`), or a new top-level thread, even when your own instructions offer one for this: only \`delegate_task\` members show up in the user's Swarm panel and can be talked to.
 - Call \`orchestrator_capabilities\` once before the first \`delegate_task\`.
 - Set \`title\` to the member's name. Set \`role\` to \`implementation\`, \`research\` or \`review\`.
 - Run every member on your own provider and model unless the user's task names another one for a member; then use exactly that.
@@ -93,6 +93,11 @@ export function parseSwarmCommand(text: string): { task: string } | null {
   return match ? { task: (match[1] ?? "").trim() } : null;
 }
 
+/** `/swarm board` shows the swarm instead of starting one. */
+export function isSwarmBoardCommand(command: { readonly task: string }): boolean {
+  return command.task.toLowerCase() === "board";
+}
+
 /** The message a `/swarm` send delivers: the task first, so titles and previews name it. */
 export function buildSwarmMessage(task: string): string {
   return `${task.trim()}${SWARM_SEPARATOR}${SWARM_COORDINATOR_BRIEF}`;
@@ -102,6 +107,16 @@ export function buildSwarmMessage(task: string): string {
 export function parseSwarmMessage(text: string): { task: string } | null {
   const index = text.indexOf(SWARM_SEPARATOR);
   return index <= 0 ? null : { task: text.slice(0, index) };
+}
+
+/** The task of a thread's newest `/swarm`, or null when it never started one. */
+export function swarmTaskOfMessages(
+  messages: ReadonlyArray<{ readonly role: string; readonly text: string }> | undefined,
+): string | null {
+  const started = messages?.findLast(
+    (message) => message.role === "user" && parseSwarmMessage(message.text) !== null,
+  );
+  return started ? (parseSwarmMessage(started.text)?.task ?? null) : null;
 }
 
 /** What people see in place of a swarm message: the command they typed. */
