@@ -10,6 +10,9 @@ import {
 } from "../Sidebar.logic";
 import { SIDEBAR_SORTABLE_DRAG_DISABLED } from "./SidebarThreadRow";
 
+const sectionDivider =
+  "before:pointer-events-none before:absolute before:inset-x-2 before:h-px before:bg-sidebar-foreground/15";
+
 function SortableSidebarMarker(props: {
   marker: SidebarListMarker;
   className?: string;
@@ -79,16 +82,22 @@ export function SidebarDragBoundary(props: {
   marker: "pinned-header" | "pinned-divider";
   label: string;
   visible: boolean;
+  divided?: boolean;
   isDropTarget: boolean;
 }) {
   return (
     <SortableSidebarMarker
       marker={props.marker}
       data-testid={`sidebar-${props.marker}`}
-      className={cn("pointer-events-none relative mx-0.5 -mb-px", props.visible ? "h-6" : "h-0")}
+      className={cn(
+        "pointer-events-none relative mx-0.5 -mb-px",
+        props.visible ? "h-6" : "h-0",
+        props.divided && "box-content py-1",
+        !props.visible && props.divided && [sectionDivider, "before:top-1"],
+      )}
     >
       {props.visible ? (
-        <div className="sidebar-drag-boundary-label absolute inset-x-2 top-1 flex h-4 items-center gap-2">
+        <div className="sidebar-drag-boundary-label absolute inset-x-2 inset-y-0 my-auto flex h-4 items-center gap-2">
           <span
             className={cn(
               "shrink-0 text-xs font-medium",
@@ -115,7 +124,8 @@ export function SidebarSectionHeader(props: {
   label: string;
   /** A muted trailing count. */
   count: number;
-  className?: string;
+  first: boolean;
+  divided: boolean;
   dragging?: boolean;
   isDropTarget?: boolean;
   toggle: { expanded: boolean; onToggle: () => void };
@@ -130,7 +140,11 @@ export function SidebarSectionHeader(props: {
     <SortableSidebarMarker
       marker={props.marker}
       data-testid={`sidebar-${props.marker}`}
-      className={cn("relative mx-0.5 h-8", props.className)}
+      className={cn(
+        "relative mx-0.5",
+        props.first && "mt-auto",
+        props.divided ? [sectionDivider, "h-9 pt-1 before:top-0.5"] : "h-8",
+      )}
     >
       <CollapsibleSectionHeader
         data-sidebar-row={`shelf:${shelf}`}
