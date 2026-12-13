@@ -3,6 +3,8 @@ import {
   isCompactionCommandMessage,
   type OrchestrationV2ProjectedTurnItem,
   type OrchestrationV2ProviderCapabilities,
+  type ProviderInstanceId,
+  type RuntimeMode,
 } from "@t3tools/contracts";
 import { copySorted } from "@t3tools/shared/Array";
 import { isSlashCommand } from "@t3tools/shared/composerTrigger";
@@ -146,6 +148,34 @@ export function threadCanSteer(
     run: projection?.runs.find((run) => run.id === input.activeRunId),
     messages: projection?.messages,
   });
+}
+
+export function canChangeRunningTurnMode(
+  projection: Projection | null,
+  instanceId: ProviderInstanceId | null,
+  mode: RuntimeMode,
+): boolean {
+  if (!projection || !instanceId) return false;
+  const run = resolveActiveThreadRun(projection);
+  if (
+    !run?.providerThreadId ||
+    run.providerInstanceId !== instanceId ||
+    run.providerThreadId !== projection.thread.activeProviderThreadId
+  )
+    return false;
+  const sessionId = projection.providerThreads.find(
+    (thread) => thread.id === run.providerThreadId,
+  )?.providerSessionId;
+  if (!sessionId) return false;
+  const session = projection.providerSessions.find((entry) => entry.id === sessionId);
+  const modes = session?.capabilities.sessions.liveRuntimeModes;
+  return (
+    session?.providerInstanceId === instanceId &&
+    session.status !== "stopped" &&
+    session.status !== "error" &&
+    modes?.includes(projection.thread.runtimeMode) === true &&
+    modes.includes(mode)
+  );
 }
 
 export function threadSupportsProviderHandoff(projection: Projection | null | undefined): boolean {

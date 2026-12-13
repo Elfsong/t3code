@@ -4,6 +4,7 @@ import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import {
   CommandId,
   isOrchestrationV2WorkActive,
+  isRuntimeModeAbove,
   ModelSelection,
   type OrchestrationV2AppThread,
   OrchestrationV2DomainEvent,
@@ -2898,6 +2899,44 @@ export const layerWithOptions = (
       ): ProviderAdapter.ProviderAdapterV2SessionRuntime => {
         const providerSessionId = runtime.providerSessionId;
         const subscribeEvents = makeEventSubscription(eventSubscribers);
+        const liveModes = runtime.providerSession.capabilities.sessions.liveRuntimeModes;
+        const withLiveMode = <
+          T extends Pick<
+            ProviderAdapter.ProviderAdapterV2TurnInput,
+            "threadId" | "providerThread" | "runtimePolicy" | "appThread"
+          >,
+        >(
+          input: T,
+        ): T => {
+          const { threadId, providerThread, runtimePolicy } = input;
+          if (
+            !liveModes?.includes(runtimePolicy.runtimeMode) ||
+            input.appThread.runtimeMode !== runtimePolicy.runtimeMode
+          )
+            return input;
+          // Read the committed choice at admission. An outbox update could arrive after the
+          // next command, especially when the user lowers permissions while a turn is busy.
+          const readRuntimeMode = projectionStore.getThread(threadId).pipe(
+            Effect.map((thread) =>
+              thread.deletedAt === null &&
+              thread.archivedAt === null &&
+              thread.activeProviderThreadId === providerThread.id &&
+              thread.providerInstanceId === runtime.instanceId &&
+              liveModes.includes(thread.runtimeMode) &&
+              (runtimePolicy.maxRuntimeMode === undefined ||
+                !isRuntimeModeAbove(thread.runtimeMode, runtimePolicy.maxRuntimeMode))
+                ? thread.runtimeMode
+                : ("approval-required" as const),
+            ),
+            Effect.catch((cause) =>
+              Effect.logWarning("Could not read current turn permissions.", {
+                threadId,
+                cause,
+              }).pipe(Effect.as("approval-required" as const)),
+            ),
+          );
+          return { ...input, readRuntimeMode };
+        };
         const turnMetrics = (operation: string, model?: string) =>
           withMetrics({
             counter: providerTurnsTotal,
@@ -3115,7 +3154,9 @@ export const layerWithOptions = (
           startTurn: (input) =>
             busyTurn(input, () =>
               agentFeedbackMode.pipe(
-                Effect.flatMap((agentFeedback) => runtime.startTurn({ ...input, agentFeedback })),
+                Effect.flatMap((agentFeedback) =>
+                  runtime.startTurn(withLiveMode({ ...input, agentFeedback })),
+                ),
                 turnMetrics("send", input.modelSelection.model),
               ),
             ),
@@ -3124,7 +3165,7 @@ export const layerWithOptions = (
             : {
                 resumeTurn: (input: ProviderAdapter.ProviderAdapterV2ResumeTurnInput) =>
                   busyTurn(input, () =>
-                    runtime.resumeTurn!(input).pipe(
+                    runtime.resumeTurn!(withLiveMode(input)).pipe(
                       turnMetrics("resume", input.modelSelection.model),
                     ),
                   ),
@@ -3134,7 +3175,7 @@ export const layerWithOptions = (
             : {
                 compactThread: (input: ProviderAdapter.ProviderAdapterV2TurnInput) =>
                   busyTurn(input, () =>
-                    runtime.compactThread!(input).pipe(
+                    runtime.compactThread!(withLiveMode(input)).pipe(
                       turnMetrics("compact", input.modelSelection.model),
                     ),
                   ),

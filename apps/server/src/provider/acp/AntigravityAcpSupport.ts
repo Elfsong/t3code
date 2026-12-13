@@ -190,6 +190,13 @@ export const makeAntigravityAcpRuntime = Effect.fn("makeAntigravityAcpRuntime")(
   };
 });
 
+// Only Auto can require a native session change. The other modes share agy's default session.
+export const ANTIGRAVITY_LIVE_RUNTIME_MODES = [
+  "approval-required",
+  "auto-accept-edits",
+  "full-access",
+] as const;
+
 export function antigravityPermissionMode(runtimeMode: RuntimeMode): string {
   switch (runtimeMode) {
     case "full-access":
@@ -206,7 +213,7 @@ export function antigravityPermissionMode(runtimeMode: RuntimeMode): string {
 /**
  * The agy CLI rejects `yolo` and `auto_edit`, and sessions without native Auto reject `auto`.
  * Those stay in `default`, where it asks before acting and T3 answers from the live runtime
- * policy, so permission changes apply on the next turn without a restart.
+ * policy for each new request.
  */
 export function antigravitySessionMode(
   modeId: string,

@@ -22,6 +22,7 @@ import type { AntigravityAuth } from "../../provider/AntigravityAuth.ts";
 import type * as AcpSessionRuntime from "@t3tools/provider-acp/server/AcpSessionRuntime";
 import {
   antigravityAppendsSystemPrompt,
+  ANTIGRAVITY_LIVE_RUNTIME_MODES,
   antigravityPermissionDisposition,
   antigravityPermissionMode,
   antigravityRuntimeModeForSessionMode,
@@ -77,6 +78,7 @@ const AntigravityProviderCapabilitiesV2 = {
     ...AcpProviderCapabilitiesV2.sessions,
     supportsModelSwitchInSession: true,
     supportsRuntimeModeSwitchInSession: true,
+    liveRuntimeModes: ANTIGRAVITY_LIVE_RUNTIME_MODES,
   },
   tools: {
     ...AcpProviderCapabilitiesV2.tools,

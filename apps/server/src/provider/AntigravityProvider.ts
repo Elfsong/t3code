@@ -49,7 +49,10 @@ import {
   withUsageAccess,
 } from "@t3tools/provider-core/server/usageLimits";
 
-import { antigravityThinkingConfig } from "./acp/AntigravityAcpSupport.ts";
+import {
+  ANTIGRAVITY_LIVE_RUNTIME_MODES as RUNTIME_MODES_WITHOUT_AUTO,
+  antigravityThinkingConfig,
+} from "./acp/AntigravityAcpSupport.ts";
 
 const EMPTY_MODEL_CAPABILITIES = createModelCapabilities({ optionDescriptors: [] });
 const MAX_WORKSPACE_SNAPSHOTS = 32;
@@ -250,12 +253,6 @@ interface AntigravityProviderOptions {
   /** Last saved values, because passive health checks do not open an ACP session to observe slash commands or unversioned overrides. */
   readonly rememberedMetadata?: Pick<ServerProvider, "version" | "slashCommands">;
 }
-
-const RUNTIME_MODES_WITHOUT_AUTO = [
-  "approval-required",
-  "auto-accept-edits",
-  "full-access",
-] as const;
 
 /** Auto is offered only where the session advertises agy's own Auto; elsewhere it runs Supervised. */
 function antigravityRuntimeModes(

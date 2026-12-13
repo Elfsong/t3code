@@ -2936,8 +2936,10 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
           });
         // Client terminals run with server privileges; apply turn policy and prior user approvals.
         const clientPolicyGrants = makeAcpClientPolicyGrants();
-        let latestRuntimePolicy: ProviderAdapter.ProviderAdapterV2RuntimePolicy =
-          input.runtimePolicy;
+        let latestPolicyInput: Pick<
+          ProviderAdapter.ProviderAdapterV2TurnInput,
+          "runtimePolicy" | "readRuntimeMode"
+        > = { runtimePolicy: input.runtimePolicy };
         const events = yield* Queue.unbounded<ProviderAdapter.ProviderAdapterV2Event>();
         const activeTurn = yield* Ref.make<ActiveAcpTurn | null>(null);
         // Keyed by the agent's steer id; an injection can arrive before its send returns.
@@ -9042,11 +9044,21 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
             projectAcpRuntimeSessionUpdateEffect(rawNotification),
           ).pipe(Effect.asVoid);
 
-        // Post-settle background work retains the latest turn policy.
-        const clientPolicyContext = Effect.map(Ref.get(activeTurn), (context) => ({
-          policy: context?.input.runtimePolicy ?? latestRuntimePolicy,
-          turnKey: context === null ? null : String(context.providerTurnId),
-        }));
+        // A pending decision keeps its original request. Only new operations read the live mode.
+        const policyFor = Effect.fnUntraced(function* (context: ActiveAcpTurn | null) {
+          const { runtimePolicy, readRuntimeMode } = context?.input ?? latestPolicyInput;
+          if (readRuntimeMode === undefined) return runtimePolicy;
+          const runtimeMode = yield* readRuntimeMode;
+          return runtimeMode === runtimePolicy.runtimeMode
+            ? runtimePolicy
+            : { ...runtimePolicy, runtimeMode };
+        });
+        const clientPolicyContext = Effect.flatMap(Ref.get(activeTurn), (context) =>
+          Effect.map(policyFor(context), (policy) => ({
+            policy,
+            turnKey: context === null ? null : String(context.providerTurnId),
+          })),
+        );
 
         const denyClientRequest = (operation: string, disposition: "ask" | "deny") =>
           Effect.logWarning("ACP client policy denied a client-mediated operation", {
@@ -9298,7 +9310,8 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
                   : undefined;
               if (
                 (followsAgentWorkState &&
-                  dispositionFor(latestRuntimePolicy, policyRequest(arrivalTool)) === "ask") ||
+                  dispositionFor(yield* policyFor(trackedTurn), policyRequest(arrivalTool)) ===
+                    "ask") ||
                 (postSettleContinuationEnabled && flavor.wakeOnDetachedRequest)
               ) {
                 if (!(yield* awaitRequestTurn(handlerGeneration)))
@@ -9311,7 +9324,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
                     ? yield* Ref.get(activeTurn)
                     : yield* activeContext;
                   const disposition = dispositionFor(
-                    context?.input.runtimePolicy ?? latestRuntimePolicy,
+                    yield* policyFor(context),
                     policyRequest(
                       params.sessionId === (yield* Ref.get(activeSessionId))
                         ? context?.tools.get(params.toolCall.toolCallId)
@@ -9451,7 +9464,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
                   Effect.gen(function* () {
                     const context = yield* activeContext;
                     const disposition = acpMcpToolApprovalElicitationDisposition(
-                      context.input.runtimePolicy,
+                      yield* policyFor(context),
                       params,
                       transportRequestId,
                     );
@@ -11592,7 +11605,12 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
             }
             useProviderThreadIdentity(turnInput.providerThread);
             // load/resume can invoke client methods; install the incoming policy before activation.
-            latestRuntimePolicy = turnInput.runtimePolicy;
+            latestPolicyInput = {
+              runtimePolicy: turnInput.runtimePolicy,
+              ...(turnInput.readRuntimeMode === undefined
+                ? {}
+                : { readRuntimeMode: turnInput.readRuntimeMode }),
+            };
             const requestedSessionId = yield* nativeThreadId(driver, turnInput.providerThread);
             const restartAfterInterrupt = yield* restartRuntimeAfterTeardownIfRequired(
               turnInput.threadId,

@@ -2022,6 +2022,7 @@ const openSessionWithRunningCommand = Effect.fn("openSessionWithRunningCommand")
     readonly skipInitialReply?: boolean;
     readonly skipInitialUsage?: boolean;
     readonly runtimeMode?: "full-access" | "approval-required";
+    readonly readRuntimeMode?: ProviderAdapter.ProviderAdapterV2TurnInput["readRuntimeMode"];
     readonly hasPendingReply?: () => Effect.Effect<boolean>;
     readonly onSteerPrompt?: (input: {
       readonly attempt: number;
@@ -2330,6 +2331,9 @@ const openSessionWithRunningCommand = Effect.fn("openSessionWithRunningCommand")
       },
       modelSelection,
       runtimePolicy,
+      ...(options?.readRuntimeMode === undefined
+        ? {}
+        : { readRuntimeMode: options.readRuntimeMode }),
     });
 
   return {
@@ -2370,6 +2374,52 @@ const openSessionWithRunningCommand = Effect.fn("openSessionWithRunningCommand")
 });
 
 describe("AntigravityAdapterV2 work after the prompt ends", () => {
+  it.effect("applies permission changes to new commands in the same turn only", () =>
+    Effect.gen(function* () {
+      const mode = yield* Ref.make<"approval-required" | "full-access">("approval-required");
+      const agent = yield* openSessionWithRunningCommand(
+        {},
+        undefined,
+        { agentVersion: "1.5.11", holdsFirstPrompt: true },
+        { runtimeMode: "approval-required", readRuntimeMode: Ref.get(mode) },
+      );
+      yield* agent.startTurn(1, false);
+      const command = (id: string) =>
+        agent
+          .requestPermission(
+            {
+              sessionId: "mock-session-1",
+              toolCall: { ...agent.command, toolCallId: id, status: "pending" },
+              options: [
+                { optionId: "once", name: "Allow", kind: "allow_once" },
+                { optionId: "deny", name: "Deny", kind: "reject_once" },
+              ],
+            },
+            { requestId: id, method: "session/request_permission" },
+          )
+          .pipe(Effect.forkScoped({ startImmediately: true }));
+      const pending = agent
+        .until(
+          (event) =>
+            event.type === "runtime_request.updated" && event.runtimeRequest.status === "pending",
+        )
+        .pipe(Effect.as("pending" as const));
+      const first = yield* command("before");
+      assert.equal(yield* Effect.raceFirst(Fiber.join(first), pending), "pending");
+      yield* Ref.set(mode, "full-access");
+      const second = yield* command("after");
+      assert.deepEqual(yield* Effect.raceFirst(Fiber.join(second), pending), {
+        outcome: { outcome: "selected", optionId: "once" },
+      });
+      assert.isUndefined(first.pollUnsafe());
+      yield* Ref.set(mode, "approval-required");
+      const third = yield* command("supervised-again");
+      assert.equal(yield* Effect.raceFirst(Fiber.join(third), pending), "pending");
+      assert.lengthOf(agent.prompts, 1);
+      assert.equal(agent.cancels(), 0);
+    }).pipe(Effect.provide(layerSession)),
+  );
+
   // agy sets `IsDaemon` on a command it does not wait for. When it exits, the agent replies
   // with no prompt open.
   it.effect("continues in one run when a finished daemon wakes the agent", () =>
