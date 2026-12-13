@@ -102,12 +102,7 @@ async function plist(app: string, key: string) {
   ).stdout.trim();
 }
 
-async function stageInstaller(
-  dmg: string,
-  directory: string,
-  version: string,
-  installed: string,
-) {
+async function stageInstaller(dmg: string, directory: string, version: string, installed: string) {
   const mount = NodePath.join(directory, "volume");
   const staged = NodePath.join(directory, "T4 (Beta).app");
   await NodeFSP.mkdir(mount);
