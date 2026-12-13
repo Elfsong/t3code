@@ -10,6 +10,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import {
   canRememberSessionSecret,
+  makeSecretSaveHold,
   secretRequestAnswerInput,
   secretRequestDisplay,
   secretRequestFailureMessage,
@@ -17,6 +18,36 @@ import {
   secretRequestPrivacyNote,
   secretRequestSources,
 } from "./secretRequest.ts";
+
+it("requires a completed hold and release before remembering a secret", () => {
+  const phases: string[] = [];
+  const hold = makeSecretSaveHold((phase) => phases.push(phase));
+  try {
+    hold.start();
+    expect(hold.finish()).toBe(false);
+    hold.start();
+    hold.ready();
+    expect(phases.at(-1)).toBe("ready");
+    expect(hold.finish()).toBe(true);
+    expect(hold.finish()).toBe(null);
+    hold.start();
+    hold.ready();
+    hold.cancel();
+    expect(hold.finish()).toBe(null);
+    hold.start();
+    hold.cancel();
+    hold.ready();
+    expect(phases.at(-1)).toBe("idle");
+    expect(hold.finish()).toBe(null);
+    hold.start();
+    hold.dispose();
+    const count = phases.length;
+    hold.ready();
+    expect(phases).toHaveLength(count);
+  } finally {
+    hold.dispose();
+  }
+});
 
 describe("secretRequestDisplay", () => {
   it("never offers the form for a request inherited from another thread", () => {

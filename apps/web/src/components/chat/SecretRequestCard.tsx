@@ -1,8 +1,5 @@
 import {
   canRememberSessionSecret,
-  rememberSessionHint,
-  rememberSessionLabel,
-  secretSubmitLabel,
   sessionSaveFailed,
   secretRequestAnswerInput,
   secretRequestDisplay,
@@ -47,12 +44,12 @@ import { serverEnvironment } from "../../state/server";
 import { useEnvironmentScope } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { Button } from "../ui/button";
-import { Checkbox } from "../ui/checkbox";
 import { toastManager } from "../ui/toast";
 import { Input } from "../ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
 import { SecretSourceSelect } from "../settings/SecretSourceInput";
 import { WorkLogRow } from "./WorkLog";
+import { SecretSubmitButton } from "./SecretSubmitButton";
 
 export function SecretRequestCard(props: {
   readonly environmentId: EnvironmentId;
@@ -106,8 +103,6 @@ function PendingSecretRequestForm(props: {
   const config = useAtomValue(serverEnvironment.configValueAtom(props.environmentId));
   const canManage = useEnvironmentScope(props.environmentId, AuthProvidersManageScope);
   const canRemember = canManage && canRememberSessionSecret(item, config);
-  const [remember, setRemember] = useState(false);
-  const rememberForSession = canRemember && remember;
   const sources =
     !multiple && canManage && hasFeatureFlag(config, "secretProviders")
       ? secretRequestSources(config, config?.settings.secretProviders ?? {}, messages)
@@ -128,8 +123,8 @@ function PendingSecretRequestForm(props: {
       ? secretRequestAnswerInput(item, { type: "save", values }) !== null
       : reference.trim().length > 0;
 
-  const send = async (reply: SecretRequestReply) => {
-    const input = secretRequestAnswerInput(item, reply, rememberForSession);
+  const send = async (reply: SecretRequestReply, rememberForSession = false) => {
+    const input = secretRequestAnswerInput(item, reply, canRemember && rememberForSession);
     if (input === null || inFlight.current) return;
     inFlight.current = true;
     setSubmitting(true);
@@ -161,15 +156,18 @@ function PendingSecretRequestForm(props: {
     setValues(typed);
   };
 
-  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const save = (rememberForSession = false) => {
     if (source === null) {
-      void send({ type: "save", values });
+      void send({ type: "save", values }, rememberForSession);
     } else if (secretRequestReference(source, reference) === undefined) {
       setError(source.invalidReferenceMessage);
     } else {
-      void send({ type: "reference", source, reference });
+      void send({ type: "reference", source, reference }, rememberForSession);
     }
+  };
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    save();
   };
 
   const link = secretRequestLink(item);
@@ -188,9 +186,11 @@ function PendingSecretRequestForm(props: {
     />
   );
   const saveButton = (
-    <Button type="submit" disabled={submitting || !canSave}>
-      {secretSubmitLabel(rememberForSession, messages)}
-    </Button>
+    <SecretSubmitButton
+      canRemember={canRemember}
+      disabled={submitting || !canSave}
+      onSubmit={save}
+    />
   );
 
   return (
@@ -243,7 +243,7 @@ function PendingSecretRequestForm(props: {
       {multiple ? (
         <div className="flex min-w-0 flex-col gap-2.5">{inputs.map(field)}</div>
       ) : (
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-start gap-2">
           {sources.length > 0 ? (
             <SecretSourceSelect
               value={source?.id ?? null}
@@ -256,7 +256,7 @@ function PendingSecretRequestForm(props: {
               }}
             />
           ) : null}
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 basis-48 flex-1">
             {source === null ? (
               inputs.map(field)
             ) : (
@@ -282,17 +282,6 @@ function PendingSecretRequestForm(props: {
           {saveButton}
         </div>
       )}
-      {canRemember ? (
-        <div className="flex flex-col gap-1">
-          <label className="flex w-fit cursor-pointer items-center gap-2 text-sm">
-            <Checkbox checked={remember} onCheckedChange={setRemember} disabled={submitting} />
-            {messages(rememberSessionLabel)}
-          </label>
-          {remember && (
-            <p className="ps-6 text-xs text-muted-foreground">{messages(rememberSessionHint)}</p>
-          )}
-        </div>
-      ) : null}
       {error !== null ? (
         <p id={errorId} role="alert" className="text-xs text-destructive">
           {error}

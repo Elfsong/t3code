@@ -5043,6 +5043,8 @@
   ],
   "a524077cc6838fef": "Remember for this session",
   "ee307affaf722152": "Automatically answer matching requests until you remove this secret in Settings → Secrets.",
+  "ae3cf81cc7f002d1": "Hold to save for this session",
+  "726f37d7d20c5e44": "Release to save for this session",
   "4966292728b01fd3": "Save and use",
   "d470b5f1363d3e0e": "Use once",
   "56bee13ecd65205d": "Stored securely, never shown to the agent",

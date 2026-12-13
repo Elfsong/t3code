@@ -475,6 +475,8 @@
   ],
   "a524077cc6838fef": "Mémoriser pour cette session",
   "ee307affaf722152": "Les demandes correspondantes recevront une réponse automatique jusqu’à la suppression de ce secret dans Paramètres → Secrets.",
+  "ae3cf81cc7f002d1": "Maintenez appuyé pour enregistrer pour cette session",
+  "726f37d7d20c5e44": "Relâchez pour enregistrer pour cette session",
   "4966292728b01fd3": "Enregistrer et utiliser",
   "d470b5f1363d3e0e": "Utiliser une fois",
   "56bee13ecd65205d": "Stocké de façon sécurisée, jamais montré à l’agent",
@@ -23424,5 +23426,6 @@
   "8a7fde7c3ead39fc": "Guide de revue prêt",
   "6d7f7e9d1c304fbf": "Échec du guide de revue",
   "3c0251c48f1b09b1": "Ouvrir le guide",
-  "f105ebba00bd4f07": "Impossible de démarrer un guide de revue"
+  "f105ebba00bd4f07": "Impossible de démarrer un guide de revue",
+  "e59d780d15ff6367": "Options du secret"
 }
