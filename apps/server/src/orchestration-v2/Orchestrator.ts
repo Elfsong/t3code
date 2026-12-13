@@ -6500,7 +6500,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     });
   });
 
-  // A turn keeps the modes it started with, so a thread lowered since can hold a broader one.
+  // A provider may keep the modes it started with even after the thread's permissions are lowered.
   // A turn that recorded none is taken as unrestricted.
   const turnStartedModes = (
     attempts: ReadonlyArray<OrchestrationV2RunAttempt>,

@@ -606,6 +606,8 @@ export interface ProviderAdapterV2TurnInput {
   readonly inlineContextLength?: number;
   readonly modelSelection: ModelSelection;
   readonly runtimePolicy: ProviderAdapterV2RuntimePolicy;
+  /** Only for modes the session can change without restarting the current turn. */
+  readonly readRuntimeMode?: Effect.Effect<RuntimeMode>;
   readonly appContext?: ReadonlyArray<{
     readonly key: string;
     readonly text: string;

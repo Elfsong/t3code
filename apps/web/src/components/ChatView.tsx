@@ -132,6 +132,7 @@ import {
   workflowOpeningParentThreadId,
 } from "@t3tools/client-runtime/state/subagentRuntime";
 import {
+  canChangeRunningTurnMode,
   getUserQueuedThreadRuns,
   threadCanSteer,
   threadSupportsProviderHandoff,
@@ -3422,6 +3423,32 @@ export default function ChatView(props: ChatViewProps) {
     supportsProviderSwitchingViaHandoff,
     multipleModelSelections,
     runtimeMode,
+    applyRunningTurnMode: async (mode) => {
+      if (
+        !serverThread ||
+        !canChangeRunningTurnMode(serverProjection, activeProviderInstanceId, mode)
+      )
+        return;
+      const result = await setThreadRuntimeMode({
+        environmentId,
+        input: {
+          threadId: serverThread.id,
+          runtimeMode: mode,
+          createdAt: new Date().toISOString(),
+        },
+      });
+      const store = useComposerDraftStore.getState();
+      if (store.getComposerDraft(composerDraftTarget)?.runtimeMode !== mode) return;
+      store.setRuntimeMode(composerDraftTarget, null);
+      if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
+        const error = squashAtomCommandFailure(result);
+        toastManager.add({
+          type: "error",
+          title: gt`Permissions`,
+          description: thrownErrorMessage(error, m) ?? gt`Try again.`,
+        });
+      }
+    },
     isLocalDraftThread,
     canOverrideServerThreadEnvMode,
     setPendingServerThreadEnvModeEntry,
