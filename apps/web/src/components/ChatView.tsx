@@ -3,6 +3,7 @@ import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { useGT, useMessages, plural, part as gtPart } from "gt-react";
 import { ChildThreadApprovals } from "./chat/ChildThreadApprovals";
 import {
+  runtimeModeConfig,
   draftRuntimeModeLimitsInstance,
   draftSupportedRuntimeModes,
 } from "./chat/runtimeModeConfig";
@@ -3055,6 +3056,21 @@ export default function ChatView(props: ChatViewProps) {
   const threadHandoffBannerItem = useThreadHandoffBannerItem(activeThreadShell);
   const composerBannerItems = (() => {
     const handoffItems = threadHandoffBannerItem === null ? [] : [threadHandoffBannerItem];
+    const pendingPermissions: ComposerBannerStackItem[] =
+      isWorking &&
+      serverThread &&
+      runtimeMode !== serverThread.runtimeMode &&
+      !canChangeRunningTurnMode(serverProjection, activeProviderInstanceId, runtimeMode)
+        ? [
+            {
+              id: "pending-permissions",
+              variant: "info",
+              icon: null,
+              title: gt`Current reply: ${{ current: messages(runtimeModeConfig[serverThread.runtimeMode].label) }}. Next message: ${{ next: messages(runtimeModeConfig[runtimeMode].label) }}.`,
+              description: gt`This provider cannot apply this change during a reply. Stop the reply, then resume to use the new permissions.`,
+            },
+          ]
+        : [];
     const fallbackSelection = draftFallback?.selection;
     const defaultSelection =
       draftDefaultModelSelection ??
@@ -3125,6 +3141,7 @@ export default function ChatView(props: ChatViewProps) {
       : [];
     if (!localCheckoutBranchMismatch || !showBranchMismatchBanner || !activeBranchMismatchKey) {
       return [
+        ...pendingPermissions,
         ...feedbackBannerItems,
         ...fallbackItems,
         ...limitRecoveryItems,
@@ -3138,6 +3155,7 @@ export default function ChatView(props: ChatViewProps) {
       ];
     }
     return [
+      ...pendingPermissions,
       ...feedbackBannerItems,
       ...fallbackItems,
       ...limitRecoveryItems,

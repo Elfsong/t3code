@@ -35,18 +35,12 @@ const capabilities = (input?: {
 
 describe("thread workflows", () => {
   it.each([
-    { source: "auto", target: "full-access", sourceModes: ["auto", "full-access"], expected: true },
-    { source: "auto", target: "full-access", sourceModes: undefined, expected: false },
-    {
-      source: "full-access",
-      target: "auto",
-      sourceModes: ["auto", "full-access"],
-      expected: false,
-    },
-    { source: "approval-required", target: "full-access", sourceModes: undefined, expected: true },
+    { source: "auto", target: "full-access", expected: false },
+    { source: "full-access", target: "auto", expected: false },
+    { source: "approval-required", target: "full-access", expected: true },
   ] as const)(
     "applies $source → $target only when the session advertises that transition",
-    ({ source, target, sourceModes, expected }) => {
+    ({ source, target, expected }) => {
       const instanceId = ProviderInstanceId.make("antigravity");
       const projection = {
         thread: { activeProviderThreadId: "provider-thread", runtimeMode: source },
@@ -67,7 +61,6 @@ describe("thread workflows", () => {
             capabilities: {
               sessions: {
                 liveRuntimeModes: ["approval-required", "auto-accept-edits", "full-access"],
-                ...(sourceModes === undefined ? {} : { liveRuntimeModeSources: sourceModes }),
               },
             },
           },
