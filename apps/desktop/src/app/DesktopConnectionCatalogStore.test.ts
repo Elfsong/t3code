@@ -3,6 +3,7 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
 import { ConnectionCatalogDocument } from "@t3tools/client-runtime/platform";
 import { EnvironmentId, type PersistedSavedEnvironmentRecord } from "@t3tools/contracts";
+import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Effect from "effect/Effect";
 import * as Base64 from "effect/encoding/Base64";
 import * as FileSystem from "effect/FileSystem";
@@ -11,12 +12,26 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
+import { vi } from "vite-plus/test";
 
 import * as ElectronSafeStorage from "../electron/ElectronSafeStorage.ts";
 import * as DesktopSavedEnvironments from "../settings/DesktopSavedEnvironments.ts";
 import * as DesktopConfig from "./DesktopConfig.ts";
 import * as DesktopConnectionCatalogStore from "./DesktopConnectionCatalogStore.ts";
 import * as DesktopEnvironment from "./DesktopEnvironment.ts";
+
+const encryptStringAsync = vi.hoisted(() => vi.fn(async (value: string) => Buffer.from(value)));
+vi.mock("electron", () => ({
+  app: { isReady: () => true },
+  safeStorage: {
+    isAsyncEncryptionAvailable: async () => true,
+    encryptStringAsync,
+    decryptStringAsync: async (value: Buffer) => ({
+      result: value.toString(),
+      shouldReEncrypt: false,
+    }),
+  },
+}));
 
 const textDecoder = new TextDecoder();
 const textEncoder = new TextEncoder();
@@ -55,8 +70,7 @@ function layerSafeStorageFor(available: boolean, key: Ref.Ref<string> | null = n
 
 function layerFor(
   baseDir: string,
-  encryptionAvailable = true,
-  key: Ref.Ref<string> | null = null,
+  layerSafeStorage = layerSafeStorageFor(true),
   fileSystemLayer: Layer.Layer<FileSystem.FileSystem> = NodeServices.layer,
 ) {
   const layerEnvironment = DesktopEnvironment.layer({
@@ -74,7 +88,6 @@ function layerFor(
       Layer.mergeAll(NodeServices.layer, DesktopConfig.layerTest({ T3CODE_HOME: baseDir })),
     ),
   );
-  const layerSafeStorage = layerSafeStorageFor(encryptionAvailable, key);
   const layerDependencies = Layer.mergeAll(
     layerEnvironment,
     layerSafeStorage,
@@ -101,7 +114,9 @@ const withStore = <A, E, R>(
     const baseDir = yield* fileSystem.makeTempDirectoryScoped({
       prefix: "t3-desktop-connection-catalog-test-",
     });
-    return yield* effect.pipe(Effect.provide(layerFor(baseDir, encryptionAvailable)));
+    return yield* effect.pipe(
+      Effect.provide(layerFor(baseDir, layerSafeStorageFor(encryptionAvailable))),
+    );
   }).pipe(Effect.provide(NodeServices.layer));
 
 describe("DesktopConnectionCatalogStore", () => {
@@ -129,6 +144,36 @@ describe("DesktopConnectionCatalogStore", () => {
       }),
       false,
     ),
+  );
+
+  it.effect("a denied macOS Keychain leaves the catalog intact until the next launch", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "t4-keychain-" });
+      const stateDir = path.join(baseDir, "userdata");
+      const catalogPath = path.join(stateDir, "connection-catalog.json");
+      const original = JSON.stringify({
+        version: 1,
+        encryptedCatalog: Base64.encode(textEncoder.encode(emptyCatalog)),
+      });
+      yield* fs.makeDirectory(stateDir);
+      yield* fs.writeFileString(catalogPath, original);
+      const launch = DesktopConnectionCatalogStore.DesktopConnectionCatalogStore.pipe(
+        Effect.provide(layerFor(baseDir, ElectronSafeStorage.layer)),
+        Effect.provideService(HostProcess.Platform, "darwin"),
+      );
+      encryptStringAsync.mockRejectedValueOnce(new Error("Access denied"));
+      const store = yield* launch;
+      const reads = yield* Effect.all([store.get, store.get], { concurrency: "unbounded" });
+      assert.deepStrictEqual(reads, [Option.none(), Option.none()]);
+      assert.isFalse(yield* store.set("{}"));
+      assert.strictEqual(encryptStringAsync.mock.calls.length, 1);
+      assert.strictEqual(yield* fs.readFileString(catalogPath), original);
+      assert.deepStrictEqual(yield* fs.readDirectory(stateDir), ["connection-catalog.json"]);
+      const next = yield* launch;
+      assert.deepStrictEqual(yield* next.get, Option.some(emptyCatalog));
+    }).pipe(Effect.provide(NodeServices.layer)),
   );
 
   it.effect("migrates legacy relay, SSH, bearer profile, and credential data", () =>
@@ -257,7 +302,7 @@ describe("DesktopConnectionCatalogStore", () => {
       });
       const key = yield* Ref.make("original-key");
       const store = yield* DesktopConnectionCatalogStore.DesktopConnectionCatalogStore.pipe(
-        Effect.provide(layerFor(baseDir, true, key)),
+        Effect.provide(layerFor(baseDir, layerSafeStorageFor(true, key))),
       );
       const stateDir = path.join(baseDir, "userdata");
       const catalogPath = path.join(stateDir, "connection-catalog.json");

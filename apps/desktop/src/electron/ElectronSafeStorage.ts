@@ -69,6 +69,33 @@ export class ElectronSafeStorage extends Context.Service<
 export const make = Effect.gen(function* () {
   const platform = yield* HostProcess.Platform;
 
+  if (platform === "darwin") {
+    const encryptString = Effect.fn("ElectronSafeStorage.encryptString")(function (value: string) {
+      return Effect.tryPromise({
+        try: () => Electron.safeStorage.encryptStringAsync(value),
+        catch: (cause) => new ElectronSafeStorageEncryptError({ cause }),
+      });
+    });
+    // Share Clerk's async encryptor. The sync API opens the macOS Keychain separately.
+    // Electron 44 can report initialization even after denial. Probe a nonempty value
+    // once so an unavailable key never looks like a corrupt catalog.
+    const available = yield* Effect.cached(Effect.isSuccess(encryptString("T4")));
+    return ElectronSafeStorage.of({
+      isEncryptionAvailable: Effect.suspend(() =>
+        Electron.app.isReady() ? available : Effect.succeed(false),
+      ),
+      encryptString,
+      decryptString: Effect.fn("ElectronSafeStorage.decryptString")(function (value) {
+        return Effect.tryPromise({
+          try: async () =>
+            (await Electron.safeStorage.decryptStringAsync(Buffer.from(value))).result,
+          catch: (cause) => new ElectronSafeStorageDecryptError({ cause }),
+        });
+      }),
+      selectedStorageBackend: Effect.succeedNone,
+    });
+  }
+
   return ElectronSafeStorage.of({
     isEncryptionAvailable: Effect.try({
       try: () => Electron.safeStorage.isEncryptionAvailable(),
