@@ -37,7 +37,7 @@ import { environmentThreadDetails } from "../../state/threads";
 import { act, fakeTimers, render, stubGlobal } from "../../../test/render";
 import { RevertConfirmHost, openRevertConfirm } from "./ChatOverlayHosts";
 import { MessagesTimeline } from "./MessagesTimeline";
-import { ScrollToEndButton } from "./TimelineOverlays";
+import { TimelineScrollButtons } from "./TimelineOverlays";
 import { useTimelineFollow } from "./useTimelineFollow";
 import { resolveTimelineIsAtEnd } from "./MessagesTimeline.logic";
 import { makeStreamingTimelineFixture } from "../../test-fixtures";
@@ -1145,7 +1145,7 @@ describe("MessagesTimeline citations", () => {
           onViewportAttach={follow.attachTimelineViewport}
         />
         {follow.showScrollToBottom ? (
-          <ScrollToEndButton
+          <TimelineScrollButtons
             summary={null}
             bottom={4}
             onScrollToEnd={() => follow.scrollToEnd(true)}

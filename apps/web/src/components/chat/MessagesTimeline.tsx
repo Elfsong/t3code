@@ -158,6 +158,7 @@ import {
   type TimelineViewport,
 } from "./timelineViewport";
 import { useThreadFindPositionReader } from "./useThreadFindPositionReader";
+import { useReplyJump, type ReplyJump } from "./useReplyJump";
 import { ThreadActivityAnnouncer } from "./ThreadActivityAnnouncer";
 import { useStableHandoffRuns, useIncrementalTimelineRows, useStableRows } from "./useTimelineRows";
 import { useClientSettings } from "../../hooks/useSettings";
@@ -351,6 +352,8 @@ interface MessagesTimelineProps {
   onAnchorReady: (messageId: MessageId, anchorIndex: number) => void;
   onAnchorSizeChanged: (messageId: MessageId, size: number) => void;
   contentInsetEndAdjustment: number;
+  lastVisitedAt?: string | null | undefined;
+  renderScrollButtons?: (reply: ReplyJump | null) => ReactNode;
   onIsAtEndChange: (isAtEnd: boolean) => void;
   /** Disable while reading history to prevent LegendList re-pinning near the bottom. */
   liveFollowEnabled: boolean;
@@ -467,6 +470,8 @@ const ConversationTimeline = memo(function ConversationTimeline({
   onAnchorReady,
   onAnchorSizeChanged,
   contentInsetEndAdjustment: composerInsetEnd,
+  lastVisitedAt,
+  renderScrollButtons,
   onIsAtEndChange,
   liveFollowEnabled,
   onViewportAttach,
@@ -961,12 +966,31 @@ const ConversationTimeline = memo(function ConversationTimeline({
     size: true,
   };
 
+  const {
+    reply,
+    measure: measureReply,
+    isJumping: isJumpingToReply,
+    targetId: replyTargetId,
+  } = useReplyJump({
+    threadKey: listIdentityKey,
+    visitedAt: lastVisitedAt,
+    rows,
+    listRef,
+    bottomInset: contentInsetEndAdjustment,
+    enabled:
+      !syncing &&
+      !findOpen &&
+      !citationPositioning &&
+      !restoringThreadPosition &&
+      fullscreenAppRowId === null,
+    viewportRef,
+    history: historyControls,
+  });
+
   const refreshMinimap = useStableCallback(() => {
     const state = listRef.current?.getState?.();
-    if (restoringThreadPosition || state?.data !== rows) return;
-    if (!state || minimapItems.length === 0) {
-      return;
-    }
+    if (restoringThreadPosition || !state || state.data !== rows) return;
+    if (minimapItems.length === 0 && !replyTargetId) return;
 
     const firstBufferedIndex = state.startBuffered;
     const firstBufferedRow: HTMLElement | undefined =
@@ -981,6 +1005,8 @@ const ConversationTimeline = memo(function ConversationTimeline({
           viewport.getBoundingClientRect().top -
           firstBufferedRow.getBoundingClientRect().top
         : state.scroll;
+    measureReply(scroll);
+    if (minimapItems.length === 0) return;
     const visibleRange = resolveTimelineMinimapVisibleRange({ ...state, scroll });
     // Long threads share a strip between items; it is in view if any of them is.
     const stripsInView = new Map<HTMLSpanElement, boolean>();
@@ -1038,7 +1064,8 @@ const ConversationTimeline = memo(function ConversationTimeline({
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the minimap skips refreshes until the restore commits, and the restore can land without a scroll event
   useLayoutEffect(() => {
     if (!restoringThreadPosition) scheduleMinimapRefresh();
-  }, [restoringThreadPosition, scheduleMinimapRefresh]);
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- a new unread target or composer height can change visibility without scrolling
+  }, [restoringThreadPosition, scheduleMinimapRefresh, replyTargetId, contentInsetEndAdjustment]);
 
   // The measurement the last remember wrote, so a follow release can rewrite
   // it without reading render state from a listener.
@@ -1121,7 +1148,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
       viewportSize: scrollNode.clientHeight,
       contentSize: scrollNode.scrollHeight,
       timestampMs: performance.now(),
-      suppressed: historyAutoLoadSuppressed,
+      suppressed: historyAutoLoadSuppressed || isJumpingToReply(),
     };
     const gaps: ThreadHistoryAutoLoadGap[] = [];
     if (gapSeamsByRow.size > 0 && historyControls?.onLoadGap) {
@@ -1801,6 +1828,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
               }}
             />
           </TooltipScrollDismissArea>
+          {renderScrollButtons?.(reply)}
         </TimelineRowActivityCtx>
       </MarkdownFindContext>
     </TooltipProvider>
