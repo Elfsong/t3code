@@ -17,6 +17,7 @@ import {
   AlertDialogTitle,
 } from "../ui/alert-dialog";
 import { Button } from "../ui/button";
+import { SessionSecrets } from "./SessionSecrets";
 import { SecretProviderDialog } from "./SecretProviderDialog";
 import { classifySecretProvider } from "./SecretProviderDialog.logic";
 import { secretProviderUses } from "./SecretsSettings.logic";
@@ -106,6 +107,9 @@ function EnvironmentSecretProviders({
       : undefined;
   return (
     <>
+      {environment.serverConfig?.sessionSecretSettings && (
+        <SessionSecrets environmentId={environmentId} readOnly={readOnly} />
+      )}
       <SettingsSection
         {...setting("secret-providers")}
         headerAction={

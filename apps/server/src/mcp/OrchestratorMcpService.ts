@@ -2881,6 +2881,7 @@ const make = Effect.gen(function* () {
         record("pending"),
         () =>
           Effect.gen(function* () {
+            let checkedSettings = false;
             while (true) {
               const projection = yield* threadManagement
                 .getThreadRecords(threadId, ["runs", "turnItems"], {
@@ -2920,6 +2921,46 @@ const make = Effect.gen(function* () {
               if (current.rootNodeId !== nodeId) {
                 yield* record("cancelled");
                 return { kind: "cancelled" as const };
+              }
+              // A retried request id can refer to an earlier card. Only its recorded scope is authoritative.
+              if (
+                !checkedSettings &&
+                item?.type === "secret_request" &&
+                item.fields === undefined &&
+                item.url === undefined &&
+                item.providerThreadId != null &&
+                item.providerThreadId === current.providerThreadId &&
+                current.providerInstanceId === threadScope.thread.providerInstanceId &&
+                item.nodeId === nodeId
+              ) {
+                checkedSettings = true;
+                const settings = yield* serverSettings.getSettings.pipe(
+                  Effect.orElseSucceed(() => undefined),
+                );
+                const value =
+                  settings &&
+                  SecretRequests.matchingSessionSecret(settings.sessionSecrets, {
+                    projectId: projection.thread.projectId,
+                    threadId,
+                    providerInstanceId: current.providerInstanceId,
+                    providerThreadId: item.providerThreadId,
+                    label: item.label,
+                    delivery: item.delivery ?? "secretRef",
+                  });
+                if (value) {
+                  // If a vault is locked or the user already answered, follow the normal card flow.
+                  yield* secretRequests
+                    .answer({
+                      threadId,
+                      turnItemId,
+                      answer:
+                        typeof value === "string"
+                          ? { type: "save", secret: value }
+                          : { type: "reference", reference: value },
+                    })
+                    .pipe(Effect.ignore);
+                  continue;
+                }
               }
               yield* Effect.sleep(Duration.millis(SECRET_REQUEST_POLL_INTERVAL_MS));
             }

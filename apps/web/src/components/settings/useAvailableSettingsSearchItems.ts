@@ -21,8 +21,10 @@ import {
 /** Any environment whose server enables secret providers; gates the Secrets page, nav and search. */
 export function useHasSecretProvidersEnvironment() {
   const { environments } = useEnvironments();
-  return environments.some((environment) =>
-    hasFeatureFlag(environment.serverConfig, "secretProviders"),
+  return environments.some(
+    (environment) =>
+      environment.serverConfig?.sessionSecretSettings === true ||
+      hasFeatureFlag(environment.serverConfig, "secretProviders"),
   );
 }
 

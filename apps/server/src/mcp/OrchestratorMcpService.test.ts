@@ -18,6 +18,7 @@ import {
   type ScheduledTaskUpsertInput,
   ScheduledTaskId,
   ProjectId,
+  SecretRef,
   ProviderDriverKind,
   ProviderInstanceId,
   ProviderThreadId,
@@ -1627,6 +1628,78 @@ describe("OrchestratorMcpService provider resolution", () => {
           assert.deepEqual(yield* Ref.get(statuses), ["pending", "cancelled"]);
         }).pipe(Effect.provide(layerOrchestratorService.pipe(Layer.provide(dependencies))));
       }),
+  );
+
+  it.effect("answers a matching session request with only a one-use reference", () =>
+    Effect.gen(function* () {
+      const entry = {
+        projectId,
+        threadId: parentThreadId,
+        providerInstanceId: codexInstanceId,
+        providerThreadId: ProviderThreadId.make("provider-thread:parent"),
+        label: "GitHub token",
+        delivery: "secretRef" as const,
+        value: "test-private-token",
+      };
+      const ref = SecretRef.make("secret-ref:0123456789abcdef0123456789abcdef");
+      let item: { id: string; secretStatus: "pending" | "saved" } | undefined;
+      const dependencies = Layer.mergeAll(
+        NodeServices.layer,
+        NodeCrypto.layer,
+        Layer.mock(ThreadManagementService.ThreadManagementService)({
+          getThreadRecords: () =>
+            Effect.succeed({
+              ...parentProjection([]),
+              runs: parentProjection([]).runs.map((run) => ({
+                ...run,
+                providerThreadId: entry.providerThreadId,
+              })),
+              turnItems: item
+                ? [
+                    {
+                      ...item,
+                      type: "secret_request",
+                      providerThreadId: entry.providerThreadId,
+                      label: entry.label,
+                      nodeId: parentNodeId,
+                      runId: parentRunId,
+                    },
+                  ]
+                : [],
+            } as never),
+          dispatch: (command) => {
+            if (command.type !== "secret_request.record" || command.secretStatus !== "pending")
+              return Effect.die("Unexpected command");
+            assert.notInclude(JSON.stringify(command), entry.value);
+            item = { id: command.turnItemId, secretStatus: "pending" };
+            return Effect.succeed({} as never);
+          },
+        }),
+        ServerSettings.layerTest({ sessionSecrets: { github: entry } }),
+        providerRegistryLayer([]),
+        adapterRegistryLayer([]),
+        Layer.mock(ProjectService.ProjectService)({ getById: () => Effect.succeedNone }),
+        Layer.mock(SecretRequests.SecretRequests)({
+          answer: (input) =>
+            Effect.sync(() => {
+              assert.deepEqual(input.answer, { type: "save", secret: entry.value });
+              assert.equal(input.turnItemId, item?.id);
+              item = { id: input.turnItemId, secretStatus: "saved" };
+            }),
+          savedRef: () => Effect.succeedSome(ref),
+        }),
+        Layer.mock(RemoteDelegation.RemoteDelegation)({}),
+        Layer.mock(ScheduledTaskService.ScheduledTaskService)({}),
+      );
+      yield* Effect.gen(function* () {
+        const service = yield* OrchestratorMcpService.OrchestratorMcpService;
+        const result = yield* service.requestSecret(scope, {
+          label: entry.label,
+          reason: "Connect the account.",
+        });
+        assert.deepEqual(result, { status: "saved", secretRef: ref });
+      }).pipe(Effect.provide(layerOrchestratorService.pipe(Layer.provide(dependencies))));
+    }),
   );
 
   // Command receipts dedupe by commandId, so a later run reusing the identity gets no card.

@@ -9,6 +9,7 @@ import {
   type OrchestrationV2TurnItem,
   type ProjectId,
   type SecretReference,
+  type SessionSecret,
   type SecretRequestAnswerInput,
   type ThreadId,
 } from "@t3tools/contracts";
@@ -30,6 +31,22 @@ import * as Semaphore from "effect/Semaphore";
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import * as Metrics from "../observability/Metrics.ts";
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
+
+export function matchingSessionSecret(
+  entries: Readonly<Record<string, SessionSecret>>,
+  request: Omit<SessionSecret, "value">,
+) {
+  const matches = Object.values(entries).filter(
+    (entry) =>
+      entry.projectId === request.projectId &&
+      entry.threadId === request.threadId &&
+      entry.providerInstanceId === request.providerInstanceId &&
+      entry.providerThreadId === request.providerThreadId &&
+      entry.label === request.label &&
+      entry.delivery === request.delivery,
+  );
+  return matches.length === 1 ? matches[0]?.value : undefined;
+}
 
 const SECRET_REF_PREFIX = "secret-ref:";
 const storeName = (ref: SecretRef) => `secret-request-${ref.slice(SECRET_REF_PREFIX.length)}`;

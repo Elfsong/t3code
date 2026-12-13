@@ -21,6 +21,7 @@ import {
   ForwardCompatibleOptional,
   OmittedWhenNull,
   ProjectId,
+  ProviderThreadId,
   ThreadId,
   TrimmedNonEmptyString,
   TrimmedString,
@@ -1446,7 +1447,21 @@ export const CloudSpeechCredentials = Schema.Struct({
   elevenlabs: CloudSpeechCredential,
 });
 
+const SessionSecret = Schema.Struct({
+  projectId: ProjectId,
+  threadId: ThreadId,
+  providerInstanceId: ProviderInstanceId,
+  providerThreadId: ProviderThreadId,
+  label: TrimmedNonEmptyString,
+  delivery: Schema.Literals(["secretRef", "file"]),
+  value: SettingsSecretValue,
+});
+export type SessionSecret = typeof SessionSecret.Type;
+
 export const ServerSettings = Schema.Struct({
+  sessionSecrets: Schema.Record(SecretProviderSlug, SessionSecret).pipe(
+    Schema.withDecodingDefault(Effect.succeed({})),
+  ),
   // Null means unmigrated; empty is authoritative and must not resurrect cleared preferences.
   favorites: Schema.NullOr(ModelFavorites).pipe(Schema.withDecodingDefault(Effect.succeed(null))),
   providerModelPreferences: Schema.NullOr(ProviderModelPreferences).pipe(
@@ -2345,6 +2360,9 @@ export const ServerSettingsPatch = Schema.Struct({
   textGenerators: Schema.optionalKey(
     Schema.Record(ProviderInstanceId, Schema.NullOr(TextGeneratorConfig)),
   ),
+  sessionSecrets: Schema.optionalKey(
+    Schema.Record(SecretProviderSlug, Schema.NullOr(SessionSecret)),
+  ),
   secretProviders: Schema.optionalKey(
     Schema.Record(SecretProviderId, Schema.NullOr(SecretProviderConfigWrite)),
   ),
@@ -2399,6 +2417,7 @@ export function requiredScopesForServerSettingsPatch(
       key === "usageLimitSources" ||
       key === "textGenerators" ||
       key === "secretProviders" ||
+      key === "sessionSecrets" ||
       // A server is a command T3 runs for every agent, like a provider binary.
       key === "mcpServers"
     ) {

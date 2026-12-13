@@ -4,6 +4,8 @@ import { assert, it } from "@effect/vitest";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import {
   ProjectId,
+  ProviderInstanceId,
+  ProviderThreadId,
   type OrchestrationV2ServerCommand,
   SecretProviderId,
   SecretProviderKind,
@@ -32,6 +34,34 @@ import * as SecretRequests from "./SecretRequests.ts";
 const threadId = ThreadId.make("thread-orchestrator");
 const turnItemId = TurnItemId.make("turn-item:secret-request:1");
 const projectId = ProjectId.make("project-1");
+
+it("keeps the same token name separate across conversations and provider sessions", () => {
+  const request = {
+    projectId,
+    threadId,
+    providerInstanceId: ProviderInstanceId.make("codex"),
+    providerThreadId: ProviderThreadId.make("session-a"),
+    label: "GitHub token",
+    delivery: "secretRef" as const,
+  };
+  const second = { ...request, providerThreadId: ProviderThreadId.make("session-b") };
+  const first = { ...request, value: "first-token" };
+  const entries = { first, second: { ...second, value: "second-token" } };
+  const match = SecretRequests.matchingSessionSecret;
+  assert.equal(match(entries, request), "first-token");
+  assert.equal(match(entries, second), "second-token");
+  assert.isUndefined(match(entries, { ...request, threadId: ThreadId.make("fork") }));
+  assert.isUndefined(
+    match(entries, { ...request, providerThreadId: ProviderThreadId.make("new") }),
+  );
+  assert.isUndefined(
+    match(entries, { ...request, providerInstanceId: ProviderInstanceId.make("other") }),
+  );
+  assert.isUndefined(match(entries, { ...request, projectId: ProjectId.make("other") }));
+  assert.isUndefined(match(entries, { ...request, label: "token" }));
+  assert.isUndefined(match(entries, { ...request, delivery: "file" }));
+  assert.isUndefined(match({ ...entries, duplicate: first }, request));
+});
 
 const FAKE_KIND = SecretProviderKind.make("fake");
 const vault = SecretProviderId.make("vault");

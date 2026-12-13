@@ -2,7 +2,13 @@
 
 Keep credentials in 1Password instead of storing raw values in T4, and let agents request one-off secrets in a private card instead of chat history.
 
-> Note: **Settings → Secrets** is in preview and may not appear in every build. In-thread secret request cards from agents work everywhere.
+## Automatically answer a session request
+
+On web or desktop, select the environment in **Settings → Secrets → Session secrets → Add secret**. Choose a project and a session, copy the exact request name (including capitalization), and select a delivery method. Enter a reusable token or choose a configured 1Password reference. The server keeps literal tokens in its private secrets directory until you replace or remove them.
+
+Each session can have its own value for the same name. Only the selected conversation, provider instance and provider thread can use it automatically. Renaming the conversation does not change the binding. A new provider thread, fork or different provider needs a separate entry. Start a conversation before choosing it in Settings. A **One-time reference** goes to a tool. A **Shell file** lets the agent's commands read the token for about 24 hours. Removing the entry stops future automatic answers but does not revoke copies already delivered.
+
+Requests with a sign-in URL or multiple fields, ambiguous matches and unreadable references still need your input. **Save securely** on a request card only answers that request. Older servers may not show session secrets.
 
 ## Connect 1Password
 

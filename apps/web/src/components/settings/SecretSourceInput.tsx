@@ -38,11 +38,17 @@ const STORED_VALUE = "__stored__";
 const decodeSecretReference = Schema.decodeUnknownOption(SecretReference);
 
 /** Secret providers a setting can point at; empty when the environment cannot read references. */
-export function useSecretSources(environmentId: EnvironmentId): ReadonlyArray<SecretSource> {
+export function useSecretSources(
+  environmentId: EnvironmentId,
+  sessionSecrets = false,
+): ReadonlyArray<SecretSource> {
   const providers = useEnvironmentSettings(environmentId, (settings) => settings.secretProviders);
   const supported = useAtomValue(
     serverEnvironment.configValueAtom(environmentId),
-    (config) => hasFeatureFlag(config, "secretProviders") && config?.secretReferences === true,
+    (config) =>
+      (hasFeatureFlag(config, "secretProviders") ||
+        (sessionSecrets && config?.sessionSecretSettings === true)) &&
+      config?.secretReferences === true,
   );
   if (!supported) return NO_SECRET_SOURCES;
   return (Object.entries(providers) as Array<[SecretProviderId, SecretProviderConfig]>)

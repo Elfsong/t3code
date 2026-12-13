@@ -26,7 +26,8 @@ type SecretUseSettings = Pick<
   | "easDeviceHosts"
   | "simlockDeviceHosts"
   | "cloudSpeechCredentials"
->;
+> &
+  Partial<Pick<ServerSettings, "sessionSecrets">>;
 
 interface SecretProviderUse {
   readonly id: string;
@@ -64,6 +65,11 @@ export function secretProviderUses(
   };
 
   return [
+    ...Object.entries(settings.sessionSecrets ?? {}).flatMap(([id, entry]) =>
+      isSecretReference(entry.value) && entry.value.provider === providerId
+        ? [{ id: `session:${id}`, label: entry.label }]
+        : [],
+    ),
     ...Object.entries(settings.providerInstances).flatMap(([instanceId, instance]) => {
       const client = getProviderClient(instance.driver);
       const owner = instance.displayName ?? client?.label ?? instanceId;

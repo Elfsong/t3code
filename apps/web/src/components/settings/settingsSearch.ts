@@ -1617,6 +1617,13 @@ const SETTINGS_SEARCH_ITEMS = [
     ],
   },
   {
+    id: "session-secrets",
+    title: msg("Session secrets"),
+    to: "/settings/secrets",
+    searchTerms: [msg("token password automatic")],
+    secretProvidersOnly: true,
+  },
+  {
     id: "secret-providers",
     title: msg("Secret providers"),
     to: "/settings/secrets",

@@ -5,6 +5,8 @@ import {
   type ManagedPolicyDocument,
   ModelSelection,
   ProjectId,
+  ThreadId,
+  ProviderThreadId,
   ProjectScript,
   ProviderDriverKind,
   ProviderInstanceId,
@@ -195,6 +197,55 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
       );
       assert.equal(persisted.responseStreamingMode, "turn");
       assert.deepEqual(persisted.projectSettingsOverrides, settings.projectSettingsOverrides);
+    }).pipe(Effect.provide(layerServerSettings())),
+  );
+
+  it.effect("keeps reusable session tokens out of settings files and client snapshots", () =>
+    Effect.gen(function* () {
+      const service = yield* ServerSettingsModule.ServerSettingsService;
+      const config = yield* ServerConfig.ServerConfig;
+      const fs = yield* FileSystem.FileSystem;
+      const entry = {
+        projectId: ProjectId.make("one"),
+        threadId: ThreadId.make("first"),
+        providerInstanceId: ProviderInstanceId.make("codex"),
+        providerThreadId: ProviderThreadId.make("session-1"),
+        label: "API token",
+        delivery: "secretRef" as const,
+        value: "test-private-token",
+      };
+      yield* service.updateSettings({ sessionSecrets: { first: entry } });
+      const saved = yield* service.getSettings;
+      assert.deepEqual(saved.sessionSecrets.first, entry);
+      assert.notInclude(yield* fs.readFileString(config.settingsPath), entry.value);
+      const client = ServerSettingsModule.redactServerSettingsForClient(saved, {
+        secretReferences: true,
+      });
+      assert.equal(client.sessionSecrets.first?.value, SECRET_REDACTED);
+      const legacy = ServerSettingsModule.redactServerSettingsForClient(
+        {
+          ...saved,
+          sessionSecrets: {
+            first: {
+              ...entry,
+              value: {
+                provider: SecretProviderId.make("vault"),
+                reference: "op://Private/Token/key",
+              },
+            },
+          },
+        },
+        { secretReferences: false },
+      );
+      assert.equal(legacy.sessionSecrets.first?.value, SECRET_REDACTED);
+      yield* service.updateSettings({ sessionSecrets: { first: null } });
+      assert.deepEqual((yield* service.getSettings).sessionSecrets, {});
+      assert.deepEqual(
+        (yield* fs.readDirectory(config.secretsDir)).filter((name) =>
+          name.startsWith("session-secret-"),
+        ),
+        [],
+      );
     }).pipe(Effect.provide(layerServerSettings())),
   );
 
@@ -1323,6 +1374,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
     Effect.sync(() => {
       // Shipped clients decode these as strings. Each must be covered by the older-client case above.
       assert.deepEqual(strictSecretReferencePaths(ServerSettings.ast), [
+        "sessionSecrets.*.value",
         "cloudSpeechCredentials.openai",
         "cloudSpeechCredentials.xai",
         "cloudSpeechCredentials.openrouter",

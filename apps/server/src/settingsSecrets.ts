@@ -1,3 +1,5 @@
+// @effect-diagnostics-next-line nodeBuiltinImport:off -- Slot names are derived synchronously in the settings mapper.
+import * as NodeCrypto from "node:crypto";
 import {
   AntigravitySettings,
   ClaudeSettings,
@@ -243,6 +245,25 @@ function mapSecretFieldGroups(
 
   return {
     ...settings,
+    sessionSecrets: Object.fromEntries(
+      Object.entries(settings.sessionSecrets).map(([id, entry]) => {
+        // A redacted echo must never move a credential to a different project or delivery mode.
+        const slot = NodeCrypto.createHash("sha256")
+          .update(
+            JSON.stringify([
+              id,
+              entry.projectId,
+              entry.threadId,
+              entry.providerInstanceId,
+              entry.providerThreadId,
+              entry.label,
+              entry.delivery,
+            ]),
+          )
+          .digest("hex");
+        return [id, mapFields(entry, ["value"], () => `session-secret-${slot}`)];
+      }),
+    ) as ServerSettings["sessionSecrets"],
     cloudSpeechCredentials: mapFields(
       settings.cloudSpeechCredentials,
       voiceSecretFields,
