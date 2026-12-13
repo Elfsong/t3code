@@ -32,7 +32,7 @@ Providers enforce permissions differently, and some read-only actions proceed ev
 - **fx**: No **Auto-accept edits**; **Full access** requires fx 0.0.14+ (otherwise falls back to Supervised).
 - **Muse Code**: No **Auto-accept edits** (falls back to Supervised).
 - **Kiro**: Only **Supervised** and **Full access** (other modes fall back to Supervised). In Supervised, Kiro also asks you to review turn file changes; see [Kiro](./providers-kiro.md#permission-modes).
-- With **Antigravity** on desktop and web, switching between **Supervised**, **Auto-accept edits**, and **Full access** affects new requests in the current reply. Answer any approval already on screen separately. Switching from **Auto** to any of those modes also applies immediately; switching to **Auto** takes effect on the next turn. Antigravity may still send native approval prompts in **Full access**.
+- With **Antigravity** on desktop and web, switching between **Supervised**, **Auto-accept edits**, and **Full access** affects new requests in the current reply. Answer any approval already on screen separately. Changes to or from **Auto** take effect on the next turn. While a different mode is selected for your next message, a notice above the composer shows the current reply’s mode and the next message’s mode. To apply it sooner, stop the reply, then resume. Antigravity may still send native approval prompts in **Full access**.
 - **ACP Registry agents**: T4 answers their approval requests according to the selected mode; see [ACP Registry permissions](./providers-acp.md#permissions-and-terminals).
 
 See the [provider guides](./install.md#providers) for provider-specific setup and limits.

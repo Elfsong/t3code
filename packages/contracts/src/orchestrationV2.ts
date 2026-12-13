@@ -359,10 +359,8 @@ export const OrchestrationV2SessionCapabilities = Schema.Struct({
   supportsModelSwitchInSession: Schema.Boolean,
   supportsProviderSwitchingViaHandoff: Schema.Boolean,
   supportsRuntimeModeSwitchInSession: Schema.Boolean,
-  /** Target modes that apply to new requests in the current turn. */
+  /** Transitions between these modes also apply to new requests in the current turn. */
   liveRuntimeModes: Schema.optional(ForwardCompatibleArray(RuntimeMode)),
-  /** Source modes for live transitions; defaults to liveRuntimeModes when omitted. */
-  liveRuntimeModeSources: Schema.optional(ForwardCompatibleArray(RuntimeMode)),
   pendingRequestsSurviveRestart: Schema.Boolean,
 });
 export type OrchestrationV2SessionCapabilities = typeof OrchestrationV2SessionCapabilities.Type;
