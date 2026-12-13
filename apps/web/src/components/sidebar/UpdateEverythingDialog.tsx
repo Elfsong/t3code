@@ -3,7 +3,7 @@ import { EnvironmentId } from "@t3tools/contracts";
 import { Atom } from "effect/reactivity";
 import { ChevronRightIcon } from "lucide-react";
 import { msg, T, useGT, useMessages, plural, part, Var } from "gt-react";
-import { Fragment, type RefObject, useRef } from "react";
+import { Fragment, type RefObject, useRef, useState } from "react";
 
 import { environmentThreadShells } from "~/state/threads";
 import {
@@ -15,11 +15,16 @@ import {
   AlertDialogPopup,
   AlertDialogTitle,
 } from "../ui/alert-dialog";
+import { Checkbox } from "../ui/checkbox";
 import { Button } from "../ui/button";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../ui/collapsible";
 import { MiddleTruncate } from "../ui/middle-truncate";
 import { ScrollArea } from "../ui/scroll-area";
-import type { RestartingMachine, UpdateEverythingRow } from "./updateEverything.logic";
+import {
+  appUpdateKey,
+  type RestartingMachine,
+  type UpdateEverythingRow,
+} from "./updateEverything.logic";
 
 const isRunning = (status: string) =>
   status === "preparing" || status === "starting" || status === "running";
@@ -49,7 +54,8 @@ interface UpdateEverythingDialogProps {
   readonly providerCount: number;
   readonly rows: ReadonlyArray<UpdateEverythingRow>;
   readonly restarts: ReadonlyArray<RestartingMachine>;
-  readonly onConfirm: () => void;
+  readonly selectable?: boolean;
+  readonly onConfirm: (selection: ReadonlySet<string>) => void;
   /** Overrides the "Update N machines?" title, for an update-track switch. */
   readonly title?: string;
   readonly confirmLabel?: string;
@@ -96,11 +102,12 @@ const APP_LABELS = {
 } as const;
 
 function UpdateEverythingDialogContent({
-  version,
-  serversOnly = false,
-  providerCount,
+  version: targetVersion,
+  serversOnly: onlyServers = false,
+  providerCount: totalProviders,
   rows,
-  restarts,
+  restarts: allRestarts,
+  selectable = false,
   onConfirm,
   cancelRef,
   title,
@@ -112,6 +119,50 @@ function UpdateEverythingDialogContent({
 }: UpdateEverythingDialogContentProps) {
   const gt = useGT();
   const m = useMessages();
+  // Once edited, the selection is explicit. Late check results require a new opt-in.
+  const [chosen, setChosen] = useState<ReadonlySet<string> | null>(null);
+  const keys = new Set(
+    rows.flatMap((row) => [
+      ...(row.app ? [appUpdateKey(row)] : []),
+      ...row.providers.map((provider) => provider.key),
+    ]),
+  );
+  const selection = new Set([...keys].filter((key) => !chosen || chosen.has(key)));
+  const showApp = rows.some((row) => row.app || row.skipped);
+  const selectedApps = rows.filter((row) => row.app && selection.has(appUpdateKey(row)));
+  const version = selectable && selectedApps.length === 0 ? null : targetVersion;
+  const serversOnly = onlyServers || (selectable && !selection.has("local"));
+  const providerCount = chosen
+    ? rows.reduce(
+        (total, row) =>
+          total + row.providers.filter((provider) => selection.has(provider.key)).length,
+        0,
+      )
+    : totalProviders;
+  const restarts = selectable
+    ? allRestarts.filter((machine) =>
+        selectedApps.some((row) => row.environmentId === machine.environmentId),
+      )
+    : allRestarts;
+  const choice = (key: string, label: string, machine: string) =>
+    selectable ? (
+      <label className="flex cursor-pointer items-center gap-2 py-1">
+        <Checkbox
+          checked={selection.has(key)}
+          disabled={busy}
+          aria-label={`${machine} · ${label}`}
+          onCheckedChange={(checked) => {
+            const next = new Set(selection);
+            if (checked) next.add(key);
+            else next.delete(key);
+            setChosen(next);
+          }}
+        />
+        <span className="wrap-anywhere">{label}</span>
+      </label>
+    ) : (
+      label
+    );
   const stopped = useAtomValue(
     runningThreadCountAtom(
       restarts
@@ -146,13 +197,15 @@ function UpdateEverythingDialogContent({
                 : skipped.length > 0
                   ? gt`Nothing to update`
                   : gt`Up to date`
-              : gt`${plural(
-                  { count: updating.length },
-                  {
-                    one: part`Update ${{ count: updating.length }} machine?`,
-                    other: part`Update ${{ count: updating.length }} machines?`,
-                  },
-                )}`)}
+              : selectable
+                ? gt`Updates`
+                : gt`${plural(
+                    { count: updating.length },
+                    {
+                      one: part`Update ${{ count: updating.length }} machine?`,
+                      other: part`Update ${{ count: updating.length }} machines?`,
+                    },
+                  )}`)}
         </AlertDialogTitle>
         {!hasNothingToUpdate ? (
           <AlertDialogDescription>
@@ -193,11 +246,32 @@ function UpdateEverythingDialogContent({
                 {note}
               </p>
             ))}
+            {selectable && keys.size > 0 ? (
+              <label className="flex cursor-pointer items-center gap-2 border-b pb-2 text-sm">
+                <Checkbox
+                  checked={selection.size === keys.size}
+                  indeterminate={selection.size > 0 && selection.size < keys.size}
+                  disabled={busy}
+                  onCheckedChange={(checked) => setChosen(checked ? keys : new Set())}
+                />
+                <T>Select all</T>
+                <span
+                  aria-hidden="true"
+                  className="ms-auto text-muted-foreground text-xs tabular-nums"
+                >
+                  {selection.size} / {keys.size}
+                </span>
+              </label>
+            ) : null}
             {/* Machine names truncate first. Provider lists wrap between names, never inside one. */}
             {updating.length > 0 ? (
               <div
                 role="table"
-                className="grid grid-cols-[minmax(4rem,max-content)_max-content_minmax(min-content,1fr)_max-content] gap-x-4 text-sm"
+                className={
+                  showApp
+                    ? "grid grid-cols-[minmax(4rem,max-content)_max-content_minmax(0,1fr)_max-content] gap-x-2 text-sm sm:gap-x-4"
+                    : "grid grid-cols-[minmax(4rem,max-content)_minmax(0,1fr)_max-content] gap-x-2 text-sm sm:gap-x-4"
+                }
               >
                 <div
                   role="row"
@@ -206,7 +280,7 @@ function UpdateEverythingDialogContent({
                   <span role="columnheader">
                     <T>Machine</T>
                   </span>
-                  <span role="columnheader">T4</span>
+                  {showApp ? <span role="columnheader">T4</span> : null}
                   <span role="columnheader">
                     <T>Providers</T>
                   </span>
@@ -216,30 +290,34 @@ function UpdateEverythingDialogContent({
                   <div
                     key={row.environmentId ?? "this-app"}
                     role="row"
-                    className="col-span-full grid grid-cols-subgrid border-b border-border/50 py-1.5 last:border-b-0"
+                    className="col-span-full grid grid-cols-subgrid items-center border-b border-border/50 py-1.5 last:border-b-0"
                   >
-                    <span role="cell" className="max-w-32 min-w-0">
+                    <span role="cell" className="max-w-32 min-w-0 sm:max-w-48">
                       <span className="sr-only">{row.label}</span>
                       <MiddleTruncate value={row.label} aria-hidden />
                     </span>
-                    <span role="cell">
-                      {row.app !== null ? m(APP_LABELS[row.app]) : null}
-                      {row.app === null && row.skipped !== null ? (
-                        <span className="text-muted-foreground">
-                          <T>Skipped</T>
-                        </span>
-                      ) : null}
-                      {row.app === "this-app" ? (
-                        <span className="block text-muted-foreground text-xs">
-                          <T>restarts last</T>
-                        </span>
-                      ) : null}
-                    </span>
+                    {showApp ? (
+                      <span role="cell">
+                        {row.app !== null
+                          ? choice(appUpdateKey(row), m(APP_LABELS[row.app]), row.label)
+                          : null}
+                        {row.app === null && row.skipped !== null ? (
+                          <span className="text-muted-foreground">
+                            <T>Skipped</T>
+                          </span>
+                        ) : null}
+                        {row.app === "this-app" && selection.has(appUpdateKey(row)) ? (
+                          <span className="block text-muted-foreground text-xs">
+                            <T>restarts last</T>
+                          </span>
+                        ) : null}
+                      </span>
+                    ) : null}
                     <span role="cell">
                       {row.providers.map((provider, index) => (
-                        <Fragment key={provider}>
-                          <span className="whitespace-nowrap">{provider}</span>
-                          {index < row.providers.length - 1 ? ", " : null}
+                        <Fragment key={provider.key}>
+                          {choice(provider.key, provider.label, row.label)}
+                          {!selectable && index < row.providers.length - 1 ? ", " : null}
                         </Fragment>
                       ))}
                     </span>
@@ -323,8 +401,13 @@ function UpdateEverythingDialogContent({
           <T>Cancel</T>
         </AlertDialogClose>
         <Button
-          disabled={disabledReason !== null || busy || hasNothingToUpdate}
-          onClick={onConfirm}
+          disabled={
+            disabledReason !== null ||
+            busy ||
+            hasNothingToUpdate ||
+            (selectable && selection.size === 0)
+          }
+          onClick={() => onConfirm(selection)}
         >
           {confirmLabel ?? gt({ context: "verb, confirms the update" })`Update`}
         </Button>

@@ -35,6 +35,7 @@ import * as DesktopEnvironment from "../app/DesktopEnvironment.ts";
 import * as DesktopObservability from "../app/DesktopObservability.ts";
 import * as DesktopState from "../app/DesktopState.ts";
 import * as ElectronPowerMonitor from "../electron/ElectronPowerMonitor.ts";
+import * as T4MacUpdater from "../electron/T4MacUpdater.ts";
 import * as ElectronUpdater from "../electron/ElectronUpdater.ts";
 import * as ElectronWindow from "../electron/ElectronWindow.ts";
 import * as IpcChannels from "../ipc/channels.ts";
@@ -393,17 +394,32 @@ export const make = Effect.gen(function* () {
   const pool = yield* DesktopBackendPool.DesktopBackendPool;
   const sshEnvironment = yield* DesktopSshEnvironment.DesktopSshEnvironment;
   const desktopState = yield* DesktopState.DesktopState;
-  const electronUpdater = yield* ElectronUpdater.ElectronUpdater;
+  const defaultUpdater = yield* ElectronUpdater.ElectronUpdater;
   const powerMonitor = yield* ElectronPowerMonitor.ElectronPowerMonitor;
   const electronWindow = yield* ElectronWindow.ElectronWindow;
-  const environment = yield* DesktopEnvironment.DesktopEnvironment;
+  const desktop = yield* DesktopEnvironment.DesktopEnvironment;
   const fileSystem = yield* FileSystem.FileSystem;
   const desktopSettings = yield* DesktopAppSettings.DesktopAppSettings;
   const policy = yield* DesktopUpdatePolicy.DesktopUpdatePolicy;
   // Any user can set the mock flag, so it never replaces an administrator's update source.
   const mockUpdates = config.mockUpdates && policy.message === null;
 
-  const appUpdateYmlConfigRef = yield* Ref.make<Option.Option<AppUpdateYmlConfig>>(Option.none());
+  const bundledFeed = yield* fileSystem.readFileString(desktop.appUpdateYmlPath, "utf-8").pipe(
+    Effect.flatMap(parseAppUpdateYml),
+    Effect.orElseSucceed(() => Option.none<AppUpdateYmlConfig>()),
+  );
+  const useT4Feed =
+    desktop.platform === "darwin" &&
+    desktop.processArch === "arm64" &&
+    desktop.isPackaged &&
+    !desktop.isDevelopment &&
+    !mockUpdates &&
+    policy.feedUrl === undefined &&
+    (Option.isNone(bundledFeed) ||
+      (bundledFeed.value.owner === "Elfsong" && bundledFeed.value.repo === "t3code"));
+  const electronUpdater = useT4Feed ? T4MacUpdater.make(desktop.resourcesPath) : defaultUpdater;
+  const environment = useT4Feed ? { ...desktop, appVersion: T4MacUpdater.currentVersion } : desktop;
+
   const activeUpdateActionRef = yield* Ref.make<Option.Option<UpdateAction>>(Option.none());
   const installRunningBackendsRef = yield* Ref.make<
     ReadonlyArray<DesktopBackendPool.DesktopBackendInstance>
@@ -461,16 +477,6 @@ export const make = Effect.gen(function* () {
       }),
     );
 
-  const readAppUpdateYml = fileSystem.readFileString(environment.appUpdateYmlPath, "utf-8").pipe(
-    Effect.option,
-    Effect.flatMap(
-      Option.match({
-        onNone: () => Effect.succeed(Option.none<AppUpdateYmlConfig>()),
-        onSome: parseAppUpdateYml,
-      }),
-    ),
-  );
-
   // electron-updater uses this marker to install .deb updates with dpkg.
   const isDebPackage =
     environment.platform === "linux" && environment.isPackaged
@@ -482,15 +488,10 @@ export const make = Effect.gen(function* () {
           )
       : false;
 
-  const hasUpdateFeedConfig = Ref.get(appUpdateYmlConfigRef).pipe(
-    Effect.map(
-      (appUpdateYmlConfig) =>
-        Option.isSome(appUpdateYmlConfig) || mockUpdates || policy.feedUrl !== undefined,
-    ),
-  );
+  const hasFeedConfig =
+    useT4Feed || Option.isSome(bundledFeed) || mockUpdates || policy.feedUrl !== undefined;
 
-  const resolveDisabledReason = Effect.gen(function* () {
-    const hasFeedConfig = yield* hasUpdateFeedConfig;
+  const resolveDisabledReason = Effect.sync(() => {
     return Option.fromNullishOr(
       getAutoUpdateDisabledReason({
         policy,
@@ -508,9 +509,9 @@ export const make = Effect.gen(function* () {
   // Without nightly, an install on that channel stays put until its user picks stable: moving it
   // silently would be a downgrade nobody asked for, and checking nightly would break the policy.
   const channelBlockedReason = (channel: DesktopUpdateChannel): Option.Option<string> =>
-    channel === "nightly" && !policy.allowNightly
+    channel === "nightly" && (useT4Feed || !policy.allowNightly)
       ? Option.some(
-          `${policy.message ?? "Nightly updates are turned off on this machine."} Switch to the stable channel to keep getting updates.`,
+          `${useT4Feed ? "T4 publishes stable releases only." : (policy.message ?? "Nightly updates are turned off on this machine.")} Switch to the stable channel to keep getting updates.`,
         )
       : Option.none();
 
@@ -1129,9 +1130,20 @@ export const make = Effect.gen(function* () {
     poller: DesktopUpdatePollerError["poller"],
   ) {
     if (!(yield* checkForUpdates(poller))) return;
-    if (!(yield* Ref.get(lastCheckFailedRef))) return;
-    yield* Effect.sleep(AUTO_UPDATE_RETRY_DELAY);
-    if (yield* Ref.get(lastCheckFailedRef)) yield* checkForUpdates(`${poller}-retry`);
+    if (yield* Ref.get(lastCheckFailedRef)) {
+      yield* Effect.sleep(AUTO_UPDATE_RETRY_DELAY);
+      if (yield* Ref.get(lastCheckFailedRef)) yield* checkForUpdates(`${poller}-retry`);
+    }
+    if (useT4Feed) {
+      const state = yield* Ref.get(updateStateRef);
+      if (
+        state.status === "available" &&
+        state.errorContext === null &&
+        !(yield* Ref.get(lastCheckFailedRef))
+      ) {
+        yield* downloadAvailableUpdate(false);
+      }
+    }
   });
 
   const forkPoller = (
@@ -1378,9 +1390,6 @@ export const make = Effect.gen(function* () {
       const runEffect = (effect: Effect.Effect<void>) => {
         void Effect.runPromiseWith(context)(effect);
       };
-
-      const appUpdateYmlConfig = yield* readAppUpdateYml;
-      yield* Ref.set(appUpdateYmlConfigRef, appUpdateYmlConfig);
 
       const notAppliedVersion = yield* readNotAppliedInstallVersion;
       yield* Ref.set(notAppliedVersionRef, notAppliedVersion);

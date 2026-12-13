@@ -766,6 +766,15 @@ export function getUpdateEverythingToastView(
   };
 }
 
+export interface ProviderUpdateChoice {
+  readonly key: string;
+  readonly label: string;
+}
+
+export function appUpdateKey(row: Pick<UpdateEverythingRow, "app" | "environmentId">) {
+  return row.app === "this-app" ? "local" : `server:${row.environmentId}`;
+}
+
 export interface UpdateEverythingPlan {
   readonly localVersion: string | null;
   /** Machines whose servers this app hosts; this app's update restarts them. */
@@ -779,7 +788,7 @@ export interface UpdateEverythingPlan {
   readonly providerMachines: ReadonlyArray<{
     readonly environmentId: EnvironmentId;
     readonly label: string;
-    readonly providers: ReadonlyArray<string>;
+    readonly providers: ReadonlyArray<ProviderUpdateChoice>;
   }>;
   readonly skipped: ReadonlyArray<SkippedMachine>;
 }
@@ -789,7 +798,7 @@ export interface UpdateEverythingRow {
   readonly label: string;
   readonly app: "this-app" | "server" | "desktop-app" | null;
   readonly skipped: string | null;
-  readonly providers: ReadonlyArray<string>;
+  readonly providers: ReadonlyArray<ProviderUpdateChoice>;
 }
 
 /** "Update this app, 2 servers, and 3 providers" as one sentence per combination; null when nothing. */

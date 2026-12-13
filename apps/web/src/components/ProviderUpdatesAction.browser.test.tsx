@@ -153,6 +153,20 @@ it("provider updates and checks exclude connections without a confirmed manageme
     await updates.updateAll({ quiet: true });
   });
   expect(state.requests).toEqual([writableId]);
+  const selection = new Set(updates.machines[0]!.candidates.map((candidate) => candidate.key));
+  const otherId = state.environments[0]!.environmentId;
+  await act(() => {
+    appAtomRegistry.set(fixture.sessions.get(otherId)!, session([AuthProvidersManageScope]));
+  });
+  expect(updates.machines).toHaveLength(2);
+  state.requests = [];
+  await act(async () => {
+    await updates.updateAll({ quiet: true, selection });
+  });
+  expect(state.requests).toEqual([writableId]);
+  await act(() => {
+    appAtomRegistry.set(fixture.sessions.get(otherId)!, session(["orchestration:read"]));
+  });
   await act(async () => {
     await check();
   });

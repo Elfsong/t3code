@@ -1,13 +1,10 @@
 import { msg, T, useGT } from "gt-react";
 
-import forkBuild from "../../../../../fork/build.json" with { type: "json" };
+import { T4_VERSION } from "../../branding";
 import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
 import { InlineButton } from "../ui/button";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
-
-// The real version stays upstream's: remote servers are matched and updated by it.
-const T4_VERSION = `v${forkBuild.build}`;
 
 export function AboutVersionTitle() {
   const gt = useGT();

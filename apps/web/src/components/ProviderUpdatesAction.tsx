@@ -19,6 +19,7 @@ import {
   getProviderUpdateRunToastView,
   type ProviderUpdateRun,
 } from "./ProviderUpdateLaunchNotification.logic";
+import { UpdateEverythingDialog } from "./sidebar/UpdateEverythingDialog";
 import { Button } from "./ui/button";
 import { stackedThreadToast, toastManager } from "./ui/toast";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
@@ -86,17 +87,32 @@ export function useProviderUpdates() {
     ) {
       return [];
     }
-    const candidates = collectProviderUpdateCandidates(providers).filter((candidate) =>
-      canOneClickUpdateProviderCandidate(candidate, providers),
-    );
+    const candidates = collectProviderUpdateCandidates(providers)
+      .filter((candidate) => canOneClickUpdateProviderCandidate(candidate, providers))
+      .map((candidate) => ({
+        ...candidate,
+        key: JSON.stringify([environment.environmentId, candidate.driver, candidate.instanceId]),
+        label: PROVIDER_DISPLAY_NAMES[candidate.driver] ?? candidate.driver,
+      }));
     return candidates.length > 0
       ? [{ environmentId: environment.environmentId, label: environment.label, candidates }]
       : [];
   });
 
-  const updateAll = async ({ quiet = false }: { readonly quiet?: boolean } = {}) => {
+  const selectMachines = (selection?: ReadonlySet<string>) =>
+    selection === undefined
+      ? machines
+      : machines.flatMap((machine) => {
+          const candidates = machine.candidates.filter((candidate) => selection.has(candidate.key));
+          return candidates.length ? [{ ...machine, candidates }] : [];
+        });
+
+  const updateAll = async ({
+    quiet = false,
+    selection,
+  }: { readonly quiet?: boolean; readonly selection?: ReadonlySet<string> } = {}) => {
     const runs = await Promise.all(
-      machines.flatMap(({ environmentId, label, candidates }) =>
+      selectMachines(selection).flatMap(({ environmentId, label, candidates }) =>
         candidates.map(async (candidate): Promise<ProviderUpdateRun> => ({
           environmentId,
           machineLabel: label,
@@ -121,46 +137,66 @@ export function useProviderUpdates() {
     return runs;
   };
 
-  return { machines, updateAll };
+  return { machines, selectMachines, updateAll };
 }
 
 export function ProviderUpdatesAction() {
   const { machines, updateAll } = useProviderUpdates();
   const pending = useRef(false);
   const [isPending, setIsPending] = useState(false);
-  if (machines.length === 0 && !isPending) {
+  const [open, setOpen] = useState(false);
+  if (machines.length === 0 && !isPending && !open) {
     return null;
   }
 
-  const handleUpdate = async () => {
+  const handleUpdate = async (selection: ReadonlySet<string>) => {
+    setOpen(false);
     if (pending.current) return;
     pending.current = true;
     setIsPending(true);
-    await settlePromise(() => updateAll());
+    await settlePromise(() => updateAll({ selection }));
     pending.current = false;
     setIsPending(false);
   };
 
   return (
-    <SharedTooltipTrigger
-      render={
-        <Button
-          size="xs"
-          variant="ghost-muted"
-          disabled={isPending}
-          onClick={() => void handleUpdate()}
-        >
-          {isPending ? <T>Updating…</T> : <T>Update all</T>}
-        </Button>
-      }
-      label={machines.map((machine) => (
-        <div key={machine.environmentId}>
-          {machine.label}:{" "}
-          {machine.candidates
-            .map((candidate) => PROVIDER_DISPLAY_NAMES[candidate.driver] ?? candidate.driver)
-            .join(", ")}
-        </div>
-      ))}
-    />
+    <>
+      <UpdateEverythingDialog
+        open={open}
+        onOpenChange={setOpen}
+        selectable
+        version={null}
+        providerCount={machines.reduce((total, machine) => total + machine.candidates.length, 0)}
+        rows={machines.map((machine) => ({
+          environmentId: machine.environmentId,
+          label: machine.label,
+          app: null,
+          skipped: null,
+          providers: machine.candidates,
+        }))}
+        restarts={[]}
+        onConfirm={(selection) => void handleUpdate(selection)}
+      />
+      <SharedTooltipTrigger
+        render={
+          <Button
+            size="xs"
+            variant="ghost-muted"
+            disabled={isPending}
+            onClick={() => setOpen(true)}
+          >
+            {isPending ? <T>Updating…</T> : <T>Updates</T>}
+          </Button>
+        }
+        label={machines.map((machine) => (
+          <div key={machine.environmentId}>
+            {machine.label}:{" "}
+            {machine.candidates
+              .map((candidate) => PROVIDER_DISPLAY_NAMES[candidate.driver] ?? candidate.driver)
+              .join(", ")}
+          </div>
+        ))}
+      />
+    </>
   );
 }

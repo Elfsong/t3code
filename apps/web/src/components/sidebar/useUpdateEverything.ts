@@ -1,7 +1,6 @@
 import { msg, useMessages } from "gt-react";
 import { useAtomValue } from "@effect/atom-react";
 import { connectionErrorText } from "@t3tools/client-runtime/connection";
-import { PROVIDER_DISPLAY_NAMES } from "@t3tools/contracts";
 import { cliReleaseChannelOf, desktopUpdateChannelOf } from "@t3tools/shared/cliRelease";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { Atom } from "effect/reactivity";
@@ -19,6 +18,7 @@ import { getProviderUpdateRunOutcome } from "../ProviderUpdateLaunchNotification
 import { useProviderUpdates } from "../ProviderUpdatesAction";
 import { canUpdateServer, type ServerUpdateOutcome, useServerUpdate } from "../ServerUpdateAction";
 import {
+  appUpdateKey,
   type ChannelSwitchRelease,
   closeFinishedUpdateRun,
   collectChannelSwitchTargets,
@@ -86,8 +86,11 @@ export function useUpdateEverything(
   // Servers follow the registry only when this app updates in the same run, so they never move
   // ahead of it. Preview builds have no registry track. A managed fleet can install from an update
   // mirror that trails the registry, so it keeps the version this app found.
+  // T4 desktop build numbers must never be passed to the server registry or SSH hosts.
+  const forkUpdate = localUpdateVersion !== null && /^v[0-9]+$/.test(localUpdateVersion);
   const registry = useAtomValue(
     lookUpNewest &&
+      !forkUpdate &&
       localUpdateVersion !== null &&
       cliReleaseChannelOf(APP_VERSION) !== "preview" &&
       machines.every((machine) => machine.serverConfig?.managedPolicy === undefined)
@@ -95,18 +98,20 @@ export function useUpdateEverything(
       : noRegistryLookupAtom,
   );
   const targetVersion = resolveFleetTargetVersion(
-    localUpdateVersion ?? APP_VERSION,
+    forkUpdate ? APP_VERSION : (localUpdateVersion ?? APP_VERSION),
     AsyncResult.isSuccess(registry) ? (registry.value?.version ?? null) : null,
   );
-  const { targets: servers, skipped } = channelSwitch
+  const { targets: availableServers, skipped } = channelSwitch
     ? collectChannelSwitchTargets(machines, channelSwitch, resolve)
-    : collectServerUpdateTargets(machines, targetVersion, resolve);
+    : forkUpdate
+      ? { targets: [], skipped: [] }
+      : collectServerUpdateTargets(machines, targetVersion, resolve);
   // Track-only hosts save a setting and restart nothing, so they are neither listed nor counted.
-  const moving = servers.filter((server) => server.trackOnly !== true);
+  const moving = availableServers.filter((server) => server.trackOnly !== true);
   const restarts = collectRestartingMachines(machines, moving, localUpdateVersion !== null);
   const providerUpdates = useProviderUpdates();
   // A track switch moves app and servers only; provider updates stay a separate choice.
-  const providers = channelSwitch ? { machines: [], updateAll: async () => [] } : providerUpdates;
+  const providerMachines = channelSwitch ? [] : providerUpdates.machines;
   const updateServer = useServerUpdate();
   const stageServerUpdate = useAtomCommand(serverEnvironment.stageServerUpdate, {
     reportFailure: false,
@@ -118,36 +123,45 @@ export function useUpdateEverything(
       localMachines: machines.filter((machine) => machine.hostedByThisApp),
       servers: moving,
       skipped,
-      providerMachines: providers.machines.map((machine) => ({
+      providerMachines: providerMachines.map((machine) => ({
         environmentId: machine.environmentId,
         label: machine.label,
-        providers: machine.candidates.map(
-          (candidate) => PROVIDER_DISPLAY_NAMES[candidate.driver] ?? candidate.driver,
-        ),
+        providers: machine.candidates,
       })),
     },
     resolve,
   );
 
   return {
-    hasUpdates: servers.length > 0 || providers.machines.length > 0,
+    hasUpdates: availableServers.length > 0 || providerMachines.length > 0,
     machines,
     ...view,
     restarts,
     run: async ({
-      downloadLocal,
-      installLocal,
+      selection,
+      downloadLocal: download,
+      installLocal: install,
     }: {
+      selection?: ReadonlySet<string>;
       downloadLocal?: (reportError: ReportLocalUpdateError) => Promise<boolean>;
       installLocal?: (reportError: ReportLocalUpdateError) => Promise<boolean>;
     }) => {
+      const includeLocal = selection === undefined || selection.has("local");
+      const downloadLocal = includeLocal ? download : undefined;
+      const installLocal = includeLocal ? install : undefined;
+      const servers = availableServers.filter(
+        (server) =>
+          !selection ||
+          selection.has(appUpdateKey({ app: "server", environmentId: server.environmentId })),
+      );
+      const selectedProviders = channelSwitch ? [] : providerUpdates.selectMachines(selection);
       const localFailures: Array<string> = [];
       const reportLocalError: ReportLocalUpdateError = (title, description) => {
         localFailures.push(`${title}: ${description}`);
       };
       const startedAt = Date.now();
       const machinesById = new Map<UpdateRunMachine["environmentId"], UpdateRunMachine>();
-      for (const machine of providers.machines) {
+      for (const machine of selectedProviders) {
         machinesById.set(machine.environmentId, {
           environmentId: machine.environmentId,
           label: machine.label,
@@ -188,7 +202,12 @@ export function useUpdateEverything(
         const outcome = await runUpdateEverything({
           ...(downloadLocal ? { downloadLocal: () => downloadLocal(reportLocalError) } : {}),
           updateProviders: async () => {
-            const runs = await providers.updateAll({ quiet: true });
+            const runs = selectedProviders.length
+              ? await providerUpdates.updateAll({
+                  quiet: true,
+                  ...(selection ? { selection } : {}),
+                })
+              : [];
             const outcomes = runs.map((run) => {
               const runOutcome = getProviderUpdateRunOutcome(run);
               if (runOutcome.status !== "updated") {
@@ -222,7 +241,7 @@ export function useUpdateEverything(
             );
             return outcomes;
           },
-          ...(providers.machines.length > 0
+          ...(selectedProviders.length > 0
             ? {
                 stageServers: () =>
                   new Map(

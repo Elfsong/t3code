@@ -3,10 +3,20 @@ import type { DesktopUpdateState } from "@t3tools/contracts";
 
 import {
   getDesktopUpdateButtonTooltip,
+  getDesktopUpdateReleaseUrl,
   getDesktopUpdateActionError,
   installDesktopUpdate,
   resolveDesktopUpdateButtonAction,
 } from "./desktopUpdate.logic";
+
+it("links T4 build numbers to the fork release, independently of the server version", () => {
+  expect(getDesktopUpdateReleaseUrl("v54")).toBe(
+    "https://github.com/Elfsong/t3code/releases/tag/t4-v54",
+  );
+  expect(getDesktopUpdateReleaseUrl("1.2.3", "managed/mirror")).toBe(
+    "https://github.com/managed/mirror/releases/tag/v1.2.3",
+  );
+});
 
 const baseState: DesktopUpdateState = {
   enabled: true,

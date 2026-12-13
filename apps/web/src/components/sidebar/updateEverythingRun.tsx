@@ -14,7 +14,7 @@ import * as Stream from "effect/Stream";
 import { AsyncResult, Atom, AtomRegistry } from "effect/reactivity";
 import { msg } from "gt-react";
 
-import { APP_VERSION } from "~/branding";
+import { APP_VERSION, T4_VERSION } from "~/branding";
 import { environmentCatalog } from "~/connection/catalog";
 import { m } from "~/i18n/messages";
 import { appAtomRegistry } from "~/rpc/atomRegistry";
@@ -290,7 +290,10 @@ function takeSavedUpdateEverythingResult(): typeof SavedResult.Type | null {
 }
 
 export function showUpdateEverythingResult(result: UpdateEverythingResult): void {
-  const view = getUpdateEverythingToastView(result, APP_VERSION);
+  const view = getUpdateEverythingToastView(
+    result,
+    /^v[0-9]+$/.test(result.localVersion ?? "") ? T4_VERSION : APP_VERSION,
+  );
   if (!view) return;
   toastManager.add(
     stackedThreadToast({
@@ -441,7 +444,7 @@ export function startDesktopUpdateLaunchNotice(): () => void {
           type: "error",
           title: m(msg("Update did not apply")),
           description: m(
-            msg`T4 is still on ${{ current: APP_VERSION }}. Install ${{ version: notAppliedVersion }} again from the update button.`,
+            msg`T4 is still on ${{ current: /^v[0-9]+$/.test(notAppliedVersion) ? T4_VERSION : APP_VERSION }}. Install ${{ version: notAppliedVersion }} again from the update button.`,
           ),
         }),
       );

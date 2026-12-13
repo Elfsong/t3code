@@ -37,6 +37,51 @@ vi.hoisted(() => {
 });
 
 import * as ElectronUpdater from "./ElectronUpdater.ts";
+import { parseRelease, replaceApp } from "./T4MacUpdater.ts";
+
+describe("T4 GitHub releases", () => {
+  it("only offers a newer stable T4 DMG with its GitHub checksum", () => {
+    const release = {
+      tag_name: "t4-v100",
+      draft: false,
+      prerelease: false,
+      assets: [{ name: "T4-v100.dmg", size: 1024, digest: "sha256:" + "a".repeat(64) }],
+    };
+    assert.equal(
+      parseRelease(release, 99)?.url,
+      "https://github.com/Elfsong/t3code/releases/download/t4-v100/T4-v100.dmg",
+    );
+    assert.isNull(parseRelease(release, 100));
+    assert.isNull(parseRelease(release, 101));
+    assert.isNull(parseRelease({ ...release, prerelease: true }, 99));
+    assert.isNull(parseRelease({ ...release, tag_name: "v0.1.15-t4.3" }, 99));
+    assert.throws(() => parseRelease({ ...release, assets: [] }, 99));
+    assert.throws(() =>
+      parseRelease({ ...release, assets: [{ ...release.assets[0], digest: null }] }, 99),
+    );
+  });
+
+  it.live("restores the old bundle when scheduling a restart fails", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const dir = yield* fs.makeTempDirectoryScoped();
+      const installed = path.join(dir, "installed.app");
+      const staged = path.join(dir, "new.app");
+      yield* fs.writeFileString(installed, "previous");
+      yield* fs.writeFileString(staged, "new");
+      yield* Effect.tryPromise({
+        try: () =>
+          replaceApp(installed, staged, () => {
+            throw new Error("restart failed");
+          }),
+        catch: (error) => String(error),
+      }).pipe(Effect.flip);
+      assert.equal(yield* fs.readFileString(installed), "previous");
+      assert.equal(yield* fs.readFileString(staged), "new");
+    }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
+  );
+});
 
 const childProcess = NodeModule.createRequire(import.meta.url)("node:child_process") as {
   spawn: (
