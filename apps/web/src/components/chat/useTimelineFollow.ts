@@ -314,17 +314,20 @@ export function useTimelineFollow(input: TimelineFollowInput) {
     // list lands short of the real end.
     requestAnimationFrame(() => {
       const list = legendListRef.current;
-      // A long reply or user navigation can release follow before this frame runs.
-      const cancelled = () =>
-        readCurrentVisit() !== visit ||
-        readCurrentFollow().mode !== "following" ||
-        legendListRef.current !== list;
-      if (!list || cancelled()) return;
+      // The list is reused across threads; a frame that outlived its visit
+      // would scroll the next thread.
+      if (!list || readCurrentVisit() !== visit) return;
       void Promise.resolve(
         list.scrollToEnd?.({
           animated: animated && !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
         }),
-      ).then(() => settleListScroll(list, measuredEndOffset, cancelled));
+      ).then(() =>
+        settleListScroll(
+          list,
+          measuredEndOffset,
+          () => readCurrentFollow().mode !== "following" || legendListRef.current !== list,
+        ),
+      );
     });
   };
   const scrollToEndStable = useStableCallback(scrollToEnd);
