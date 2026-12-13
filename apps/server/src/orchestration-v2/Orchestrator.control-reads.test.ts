@@ -3,6 +3,7 @@ import * as NodeSqlite from "node:sqlite";
 import { assert, it } from "@effect/vitest";
 import {
   CommandId,
+  EnvironmentId,
   MessageId,
   EventId,
   NodeId,
@@ -84,6 +85,35 @@ const makeTestLayer = (
     ),
   );
 const layerTest = makeTestLayer();
+
+it.effect("keeps linked delegated threads eligible for automatic completion", () =>
+  Effect.gen(function* () {
+    const orchestrator = yield* Orchestrator.OrchestratorV2;
+    const projections = yield* ProjectionStore.ProjectionStoreV2;
+    const threadId = ThreadId.make("thread:linked-completion-default");
+    yield* orchestrator.dispatch({
+      type: "thread.create",
+      commandId: CommandId.make("create-linked-completion-default"),
+      threadId,
+      projectId: ProjectId.make("project:linked-completion-default"),
+      title: "Linked delegated task",
+      modelSelection,
+      runtimeMode: "full-access",
+      interactionMode: "default",
+      branch: null,
+      worktreePath: null,
+      createdBy: "agent",
+      creationSource: "mcp",
+      linkOrigin: { sessionId: "linked-session", label: "Linked machine" },
+      delegatedFrom: {
+        environmentId: EnvironmentId.make("parent-environment"),
+        threadId: ThreadId.make("parent-thread"),
+        title: "Parent task",
+      },
+    });
+    assert.isNull((yield* projections.getThread(threadId)).autoSettleDisabledAt);
+  }).pipe(Effect.provide(layerTest)),
+);
 
 it.effect.each(
   (["provider.switch", "thread.model-selection.set"] as const).flatMap((type) =>
@@ -671,10 +701,12 @@ it.effect(
         createdBy: "user",
         creationSource: "web",
       });
-      for (const enabled of [false, true]) {
+      assert.deepEqual((yield* projections.getThread(threadId)).autoSettleDisabledAt, now);
+      assert.deepEqual((yield* projections.getThreadShell(threadId))?.autoSettleDisabledAt, now);
+      for (const [index, enabled] of [true, false, true].entries()) {
         yield* orchestrator.dispatch({
           type: "thread.auto-settle.set",
-          commandId: CommandId.make(`auto-settle-${enabled}`),
+          commandId: CommandId.make(`auto-settle-${index}-${enabled}`),
           threadId,
           enabled,
         });

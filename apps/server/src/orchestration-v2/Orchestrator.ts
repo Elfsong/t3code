@@ -4425,6 +4425,11 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       archivedAt: null,
       settledOverride: null,
       settledAt: null,
+      autoSettleDisabledAt:
+        command.workflowRun !== undefined ||
+        (command.linkOrigin !== undefined && command.delegatedFrom != null)
+          ? null
+          : now,
       snoozedUntil: null,
       snoozedAt: null,
       lastVisitedAt: null,
