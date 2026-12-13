@@ -1035,6 +1035,57 @@ const ConversationTimeline = memo(function ConversationTimeline({
     });
   });
 
+  // Streamed text grows inside the row without re-rendering the timeline. Once an
+  // answer is positioned or already being read, don't reclaim it on another resize.
+  const handledReplyRef = useRef<{ threadKey: string; messageId: MessageId } | null>(null);
+  const handleItemSizeChanged = useStableCallback(
+    (info: { itemData: MessagesTimelineRow; index: number; size: number }) => {
+      scheduleMinimapRefresh();
+      const row = info.itemData;
+      if (row.kind !== "message" || row.message.role !== "assistant") return;
+      const { id, runId } = row.message;
+      const handled = handledReplyRef.current;
+      if (
+        runId !== latestRun?.runId ||
+        (handled?.threadKey === listIdentityKey && handled.messageId === id)
+      )
+        return;
+      const item = row.projectedItem?.item;
+      if (item?.type === "assistant_message" && item.phase === "commentary") return;
+
+      const list = listRef.current;
+      if (!list) return;
+      const state = list.getState();
+      if (state.data !== rows || state.scrollLength <= 0) return;
+      const following =
+        liveFollowEnabled &&
+        !restoringThreadPosition &&
+        settlingListIdentity === null &&
+        !syncing &&
+        !citationPositioning &&
+        fullscreenAppRowId === null;
+      const fits =
+        info.size <= state.scrollLength - contentInsetEndAdjustment - CHAT_TIMELINE_ANCHOR_OFFSET;
+      if (following && fits && row.message.streaming) return;
+      if (rows.findLast((candidate) => candidate.kind === "message") !== row) return;
+      handledReplyRef.current = { threadKey: listIdentityKey, messageId: id };
+      if (!following || fits) return;
+
+      navigateTimeline();
+      void list
+        .scrollToIndex({
+          index: info.index,
+          animated: false,
+          viewPosition: 0,
+          viewOffset: CHAT_TIMELINE_ANCHOR_OFFSET,
+        })
+        .then(() => {
+          // The working indicator above the answer can disappear when the turn ends.
+          if (listRef.current === list) list.anchorVisibleContent({ key: row.id });
+        });
+    },
+  );
+
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the minimap skips refreshes until the restore commits, and the restore can land without a scroll event
   useLayoutEffect(() => {
     if (!restoringThreadPosition) scheduleMinimapRefresh();
@@ -1769,7 +1820,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
               }
               maintainScrollAtEndThreshold={1}
               onScroll={handleScroll}
-              onItemSizeChanged={scheduleMinimapRefresh}
+              onItemSizeChanged={handleItemSizeChanged}
               onMetricsChange={handleListMetricsChange}
               // Keyboard scrolling only moves the focused element; F6 and clicks land here.
               tabIndex={-1}
