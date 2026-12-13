@@ -185,12 +185,22 @@ function PendingSecretRequestForm(props: {
       onChange={(value) => setValues((current) => ({ ...current, [input.key]: value }))}
     />
   );
-  const saveButton = (
-    <SecretSubmitButton
-      canRemember={canRemember}
-      disabled={submitting || !canSave}
-      onSubmit={save}
-    />
+  const actions = (
+    <div className="ms-auto flex min-w-0 flex-wrap items-start justify-end gap-2">
+      <Button
+        type="button"
+        variant="outline"
+        disabled={submitting}
+        onClick={() => void send({ type: "decline" })}
+      >
+        <T>Decline</T>
+      </Button>
+      <SecretSubmitButton
+        canRemember={canRemember}
+        disabled={submitting || !canSave}
+        onSubmit={save}
+      />
+    </div>
   );
 
   return (
@@ -279,7 +289,7 @@ function PendingSecretRequestForm(props: {
               />
             )}
           </div>
-          {saveButton}
+          {actions}
         </div>
       )}
       {error !== null ? (
@@ -295,18 +305,7 @@ function PendingSecretRequestForm(props: {
           <ShieldCheckIcon className="size-3.5 shrink-0" aria-hidden />
           {secretRequestPrivacyNote(item, messages)}
         </p>
-        <div className="ms-auto flex shrink-0 items-center gap-2">
-          <Button
-            type="button"
-            size="xs"
-            variant="ghost-muted"
-            disabled={submitting}
-            onClick={() => void send({ type: "decline" })}
-          >
-            <T>Decline</T>
-          </Button>
-          {multiple ? saveButton : null}
-        </div>
+        {multiple ? actions : null}
       </div>
     </form>
   );
