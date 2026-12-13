@@ -524,6 +524,7 @@ const makeProviderAdapter = Effect.fnUntraced(function* (
     readonly runtimeIdleTimeoutMs?: number;
     readonly hangSessionScopeClose?: boolean;
     readonly startTurn?: Effect.Effect<void, ProviderAdapter.ProviderAdapterProtocolError>;
+    readonly turnInputs?: Queue.Queue<ProviderAdapter.ProviderAdapterV2TurnInput>;
     readonly interruptTurn?: Effect.Effect<void>;
     readonly beforeUnload?: Effect.Effect<void>;
     readonly unloads?: Queue.Queue<string>;
@@ -663,7 +664,11 @@ const makeProviderAdapter = Effect.fnUntraced(function* (
               ...current,
               resumeCount: current.resumeCount + 1,
             })).pipe(Effect.as(threadInput.providerThread)),
-          startTurn: () => options.startTurn ?? Effect.void,
+          startTurn: (input) =>
+            (options.turnInputs === undefined
+              ? Effect.void
+              : Queue.offer(options.turnInputs, input)
+            ).pipe(Effect.andThen(options.startTurn ?? Effect.void)),
           resumeTurn: () => options.startTurn ?? Effect.void,
           compactThread: () => options.startTurn ?? Effect.void,
           steerTurn: () => Effect.void,
@@ -734,6 +739,7 @@ function layerTest(input: {
   readonly runtimeIdleTimeoutMs?: number;
   readonly hangSessionScopeClose?: boolean;
   readonly startTurn?: Effect.Effect<void, ProviderAdapter.ProviderAdapterProtocolError>;
+  readonly turnInputs?: Queue.Queue<ProviderAdapter.ProviderAdapterV2TurnInput>;
   readonly interruptTurn?: Effect.Effect<void>;
   readonly beforeUnload?: Effect.Effect<void>;
   readonly unloads?: Queue.Queue<string>;
@@ -802,6 +808,7 @@ function layerTest(input: {
         ? {}
         : { hangSessionScopeClose: input.hangSessionScopeClose }),
       ...(input.startTurn === undefined ? {} : { startTurn: input.startTurn }),
+      ...(input.turnInputs === undefined ? {} : { turnInputs: input.turnInputs }),
       ...(input.interruptTurn === undefined ? {} : { interruptTurn: input.interruptTurn }),
       ...(input.beforeUnload === undefined ? {} : { beforeUnload: input.beforeUnload }),
       ...(input.unloads === undefined ? {} : { unloads: input.unloads }),
@@ -5522,6 +5529,121 @@ it.effect(
           }),
         ),
         Effect.scoped,
+      );
+    }),
+);
+
+it.effect.each([
+  { initialMode: "auto", sourceModes: ["auto", "full-access"], reader: true, ceiling: undefined },
+  { initialMode: "auto", sourceModes: undefined, reader: false, ceiling: undefined },
+  { initialMode: "full-access", sourceModes: undefined, reader: true, ceiling: undefined },
+  { initialMode: "auto", sourceModes: ["auto", "full-access"], reader: true, ceiling: "auto" },
+] as const)(
+  "ProviderSessionManagerV2 reads committed live permissions from $initialMode with ceiling $ceiling and sources $sourceModes",
+  ({ initialMode, sourceModes, reader, ceiling }) =>
+    Effect.gen(function* () {
+      const state = yield* Ref.make(emptyState);
+      const turnInputs = yield* Queue.unbounded<ProviderAdapter.ProviderAdapterV2TurnInput>();
+      yield* Effect.gen(function* () {
+        const eventSink = yield* EventSink.EventSinkV2;
+        const idAllocator = yield* IdAllocator.IdAllocatorV2;
+        const manager = yield* ProviderSessionManager.ProviderSessionManagerV2;
+        const projectionStore = yield* ProjectionStore.ProjectionStoreV2;
+        const now = yield* DateTime.now;
+        const threadId = ThreadId.make("thread-live-permissions");
+        const created = yield* makeThreadCreatedEvent({ idAllocator, threadId, now });
+        yield* eventSink.write({
+          events: [{ ...created, payload: { ...created.payload, runtimeMode: initialMode } }],
+        });
+        const policy = {
+          ...runtimePolicy,
+          runtimeMode: initialMode,
+          ...(ceiling === undefined ? {} : { maxRuntimeMode: ceiling }),
+        };
+        const providerSessionId = yield* idAllocator.allocate.providerSession({
+          providerInstanceId: modelSelection.instanceId,
+          threadId,
+        });
+        const runtime = yield* manager.open({
+          threadId,
+          providerSessionId,
+          modelSelection,
+          runtimePolicy: policy,
+        });
+        const providerThread = makeProviderThread({
+          idAllocator,
+          threadId,
+          providerSessionId,
+          now,
+        });
+        const runId = idAllocator.derive.run({ threadId, ordinal: 1 });
+        yield* runtime.startTurn({
+          appThread: yield* projectionStore.getThread(threadId),
+          threadId,
+          runId,
+          runOrdinal: 1,
+          providerTurnOrdinal: 1,
+          attemptId: idAllocator.derive.runAttempt({ runId, attemptOrdinal: 1 }),
+          rootNodeId: idAllocator.derive.rootNode({ runId }),
+          providerThread,
+          message: {
+            createdBy: "user",
+            creationSource: "web",
+            messageId: yield* idAllocator.allocate.message({ threadId, ordinal: 1 }),
+            text: "turn",
+            attachments: [],
+          },
+          modelSelection,
+          runtimePolicy: policy,
+        });
+        const input = yield* Queue.take(turnInputs);
+        assert.equal(input.readRuntimeMode !== undefined, reader);
+        if (input.readRuntimeMode === undefined) return;
+        assert.equal(yield* input.readRuntimeMode, initialMode);
+        const update = (change: Partial<OrchestrationV2AppThread>) =>
+          Effect.gen(function* () {
+            const thread = yield* projectionStore.getThread(threadId);
+            yield* eventSink.write({
+              events: [
+                {
+                  id: yield* idAllocator.allocate.event({ threadId }),
+                  type: "thread.runtime-mode-updated",
+                  threadId,
+                  occurredAt: now,
+                  payload: { ...thread, ...change },
+                },
+              ],
+            });
+          });
+        yield* update({ runtimeMode: "full-access" });
+        assert.equal(
+          yield* input.readRuntimeMode,
+          ceiling === undefined ? "full-access" : "approval-required",
+        );
+        yield* update({ runtimeMode: "approval-required" });
+        assert.equal(yield* input.readRuntimeMode, "approval-required");
+        yield* update({ runtimeMode: "auto" });
+        assert.equal(
+          yield* input.readRuntimeMode,
+          initialMode === "auto" ? "auto" : "approval-required",
+        );
+        yield* update({ runtimeMode: "full-access", activeProviderThreadId: null });
+        assert.equal(yield* input.readRuntimeMode, "approval-required");
+      }).pipe(
+        Effect.provide(
+          layerTest({
+            state,
+            turnInputs,
+            capabilities: {
+              ...CodexCapabilities,
+              sessions: {
+                ...CodexCapabilities.sessions,
+                liveRuntimeModes: ["approval-required", "auto-accept-edits", "full-access"],
+                ...(sourceModes === undefined ? {} : { liveRuntimeModeSources: sourceModes }),
+              },
+            },
+          }),
+        ),
       );
     }),
 );

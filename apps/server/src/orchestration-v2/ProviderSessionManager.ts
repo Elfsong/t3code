@@ -2900,6 +2900,8 @@ export const layerWithOptions = (
         const providerSessionId = runtime.providerSessionId;
         const subscribeEvents = makeEventSubscription(eventSubscribers);
         const liveModes = runtime.providerSession.capabilities.sessions.liveRuntimeModes;
+        const sourceModes =
+          runtime.providerSession.capabilities.sessions.liveRuntimeModeSources ?? liveModes;
         const withLiveMode = <
           T extends Pick<
             ProviderAdapter.ProviderAdapterV2TurnInput,
@@ -2910,7 +2912,8 @@ export const layerWithOptions = (
         ): T => {
           const { threadId, providerThread, runtimePolicy } = input;
           if (
-            !liveModes?.includes(runtimePolicy.runtimeMode) ||
+            liveModes === undefined ||
+            !sourceModes?.includes(runtimePolicy.runtimeMode) ||
             input.appThread.runtimeMode !== runtimePolicy.runtimeMode
           )
             return input;
@@ -2922,7 +2925,8 @@ export const layerWithOptions = (
               thread.archivedAt === null &&
               thread.activeProviderThreadId === providerThread.id &&
               thread.providerInstanceId === runtime.instanceId &&
-              liveModes.includes(thread.runtimeMode) &&
+              (thread.runtimeMode === runtimePolicy.runtimeMode ||
+                liveModes.includes(thread.runtimeMode)) &&
               (runtimePolicy.maxRuntimeMode === undefined ||
                 !isRuntimeModeAbove(thread.runtimeMode, runtimePolicy.maxRuntimeMode))
                 ? thread.runtimeMode

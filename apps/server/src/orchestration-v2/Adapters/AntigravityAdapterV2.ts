@@ -23,6 +23,7 @@ import type * as AcpSessionRuntime from "@t3tools/provider-acp/server/AcpSession
 import {
   antigravityAppendsSystemPrompt,
   ANTIGRAVITY_LIVE_RUNTIME_MODES,
+  ANTIGRAVITY_LIVE_RUNTIME_MODE_SOURCES,
   antigravityPermissionDisposition,
   antigravityPermissionMode,
   antigravityRuntimeModeForSessionMode,
@@ -79,6 +80,7 @@ const AntigravityProviderCapabilitiesV2 = {
     supportsModelSwitchInSession: true,
     supportsRuntimeModeSwitchInSession: true,
     liveRuntimeModes: ANTIGRAVITY_LIVE_RUNTIME_MODES,
+    liveRuntimeModeSources: ANTIGRAVITY_LIVE_RUNTIME_MODE_SOURCES,
   },
   tools: {
     ...AcpProviderCapabilitiesV2.tools,

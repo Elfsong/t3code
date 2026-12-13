@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
-import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts";
+import { ProviderInstanceId, type OrchestrationV2ThreadProjection } from "@t3tools/contracts";
 
 import {
+  canChangeRunningTurnMode,
   canForkProjectedAssistantItem,
   deriveThreadQueueWorkflowState,
   resolveLatestMergeBackRun,
@@ -33,6 +34,49 @@ const capabilities = (input?: {
   }) as never;
 
 describe("thread workflows", () => {
+  it.each([
+    { source: "auto", target: "full-access", sourceModes: ["auto", "full-access"], expected: true },
+    { source: "auto", target: "full-access", sourceModes: undefined, expected: false },
+    {
+      source: "full-access",
+      target: "auto",
+      sourceModes: ["auto", "full-access"],
+      expected: false,
+    },
+    { source: "approval-required", target: "full-access", sourceModes: undefined, expected: true },
+  ] as const)(
+    "applies $source → $target only when the session advertises that transition",
+    ({ source, target, sourceModes, expected }) => {
+      const instanceId = ProviderInstanceId.make("antigravity");
+      const projection = {
+        thread: { activeProviderThreadId: "provider-thread", runtimeMode: source },
+        runs: [
+          {
+            id: "run",
+            status: "running",
+            providerThreadId: "provider-thread",
+            providerInstanceId: instanceId,
+          },
+        ],
+        providerThreads: [{ id: "provider-thread", providerSessionId: "session" }],
+        providerSessions: [
+          {
+            id: "session",
+            providerInstanceId: instanceId,
+            status: "running",
+            capabilities: {
+              sessions: {
+                liveRuntimeModes: ["approval-required", "auto-accept-edits", "full-access"],
+                ...(sourceModes === undefined ? {} : { liveRuntimeModeSources: sourceModes }),
+              },
+            },
+          },
+        ],
+      } as unknown as OrchestrationV2ThreadProjection;
+      expect(canChangeRunningTurnMode(projection, instanceId, target)).toBe(expected);
+    },
+  );
+
   it.each([
     ["queue only", { queued: true }, false, false, false],
     ["session still attaching", undefined, false, false, true],
