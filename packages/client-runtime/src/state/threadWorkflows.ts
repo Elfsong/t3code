@@ -169,12 +169,13 @@ export function canChangeRunningTurnMode(
   if (!sessionId) return false;
   const session = projection.providerSessions.find((entry) => entry.id === sessionId);
   const modes = session?.capabilities.sessions.liveRuntimeModes;
+  const sourceModes = session?.capabilities.sessions.liveRuntimeModeSources ?? modes;
   return (
     session?.providerInstanceId === instanceId &&
     session.status !== "stopped" &&
     session.status !== "error" &&
-    modes?.includes(projection.thread.runtimeMode) === true &&
-    modes.includes(mode)
+    sourceModes?.includes(projection.thread.runtimeMode) === true &&
+    modes?.includes(mode) === true
   );
 }
 

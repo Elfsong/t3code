@@ -190,11 +190,15 @@ export const makeAntigravityAcpRuntime = Effect.fn("makeAntigravityAcpRuntime")(
   };
 });
 
-// Only Auto can require a native session change. The other modes share agy's default session.
+// Entering Auto can require a native session change; leaving it only changes request policy.
 export const ANTIGRAVITY_LIVE_RUNTIME_MODES = [
   "approval-required",
   "auto-accept-edits",
   "full-access",
+] as const;
+export const ANTIGRAVITY_LIVE_RUNTIME_MODE_SOURCES = [
+  ...ANTIGRAVITY_LIVE_RUNTIME_MODES,
+  "auto",
 ] as const;
 
 export function antigravityPermissionMode(runtimeMode: RuntimeMode): string {
