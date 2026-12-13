@@ -646,7 +646,7 @@ describe("settings mutation authorization", () => {
   );
 });
 
-it.effect("answering a secret request with a reference needs provider management", () =>
+it.effect("answering with a reference or remembering a secret needs provider management", () =>
   Effect.gen(function* () {
     const group = WsRpcGroup.omit(
       ...[...WsRpcGroup.requests.keys()].filter(
@@ -684,6 +684,13 @@ it.effect("answering a secret request with a reference needs provider management
       ),
     ).toMatchObject({ requiredPermission: AuthProvidersManageScope });
     expect(handled).toEqual([]);
+    expect(
+      yield* operate[WS_METHODS.secretsAnswerRequest]({
+        ...request,
+        rememberForSession: true,
+        answer: { type: "save", secret: "typed-value" },
+      }).pipe(Effect.flip),
+    ).toMatchObject({ requiredPermission: AuthProvidersManageScope });
     // Typed values stay with the scope that runs the thread, whatever the fields are called.
     yield* operate[WS_METHODS.secretsAnswerRequest]({
       ...request,

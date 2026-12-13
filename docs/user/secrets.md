@@ -1,14 +1,22 @@
 # Secrets
 
-Keep credentials in 1Password instead of storing raw values in T4, and let agents request one-off secrets in a private card instead of chat history.
+When an agent needs a token or password, enter it in the private request card to keep it out of chat. You can also select a configured 1Password reference.
 
-## Automatically answer a session request
+## Use a secret once or remember it
 
-On web or desktop, select the environment in **Settings → Secrets → Session secrets → Add secret**. Choose a project and a session, copy the exact request name (including capitalization), and select a delivery method. Enter a reusable token or choose a configured 1Password reference. The server keeps literal tokens in its private secrets directory until you replace or remove them.
+- **Use once** answers this request. For a verification code or a temporary password, leave **Remember for this session** off.
+- To reuse a token, turn on **Remember for this session** and choose **Save and use**. T4 saves it on the server running that session. A 1Password entry saves only the reference. A typed value stays in the server's private secrets directory until you replace or remove it.
+- **Decline** closes the request without providing a secret.
 
-Each session can have its own value for the same name. Only the selected conversation, provider instance and provider thread can use it automatically. Renaming the conversation does not change the binding. A new provider thread, fork or different provider needs a separate entry. Start a conversation before choosing it in Settings. A **One-time reference** goes to a tool. A **Shell file** lets the agent's commands read the token for about 24 hours. Removing the entry stops future automatic answers but does not revoke copies already delivered.
+For shell commands, the agent can read each delivered file for about 24 hours. A remembered entry can supply a fresh file after the old one expires. For tools, T4 supplies a one-time reference.
 
-Requests with a sign-in URL or multiple fields, ambiguous matches and unreadable references still need your input. **Save securely** on a request card only answers that request. Older servers may not show session secrets.
+## Manage session secrets
+
+On web or desktop, select the environment in **Settings → Secrets → Session secrets** to replace or remove an entry. Removing one stops future automatic answers. Files or copies already delivered may still be available. To invalidate the token itself, revoke it at the service that issued it.
+
+T4 automatically answers only when the project, conversation, provider instance, provider thread, exact request name and delivery method match. A card with a setup link also needs the same HTTPS page. For example, save an Overleaf Git token from the card that links to your Overleaf settings. A request without that link will ask separately. For requests without a link, you can also use **Add secret** in Settings.
+
+Restarting T4 or renaming the conversation keeps the entry. Switching providers, starting a new provider thread or forking the conversation requires a separate entry. If the name changes, the vault is locked or several entries match, T4 asks again. Cards with multiple fields, temporary sign-in links, older servers and accounts without permission to manage providers do not offer session saving.
 
 ## Connect 1Password
 
@@ -24,10 +32,3 @@ Credential fields in Settings (provider env vars, source control tokens, usage k
 - Click the check button to verify a reference immediately.
 - T4 reads secrets on demand (e.g. when starting a provider). If 1Password is locked, unlock it on the server and click **Refresh** in **Settings → Providers**.
 - Removing a secret provider clears fields referencing it in T4 without touching 1Password.
-
-## When an agent asks for a secret
-
-When an agent calls `request_secret`, T4 displays a private card in the thread (web, desktop, and mobile) instead of asking you to paste into chat.
-
-- Enter a value (or pick a 1Password reference if configured and permitted) and click **Save securely**, or **Decline**.
-- Values never appear in conversation history. For T3 tools, the secret is passed directly without exposing it to the agent; for shell commands, the card tells you that the value is written to a private temporary file readable by the agent's commands for ~24 hours.

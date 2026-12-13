@@ -18,6 +18,8 @@ export function secretRequestPageUrl(value: string): URL | null {
 export const SecretRequestAnswerInput = Schema.Struct({
   threadId: ThreadId,
   turnItemId: TurnItemId,
+  /** Only an explicit choice on a single-value card may create a reusable entry. */
+  rememberForSession: Schema.optionalKey(Schema.Literal(true)),
   answer: Schema.Union([
     Schema.Struct({ type: Schema.Literal("save"), secret: TrimmedNonEmptyString }),
     /** A request with `fields`: one value per field name. */
@@ -48,6 +50,9 @@ const SECRET_REQUEST_FAILURE_MESSAGES = {
   already_answered: "This secret request was already answered.",
   fields_mismatch: "This request asks for different values. Update the app and try again.",
   agent_stopped: "The agent that asked has stopped, so this secret can't be used.",
+  not_reusable:
+    "This request cannot be remembered. Use it once or manage it in Settings → Secrets.",
+  remember_failed: "The request was answered once, but the secret could not be saved for reuse.",
   store_failed: "Could not store the secret.",
   reference_unreadable: "Could not read the secret from the secret provider.",
   record_failed: "Saved the secret, but could not update the request.",

@@ -4,6 +4,7 @@
   "type": "module",
   "exports": {
     "./read-aloud": "./src/readAloud.ts",
+    "./secretRequestPage": "./src/secretRequestPage.ts",
     "./formatBytes": {
       "types": "./src/formatBytes.ts",
       "import": "./src/formatBytes.ts"

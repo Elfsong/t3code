@@ -1,4 +1,9 @@
 import {
+  canRememberSessionSecret,
+  rememberSessionHint,
+  rememberSessionLabel,
+  secretSubmitLabel,
+  sessionSaveFailed,
   secretRequestAnswerInput,
   secretRequestDisplay,
   secretRequestFailureMessage,
@@ -25,7 +30,7 @@ import {
 import { useAtomValue } from "@effect/atom-react";
 import { useGT, useMessages } from "gt-react-native";
 import { useRef, useState } from "react";
-import { View, type ColorValue } from "react-native";
+import { Alert, View, type ColorValue } from "react-native";
 
 import { SymbolView, type AppSymbolName } from "../../components/ui/AppSymbol";
 import { AppText as Text, AppTextInput as TextInput } from "../../components/ui/AppText";
@@ -37,6 +42,7 @@ import { useAtomCommand } from "../../state/use-atom-command";
 import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
 import { Button } from "../../components/ui/Button";
 import { Chip } from "../../components/ui/Chip";
+import { ThemedSwitch } from "../../components/ui/ThemedSwitch";
 
 const LOCK_SYMBOL: AppSymbolName = { ios: "lock", android: "lock" };
 const PRIVATE_SYMBOL: AppSymbolName = { ios: "checkmark.shield", android: "lock" };
@@ -54,6 +60,7 @@ export function SecretRequestCard(props: {
   if (display.kind === "pending") {
     return (
       <PendingSecretRequestForm
+        key={item.id}
         environmentId={props.environmentId}
         item={item}
         iconColor={props.iconColor}
@@ -95,6 +102,9 @@ function PendingSecretRequestForm(props: {
   const config = useAtomValue(serverEnvironment.configValueAtom(props.environmentId));
   // The server accepts a reference answer only with this scope; without it the card is typed.
   const canUseReferences = useEnvironmentScope(props.environmentId, AuthProvidersManageScope);
+  const canRemember = canUseReferences && canRememberSessionSecret(item, config);
+  const [remember, setRemember] = useState(false);
+  const rememberForSession = canRemember && remember;
   // A reference answers one value, so a card with fields is always typed.
   const sources =
     multiple || !canUseReferences
@@ -111,7 +121,7 @@ function PendingSecretRequestForm(props: {
   const inputRefs = useRef<Array<SecretTextInputHandle | null>>([]);
 
   const send = async (reply: SecretRequestReply) => {
-    const input = secretRequestAnswerInput(item, reply);
+    const input = secretRequestAnswerInput(item, reply, rememberForSession);
     if (input === null || inFlight.current) return;
     inFlight.current = true;
     setSubmitting(true);
@@ -128,10 +138,16 @@ function PendingSecretRequestForm(props: {
       setReference("");
       return;
     }
-    setValues(typed);
     if (!isAtomCommandInterrupted(result)) {
-      setError(secretRequestFailureMessage(squashAtomCommandFailure(result), m));
+      const failure = squashAtomCommandFailure(result);
+      const message = secretRequestFailureMessage(failure, m);
+      if (sessionSaveFailed(failure)) {
+        Alert.alert(item.label, message);
+        return;
+      }
+      setError(message);
     }
+    setValues(typed);
   };
   const save = (typed: Readonly<Record<string, string>>) => {
     if (source === null) {
@@ -264,8 +280,26 @@ function PendingSecretRequestForm(props: {
           {error}
         </Text>
       ) : null}
+      {canRemember ? (
+        <View className="flex-row items-center gap-3">
+          <View className="flex-1 gap-0.5">
+            <Text className="font-sans text-sm text-foreground">{m(rememberSessionLabel)}</Text>
+            {remember ? (
+              <Text className="font-sans text-xs text-foreground-muted">
+                {m(rememberSessionHint)}
+              </Text>
+            ) : null}
+          </View>
+          <ThemedSwitch
+            accessibilityLabel={m(rememberSessionLabel)}
+            disabled={submitting}
+            onValueChange={setRemember}
+            value={remember}
+          />
+        </View>
+      ) : null}
       <Button
-        label={gt`Save securely`}
+        label={secretSubmitLabel(rememberForSession, m)}
         tone="primary"
         fullWidth
         disabled={submitting || !canSave}

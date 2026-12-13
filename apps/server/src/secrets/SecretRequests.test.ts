@@ -29,11 +29,18 @@ import * as TestClock from "effect/testing/TestClock";
 
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
+import * as ServerSettings from "../serverSettings.ts";
 import * as SecretRequests from "./SecretRequests.ts";
 
 const threadId = ThreadId.make("thread-orchestrator");
 const turnItemId = TurnItemId.make("turn-item:secret-request:1");
 const projectId = ProjectId.make("project-1");
+const providerInstanceId = ProviderInstanceId.make("codex");
+const providerThreadId = ProviderThreadId.make("session-a");
+const page = {
+  host: "github.com",
+  digest: "2c4cfc129f623aae67c4e5f667ddde1dd6a3cde5be5683752b14feb20669a962",
+};
 
 it("keeps the same token name separate across conversations and provider sessions", () => {
   const request = {
@@ -61,6 +68,12 @@ it("keeps the same token name separate across conversations and provider session
   assert.isUndefined(match(entries, { ...request, label: "token" }));
   assert.isUndefined(match(entries, { ...request, delivery: "file" }));
   assert.isUndefined(match({ ...entries, duplicate: first }, request));
+  const linked = { first: { ...first, page } };
+  assert.equal(match(linked, { ...request, page }), "first-token");
+  assert.isUndefined(match(linked, request));
+  assert.isUndefined(match(entries, { ...request, page }));
+  assert.isUndefined(match(linked, { ...request, page: { ...page, digest: "a".repeat(64) } }));
+  assert.isUndefined(match(linked, { ...request, page: { ...page, host: "other.test" } }));
 });
 
 const FAKE_KIND = SecretProviderKind.make("fake");
@@ -95,12 +108,15 @@ const fakeVault = () => {
 const withService = <A, E>(
   body: (input: {
     readonly service: SecretRequests.SecretRequests["Service"];
+    readonly settings: ServerSettings.ServerSettingsService["Service"];
     readonly stored: Map<string, Uint8Array>;
     readonly dispatched: Array<OrchestrationV2ServerCommand>;
   }) => Effect.Effect<A, E>,
   options: {
     readonly threadId?: ThreadId;
     readonly delivery?: "file";
+    readonly url?: string;
+    readonly currentProviderThreadId?: ProviderThreadId;
     readonly fields?: ReadonlyArray<{ readonly name: string; readonly label: string }>;
     readonly directory?: string;
     readonly runStatus?: string;
@@ -120,6 +136,7 @@ const withService = <A, E>(
     const layerDependencies = Layer.mergeAll(
       NodeCrypto.layer,
       NodeServices.layer,
+      ServerSettings.layerTest(),
       options.resolver ?? fakeVault().layer,
       Layer.succeed(
         ServerSecretStore.ServerSecretStore,
@@ -169,17 +186,26 @@ const withService = <A, E>(
           Effect.yieldNow.pipe(
             Effect.as({
               thread: { projectId },
-              runs: [{ id: "run-1", status: options.runStatus ?? "running" }],
+              runs: [
+                {
+                  id: "run-1",
+                  status: options.runStatus ?? "running",
+                  providerInstanceId,
+                  providerThreadId: options.currentProviderThreadId ?? providerThreadId,
+                  rootNodeId: "node-root",
+                },
+              ],
               turnItems: [
                 {
                   id: turnItemId,
                   threadId: requestThreadId,
                   runId: "run-1",
                   nodeId: "node-root",
+                  providerThreadId,
                   type: "secret_request",
                   label: "GitHub token",
                   reason: "Used as GH_TOKEN.",
-                  url: "https://github.com/settings/tokens",
+                  url: options.url ?? "https://github.com/settings/tokens",
                   ...(options.delivery === undefined ? {} : { delivery: options.delivery }),
                   ...(options.fields === undefined ? {} : { fields: options.fields }),
                   secretStatus,
@@ -206,8 +232,9 @@ const withService = <A, E>(
     );
     return yield* Effect.gen(function* () {
       const service = yield* SecretRequests.SecretRequests;
-      return yield* body({ service, stored, dispatched });
-    }).pipe(Effect.provide(SecretRequests.layer.pipe(Layer.provide(layerDependencies))));
+      const settings = yield* ServerSettings.ServerSettingsService;
+      return yield* body({ service, settings, stored, dispatched });
+    }).pipe(Effect.provide(SecretRequests.layer.pipe(Layer.provideMerge(layerDependencies))));
   });
 
 const singleFile = (saved: { readonly file: string } | { readonly files: unknown }) =>
@@ -218,14 +245,63 @@ const valuesOf = (stored: Map<string, Uint8Array>) =>
     .filter(([name]) => name !== "secret-request-salt")
     .map(([, bytes]) => new TextDecoder().decode(bytes));
 
+it.effect("remembers an opted-in file answer separately from the temporary delivery", () =>
+  withService(
+    ({ service, settings, dispatched }) =>
+      Effect.gen(function* () {
+        yield* service.answer({
+          threadId,
+          turnItemId,
+          rememberForSession: true,
+          answer: { type: "save", secret: "private-test-token" },
+        });
+        const entries = Object.values((yield* settings.getSettings).sessionSecrets);
+        assert.deepEqual(entries, [
+          {
+            projectId,
+            threadId,
+            providerInstanceId,
+            providerThreadId,
+            label: "GitHub token",
+            delivery: "file",
+            page,
+            value: "private-test-token",
+          },
+        ]);
+        assert.notInclude(JSON.stringify(dispatched), "private-test-token");
+      }),
+    { delivery: "file" },
+  ),
+);
+
+it.effect("does not remember a request that closed while the answer was in flight", () =>
+  withService(
+    ({ service, settings }) =>
+      Effect.gen(function* () {
+        const error = yield* service
+          .answer({
+            threadId,
+            turnItemId,
+            rememberForSession: true,
+            answer: { type: "save", secret: "private-test-token" },
+          })
+          .pipe(Effect.flip);
+        assert.equal(error.reason, "agent_stopped");
+        assert.deepEqual((yield* settings.getSettings).sessionSecrets, {});
+      }),
+    { closedFirst: true },
+  ),
+);
+
 it.effect("a saved answer becomes a one-use ref, and the thread only learns it was saved", () =>
-  withService(({ service, stored, dispatched }) =>
+  withService(({ service, stored, dispatched, settings }) =>
     Effect.gen(function* () {
       yield* service.answer({
         threadId,
         turnItemId,
         answer: { type: "save", secret: "ghp_secret" },
       });
+      assert.deepEqual((yield* settings.getSettings).sessionSecrets, {});
       assert.equal(dispatched.length, 1);
       assert.include(dispatched[0] as object, {
         type: "secret_request.record",
@@ -243,12 +319,39 @@ it.effect("a saved answer becomes a one-use ref, and the thread only learns it w
   ),
 );
 
-it.effect("a secret provider reference is read once and saved like a typed value", () =>
-  withService(({ service, dispatched }) =>
+it.effect.each([
+  {
+    name: "a superseded provider session",
+    currentProviderThreadId: ProviderThreadId.make("other"),
+  },
+  { name: "a temporary sign-in URL", url: "https://example.com/login?code=one-time" },
+])("refuses to remember $name even if a client asks", (options) =>
+  withService(
+    ({ service, settings, dispatched }) =>
+      Effect.gen(function* () {
+        const error = yield* service
+          .answer({
+            threadId,
+            turnItemId,
+            rememberForSession: true,
+            answer: { type: "save", secret: "typed-value" },
+          })
+          .pipe(Effect.flip);
+        assert.equal(error.reason, "not_reusable");
+        assert.deepEqual((yield* settings.getSettings).sessionSecrets, {});
+        assert.deepEqual(dispatched, []);
+      }),
+    options,
+  ),
+);
+
+it.effect("stores only the vault reference when reusing a secret provider answer", () =>
+  withService(({ service, dispatched, settings }) =>
     Effect.gen(function* () {
       yield* service.answer({
         threadId,
         turnItemId,
+        rememberForSession: true,
         answer: {
           type: "reference",
           reference: { provider: vault, reference: "fake://github/token" },
@@ -258,6 +361,8 @@ it.effect("a secret provider reference is read once and saved like a typed value
       assert.notInclude(JSON.stringify(dispatched), "fake://");
       const ref = Option.getOrThrow(yield* service.savedRef({ threadId, turnItemId }));
       assert.equal(yield* service.consume({ ref, projectId }), "ghp_from_vault");
+      const [saved] = Object.values((yield* settings.getSettings).sessionSecrets);
+      assert.deepEqual(saved?.value, { provider: vault, reference: "fake://github/token" });
     }),
   ),
 );
@@ -456,6 +561,15 @@ it.effect("a fields request keeps each value apart and delivers one file per fie
           const answer = (values: Record<string, string>) =>
             service.answer({ threadId, turnItemId, answer: { type: "save", values } });
           // An older client answers with one secret; a partial answer is just as wrong.
+          const unsupported = yield* service
+            .answer({
+              threadId,
+              turnItemId,
+              rememberForSession: true,
+              answer: { type: "save", values: { email: "qa@acme.dev", password: "temporary" } },
+            })
+            .pipe(Effect.flip);
+          assert.equal(unsupported.reason, "not_reusable");
           for (const wrong of [
             service.answer({ threadId, turnItemId, answer: { type: "save", secret: "pw" } }),
             answer({ email: "qa@acme.dev" }),

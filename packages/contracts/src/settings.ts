@@ -1454,6 +1454,12 @@ const SessionSecret = Schema.Struct({
   providerThreadId: ProviderThreadId,
   label: TrimmedNonEmptyString,
   delivery: Schema.Literals(["secretRef", "file"]),
+  page: Schema.optionalKey(
+    Schema.Struct({
+      host: TrimmedNonEmptyString,
+      digest: Schema.String.check(Schema.isPattern(/^[a-f0-9]{64}$/)),
+    }),
+  ),
   value: SettingsSecretValue,
 });
 export type SessionSecret = typeof SessionSecret.Type;

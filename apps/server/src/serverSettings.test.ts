@@ -238,8 +238,34 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
         { secretReferences: false },
       );
       assert.equal(legacy.sessionSecrets.first?.value, SECRET_REDACTED);
+      const linked = {
+        ...entry,
+        page: { host: "example.com", digest: "a".repeat(64) },
+        value: "test-linked-token",
+      };
+      yield* service.updateSettings({ sessionSecrets: { linked } });
+      const reload = Effect.gen(function* () {
+        const fresh = yield* ServerSettingsModule.ServerSettingsService;
+        return (yield* fresh.getSettings).sessionSecrets;
+      }).pipe(
+        Effect.provide(
+          Layer.fresh(ServerSettingsModule.layer).pipe(
+            Layer.provide(Layer.merge(ServerSecretStore.layer, ManagedPolicy.layerTest())),
+          ),
+        ),
+      );
+      assert.deepEqual(yield* reload, { first: entry, linked });
+      assert.notInclude(yield* fs.readFileString(config.settingsPath), linked.value);
+      yield* service.updateSettings({
+        sessionSecrets: {
+          first: { ...linked, value: SECRET_REDACTED },
+          linked: null,
+        },
+      });
+      assert.notEqual((yield* service.getSettings).sessionSecrets.first?.value, entry.value);
       yield* service.updateSettings({ sessionSecrets: { first: null } });
       assert.deepEqual((yield* service.getSettings).sessionSecrets, {});
+      assert.deepEqual(yield* reload, {});
       assert.deepEqual(
         (yield* fs.readDirectory(config.secretsDir)).filter((name) =>
           name.startsWith("session-secret-"),

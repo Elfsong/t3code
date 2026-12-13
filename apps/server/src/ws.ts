@@ -2573,6 +2573,7 @@ export const layerWsRpc = (
           threadFindProgressive: true,
           threadFindServerSkills: true,
           sessionSecretSettings: true,
+          secretRequestSessionSave: true,
           secretProviderSettings: true,
           secretReferences: true,
           secretRequestReferences: true,

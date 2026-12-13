@@ -2,12 +2,14 @@ import {
   SecretProviderId,
   SecretProviderKind,
   SecretRequestError,
+  ProviderThreadId,
   ThreadId,
   TurnItemId,
 } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  canRememberSessionSecret,
   secretRequestAnswerInput,
   secretRequestDisplay,
   secretRequestFailureMessage,
@@ -40,10 +42,38 @@ describe("secretRequestAnswerInput", () => {
   } as const;
   const ids = { threadId: "thread", turnItemId: "item" };
 
+  it("offers session reuse only on a supported, single, unambiguous card", () => {
+    const available = { secretRequestSessionSave: true };
+    const card = { providerThreadId: ProviderThreadId.make("session"), reason: "Publish." };
+    expect(canRememberSessionSecret(card, {})).toBe(false);
+    expect(canRememberSessionSecret(card, available)).toBe(true);
+    expect(canRememberSessionSecret({ ...card, providerThreadId: null }, available)).toBe(false);
+    expect(canRememberSessionSecret({ ...card, fields: login.fields }, available)).toBe(false);
+    expect(
+      canRememberSessionSecret(
+        { ...card, url: "https://www.overleaf.com/user/settings" },
+        available,
+      ),
+    ).toBe(true);
+    expect(
+      canRememberSessionSecret({ ...card, reason: "https://a.test https://b.test" }, available),
+    ).toBe(false);
+    expect(canRememberSessionSecret({ ...card, url: "https://a.test/?code=abc" }, available)).toBe(
+      false,
+    );
+  });
+
   it("answers a single request with its trimmed secret", () => {
     expect(
       secretRequestAnswerInput(single as never, { type: "save", values: { "": " t " } }),
     ).toEqual({ ...ids, answer: { type: "save", secret: "t" } });
+    expect(
+      secretRequestAnswerInput(single as never, { type: "save", values: { "": " t " } }, true),
+    ).toEqual({ ...ids, rememberForSession: true, answer: { type: "save", secret: "t" } });
+    expect(secretRequestAnswerInput(single as never, { type: "decline" }, true)).toEqual({
+      ...ids,
+      answer: { type: "decline" },
+    });
     expect(secretRequestAnswerInput(single as never, { type: "save", values: { "": " " } })).toBe(
       null,
     );

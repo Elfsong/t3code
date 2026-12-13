@@ -1630,19 +1630,32 @@ describe("OrchestratorMcpService provider resolution", () => {
       }),
   );
 
-  it.effect("answers a matching session request with only a one-use reference", () =>
+  it.effect.each([
+    { delivery: "secretRef" as const, url: undefined },
+    { delivery: "file" as const, url: "https://www.overleaf.com/user/settings" },
+  ])("answers a matching session request with only its $delivery", ({ delivery, url }) =>
     Effect.gen(function* () {
       const entry = {
         projectId,
         threadId: parentThreadId,
         providerInstanceId: codexInstanceId,
         providerThreadId: ProviderThreadId.make("provider-thread:parent"),
-        label: "GitHub token",
-        delivery: "secretRef" as const,
+        label: "Overleaf Git token",
+        delivery,
+        ...(url
+          ? {
+              page: {
+                host: "www.overleaf.com",
+                digest: "092801816f1c297527cfd7bd264b552e9d484f873cd406c2e23f072cde8df2b8",
+              },
+            }
+          : {}),
         value: "test-private-token",
       };
       const ref = SecretRef.make("secret-ref:0123456789abcdef0123456789abcdef");
-      let item: { id: string; secretStatus: "pending" | "saved" } | undefined;
+      let item:
+        | { id: string; secretStatus: "pending" | "saved" | "cancelled" | "declined" }
+        | undefined;
       const dependencies = Layer.mergeAll(
         NodeServices.layer,
         NodeCrypto.layer,
@@ -1661,6 +1674,9 @@ describe("OrchestratorMcpService provider resolution", () => {
                       type: "secret_request",
                       providerThreadId: entry.providerThreadId,
                       label: entry.label,
+                      delivery,
+                      url,
+                      reason: "Connect the account.",
                       nodeId: parentNodeId,
                       runId: parentRunId,
                     },
@@ -1668,10 +1684,9 @@ describe("OrchestratorMcpService provider resolution", () => {
                 : [],
             } as never),
           dispatch: (command) => {
-            if (command.type !== "secret_request.record" || command.secretStatus !== "pending")
-              return Effect.die("Unexpected command");
+            if (command.type !== "secret_request.record") return Effect.die("Unexpected command");
             assert.notInclude(JSON.stringify(command), entry.value);
-            item = { id: command.turnItemId, secretStatus: "pending" };
+            item = { id: command.turnItemId, secretStatus: command.secretStatus };
             return Effect.succeed({} as never);
           },
         }),
@@ -1687,17 +1702,29 @@ describe("OrchestratorMcpService provider resolution", () => {
               item = { id: input.turnItemId, secretStatus: "saved" };
             }),
           savedRef: () => Effect.succeedSome(ref),
+          saveToFile: () => Effect.succeed({ file: "/private/test-file" }),
         }),
         Layer.mock(RemoteDelegation.RemoteDelegation)({}),
         Layer.mock(ScheduledTaskService.ScheduledTaskService)({}),
       );
       yield* Effect.gen(function* () {
         const service = yield* OrchestratorMcpService.OrchestratorMcpService;
-        const result = yield* service.requestSecret(scope, {
-          label: entry.label,
-          reason: "Connect the account.",
-        });
-        assert.deepEqual(result, { status: "saved", secretRef: ref });
+        const waiting = yield* service
+          .requestSecret(scope, {
+            label: entry.label,
+            reason: "Connect the account.",
+            delivery,
+            ...(url ? { url } : {}),
+            timeoutMs: 1000,
+          })
+          .pipe(Effect.forkChild);
+        yield* TestClock.adjust(Duration.seconds(1));
+        assert.deepEqual(
+          yield* Fiber.join(waiting),
+          delivery === "file"
+            ? { status: "saved", file: "/private/test-file" }
+            : { status: "saved", secretRef: ref },
+        );
       }).pipe(Effect.provide(layerOrchestratorService.pipe(Layer.provide(dependencies))));
     }),
   );

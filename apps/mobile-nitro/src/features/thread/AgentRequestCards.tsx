@@ -10,6 +10,11 @@ import {
   feedbackTraceSummary,
 } from "@t3tools/client-runtime/feedback-request";
 import {
+  canRememberSessionSecret,
+  rememberSessionHint,
+  rememberSessionLabel,
+  secretSubmitLabel,
+  sessionSaveFailed,
   secretRequestAnswerInput,
   secretRequestDisplay,
   secretRequestFailureMessage,
@@ -53,7 +58,7 @@ import { Button } from "../../ui/Button.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
 import { useTheme } from "../../ui/theme.ts";
-import { promptSecrets } from "../../ui/uikit.ts";
+import { alert, promptSecrets } from "../../ui/uikit.ts";
 import { Switch } from "../settings/controls.tsx";
 import { HandoffRequestCard } from "./HandoffRequestCard.tsx";
 import { LinkRequestCard } from "./LinkRequestCard.tsx";
@@ -144,7 +149,7 @@ function SecretRequestCard(props: {
   if (item.type !== "secret_request") return null;
   const display = secretRequestDisplay(item, visibility, m);
   if (display.kind === "pending") {
-    return <PendingSecretRequest environmentId={props.environmentId} item={item} />;
+    return <PendingSecretRequest key={item.id} environmentId={props.environmentId} item={item} />;
   }
   return (
     <RequestOutcome
@@ -177,6 +182,9 @@ function PendingSecretRequest(props: {
   const config = useAtomValue(serverEnvironment.configValueAtom(props.environmentId));
   // The server accepts a reference answer only with this scope; without it the card is typed.
   const canUseReferences = useEnvironmentScope(props.environmentId, AuthProvidersManageScope);
+  const canRemember = canUseReferences && canRememberSessionSecret(item, config);
+  const [remember, setRemember] = useState(false);
+  const rememberForSession = canRemember && remember;
   // A reference answers one value, so a card with fields is always typed.
   const sources =
     multiple || !canUseReferences
@@ -193,7 +201,7 @@ function PendingSecretRequest(props: {
   const link = secretRequestLink(item);
 
   const send = async (reply: SecretRequestReply) => {
-    const input = secretRequestAnswerInput(item, reply);
+    const input = secretRequestAnswerInput(item, reply, rememberForSession);
     if (input === null) return;
     setSubmitting(true);
     setError(null);
@@ -208,7 +216,10 @@ function PendingSecretRequest(props: {
     if (result._tag === "Success") {
       setReference("");
     } else if (!isAtomCommandInterrupted(result)) {
-      setError(secretRequestFailureMessage(squashAtomCommandFailure(result), mNow));
+      const failure = squashAtomCommandFailure(result);
+      const message = secretRequestFailureMessage(failure, mNow);
+      if (sessionSaveFailed(failure)) alert(item.label, message);
+      else setError(message);
     }
   };
   const guarded = async (run: () => Promise<void>) => {
@@ -235,7 +246,7 @@ function PendingSecretRequest(props: {
               : input.label,
           secure: input.secret,
         })),
-        confirmText: mNow(msg("Save securely")),
+        confirmText: secretSubmitLabel(rememberForSession, mNow),
       });
       if (typed === undefined) return;
       await send({
@@ -309,6 +320,17 @@ function PendingSecretRequest(props: {
         />
       )}
       <RequestError message={error} />
+      {canRemember ? (
+        <View layout={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+          <View layout={{ flex: 1, gap: 2 }}>
+            <Text fontSize={14} color={theme.foreground}>
+              {m(rememberSessionLabel)}
+            </Text>
+            {remember ? <RequestNote>{m(rememberSessionHint)}</RequestNote> : null}
+          </View>
+          <Switch value={remember} disabled={submitting} onChange={setRemember} />
+        </View>
+      ) : null}
       {source === null ? (
         <Button
           label={multiple ? m(msg("Enter values securely")) : m(msg("Enter securely"))}
@@ -320,7 +342,7 @@ function PendingSecretRequest(props: {
         />
       ) : (
         <Button
-          label={m(msg("Save securely"))}
+          label={secretSubmitLabel(rememberForSession, m)}
           tone="primary"
           fullWidth
           disabled={submitting || reference.trim().length === 0}

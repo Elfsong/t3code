@@ -1,5 +1,9 @@
-import { pipe } from "effect/Function";
 import {
+  canRememberSessionSecret,
+  rememberSessionHint,
+  rememberSessionLabel,
+  secretSubmitLabel,
+  sessionSaveFailed,
   secretRequestAnswerInput,
   secretRequestDisplay,
   secretRequestFailureMessage,
@@ -43,6 +47,8 @@ import { serverEnvironment } from "../../state/server";
 import { useEnvironmentScope } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { Button } from "../ui/button";
+import { Checkbox } from "../ui/checkbox";
+import { toastManager } from "../ui/toast";
 import { Input } from "../ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
 import { SecretSourceSelect } from "../settings/SecretSourceInput";
@@ -75,20 +81,10 @@ export function SecretRequestCard(props: {
       />
     );
   }
-  return <PendingSecretRequestForm environmentId={props.environmentId} item={item} />;
+  return <PendingSecretRequestForm key={item.id} environmentId={props.environmentId} item={item} />;
 }
 
 const NO_SOURCES: ReadonlyArray<SecretRequestSource> = [];
-
-function useSecretRequestSources(environmentId: EnvironmentId) {
-  const config = useAtomValue(serverEnvironment.configValueAtom(environmentId));
-  const messages = useMessages();
-  // The server accepts a reference answer only with this scope; without it the card is typed.
-  const canUseReferences = useEnvironmentScope(environmentId, AuthProvidersManageScope);
-  return canUseReferences && hasFeatureFlag(config, "secretProviders")
-    ? secretRequestSources(config, config?.settings.secretProviders ?? {}, messages)
-    : NO_SOURCES;
-}
 
 function PendingSecretRequestForm(props: {
   readonly environmentId: EnvironmentId;
@@ -96,6 +92,7 @@ function PendingSecretRequestForm(props: {
 }) {
   const { item } = props;
   const messages = useMessages();
+  const gt = useGT();
   const formId = useId();
   const errorId = useId();
   const privacyId = useId();
@@ -106,9 +103,15 @@ function PendingSecretRequestForm(props: {
     reportDefect: false,
   });
   const multiple = item.fields !== undefined;
-  // A reference answers one value, so a card with fields is always typed.
-  const configuredSources = useSecretRequestSources(props.environmentId);
-  const sources = multiple ? NO_SOURCES : configuredSources;
+  const config = useAtomValue(serverEnvironment.configValueAtom(props.environmentId));
+  const canManage = useEnvironmentScope(props.environmentId, AuthProvidersManageScope);
+  const canRemember = canManage && canRememberSessionSecret(item, config);
+  const [remember, setRemember] = useState(false);
+  const rememberForSession = canRemember && remember;
+  const sources =
+    !multiple && canManage && hasFeatureFlag(config, "secretProviders")
+      ? secretRequestSources(config, config?.settings.secretProviders ?? {}, messages)
+      : NO_SOURCES;
   const [sourceId, setSourceId] = useState<SecretProviderId | null>(null);
   const source = sources.find((candidate) => candidate.id === sourceId) ?? null;
   const [values, setValues] = useState<Readonly<Record<string, string>>>({});
@@ -126,7 +129,7 @@ function PendingSecretRequestForm(props: {
       : reference.trim().length > 0;
 
   const send = async (reply: SecretRequestReply) => {
-    const input = secretRequestAnswerInput(item, reply);
+    const input = secretRequestAnswerInput(item, reply, rememberForSession);
     if (input === null || inFlight.current) return;
     inFlight.current = true;
     setSubmitting(true);
@@ -141,16 +144,21 @@ function PendingSecretRequestForm(props: {
     });
     if (result._tag === "Success") {
       setReference("");
+      if (input.rememberForSession) {
+        toastManager.add({ type: "success", title: gt`Saved to session secrets` });
+      }
       return;
     }
-    setValues(typed);
     if (!isAtomCommandInterrupted(result)) {
-      pipe(
-        squashAtomCommandFailure(result),
-        (failure) => secretRequestFailureMessage(failure, messages),
-        setError,
-      );
+      const failure = squashAtomCommandFailure(result);
+      const message = secretRequestFailureMessage(failure, messages);
+      if (sessionSaveFailed(failure)) {
+        toastManager.add({ type: "error", title: message });
+        return;
+      }
+      setError(message);
     }
+    setValues(typed);
   };
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -181,7 +189,7 @@ function PendingSecretRequestForm(props: {
   );
   const saveButton = (
     <Button type="submit" disabled={submitting || !canSave}>
-      <T>Save securely</T>
+      {secretSubmitLabel(rememberForSession, messages)}
     </Button>
   );
 
@@ -196,7 +204,7 @@ function PendingSecretRequestForm(props: {
       // leaves it alone so the reason can still be copied.
       onClick={(event) => {
         if (!(event.target instanceof Element)) return;
-        if (event.target.closest("input, button, a")) return;
+        if (event.target.closest("input, button, a, label, [role=checkbox]")) return;
         if (window.getSelection()?.isCollapsed === false) return;
         const empty = inputs.findIndex((input) => !secretRequestValue(values, input.key).trim());
         document.getElementById(inputId(Math.max(empty, 0)))?.focus();
@@ -274,6 +282,17 @@ function PendingSecretRequestForm(props: {
           {saveButton}
         </div>
       )}
+      {canRemember ? (
+        <div className="flex flex-col gap-1">
+          <label className="flex w-fit cursor-pointer items-center gap-2 text-sm">
+            <Checkbox checked={remember} onCheckedChange={setRemember} disabled={submitting} />
+            {messages(rememberSessionLabel)}
+          </label>
+          {remember && (
+            <p className="ps-6 text-xs text-muted-foreground">{messages(rememberSessionHint)}</p>
+          )}
+        </div>
+      ) : null}
       {error !== null ? (
         <p id={errorId} role="alert" className="text-xs text-destructive">
           {error}

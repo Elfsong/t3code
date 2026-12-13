@@ -33,6 +33,12 @@ import {
 
 export const SECRET_REDACTED = "\u2022\u2022\u2022\u2022\u2022\u2022";
 
+/** The path can itself contain sensitive information. Only the host is for display. */
+export const sessionSecretPageBinding = (url: URL) => ({
+  host: url.host,
+  digest: NodeCrypto.createHash("sha256").update(url.href).digest("hex"),
+});
+
 const providerSecretFields = new Map([
   ["codex", secretSettingsFields(CodexSettings)],
   ["claudeAgent", secretSettingsFields(ClaudeSettings)],
@@ -258,6 +264,7 @@ function mapSecretFieldGroups(
               entry.providerThreadId,
               entry.label,
               entry.delivery,
+              ...(entry.page ? [entry.page.host, entry.page.digest] : []),
             ]),
           )
           .digest("hex");

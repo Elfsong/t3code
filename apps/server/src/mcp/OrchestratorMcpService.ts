@@ -2926,27 +2926,25 @@ const make = Effect.gen(function* () {
               if (
                 !checkedSettings &&
                 item?.type === "secret_request" &&
-                item.fields === undefined &&
-                item.url === undefined &&
                 item.providerThreadId != null &&
                 item.providerThreadId === current.providerThreadId &&
                 current.providerInstanceId === threadScope.thread.providerInstanceId &&
                 item.nodeId === nodeId
               ) {
                 checkedSettings = true;
-                const settings = yield* serverSettings.getSettings.pipe(
+                const binding = SecretRequests.sessionSecretScope(
+                  projection.thread.projectId,
+                  threadId,
+                  current.providerInstanceId,
+                  item,
+                );
+                if (!binding) continue;
+                const value = yield* serverSettings.getSettings.pipe(
+                  Effect.map((settings) =>
+                    SecretRequests.matchingSessionSecret(settings.sessionSecrets, binding),
+                  ),
                   Effect.orElseSucceed(() => undefined),
                 );
-                const value =
-                  settings &&
-                  SecretRequests.matchingSessionSecret(settings.sessionSecrets, {
-                    projectId: projection.thread.projectId,
-                    threadId,
-                    providerInstanceId: current.providerInstanceId,
-                    providerThreadId: item.providerThreadId,
-                    label: item.label,
-                    delivery: item.delivery ?? "secretRef",
-                  });
                 if (value) {
                   // If a vault is locked or the user already answered, follow the normal card flow.
                   yield* secretRequests

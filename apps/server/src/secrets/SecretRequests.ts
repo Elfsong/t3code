@@ -8,16 +8,19 @@ import {
   SecretRequestError,
   type OrchestrationV2TurnItem,
   type ProjectId,
+  type ProviderInstanceId,
   type SecretReference,
   type SessionSecret,
   type SecretRequestAnswerInput,
   type ThreadId,
 } from "@t3tools/contracts";
 import * as SecretResolver from "@t3tools/secret-provider-core/server/SecretResolver";
+import { sessionSecretPage } from "@t3tools/shared/secretRequestPage";
 
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Mac from "effect/crypto/Mac";
+import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
 import * as Hex from "effect/encoding/Hex";
 import * as FileSystem from "effect/FileSystem";
@@ -31,21 +34,51 @@ import * as Semaphore from "effect/Semaphore";
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import * as Metrics from "../observability/Metrics.ts";
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
+import * as ServerSettings from "../serverSettings.ts";
+import { SECRET_REDACTED, sessionSecretPageBinding } from "../settingsSecrets.ts";
 
-export function matchingSessionSecret(
-  entries: Readonly<Record<string, SessionSecret>>,
-  request: Omit<SessionSecret, "value">,
-) {
-  const matches = Object.values(entries).filter(
-    (entry) =>
+type SessionScope = Omit<SessionSecret, "value">;
+
+export function sessionSecretScope(
+  projectId: ProjectId,
+  threadId: ThreadId,
+  providerInstanceId: ProviderInstanceId,
+  item: SecretRequestItem,
+): SessionScope | undefined {
+  if (item.fields !== undefined || item.providerThreadId == null) return undefined;
+  const page = sessionSecretPage(item);
+  if (page === null) return undefined;
+  return {
+    projectId,
+    threadId,
+    providerInstanceId,
+    providerThreadId: item.providerThreadId,
+    label: item.label,
+    delivery: item.delivery ?? "secretRef",
+    ...(page ? { page: sessionSecretPageBinding(page) } : {}),
+  };
+}
+
+function sessionMatches(entries: Readonly<Record<string, SessionSecret>>, request: SessionScope) {
+  return Object.entries(entries).filter(
+    ([, entry]) =>
       entry.projectId === request.projectId &&
       entry.threadId === request.threadId &&
       entry.providerInstanceId === request.providerInstanceId &&
       entry.providerThreadId === request.providerThreadId &&
+      entry.page?.digest === request.page?.digest &&
+      entry.page?.host === request.page?.host &&
       entry.label === request.label &&
       entry.delivery === request.delivery,
   );
-  return matches.length === 1 ? matches[0]?.value : undefined;
+}
+
+export function matchingSessionSecret(
+  entries: Readonly<Record<string, SessionSecret>>,
+  request: SessionScope,
+) {
+  const matches = sessionMatches(entries, request);
+  return matches.length === 1 ? matches[0]?.[1].value : undefined;
 }
 
 const SECRET_REF_PREFIX = "secret-ref:";
@@ -123,6 +156,8 @@ const make = Effect.gen(function* () {
   const path = yield* Path.Path;
   const threadManagement = yield* ThreadManagementService.ThreadManagementService;
   const resolver = yield* SecretResolver.SecretResolver;
+  const settings = yield* ServerSettings.ServerSettingsService;
+  const random = yield* SecureRandom.SecureRandom;
   // Beside the store's own files so the same owner-only directory and cleanup rules apply.
   const filesDir = store.directory === undefined ? undefined : path.join(store.directory, "files");
 
@@ -168,6 +203,17 @@ const make = Effect.gen(function* () {
     return value;
   });
 
+  const remember = Effect.fn("SecretRequests.remember")(
+    function* (entry: SessionSecret) {
+      const current = yield* settings.getSettings;
+      const matches = sessionMatches(current.sessionSecrets, entry);
+      if (matches.length > 1) return yield* new SecretRequestError({ reason: "remember_failed" });
+      const id = matches[0]?.[0] ?? (yield* random.uuidV4());
+      yield* settings.updateSettings({ sessionSecrets: { [id]: entry } });
+    },
+    Effect.mapError(() => new SecretRequestError({ reason: "remember_failed" })),
+  );
+
   // One answer at a time: fields are stored one by one, so two racing answers could otherwise
   // each keep some of their values on one card.
   const answerLock = yield* Semaphore.make(1);
@@ -194,6 +240,31 @@ const make = Effect.gen(function* () {
     const run = records.runs.find((candidate) => candidate.id === item.runId);
     if (run === undefined || ThreadManagementService.isTerminalRunStatus(run.status)) {
       return yield* new SecretRequestError({ reason: "agent_stopped" });
+    }
+    let reusable: SessionSecret | undefined;
+    if (input.rememberForSession) {
+      const binding = sessionSecretScope(
+        records.thread.projectId,
+        input.threadId,
+        run.providerInstanceId,
+        item,
+      );
+      const value =
+        input.answer.type === "reference"
+          ? input.answer.reference
+          : "secret" in input.answer
+            ? input.answer.secret
+            : undefined;
+      if (
+        !binding ||
+        !value ||
+        value === SECRET_REDACTED ||
+        item.nodeId !== run.rootNodeId ||
+        item.providerThreadId !== run.providerThreadId
+      ) {
+        return yield* new SecretRequestError({ reason: "not_reusable" });
+      }
+      reusable = { ...binding, value };
     }
     // Create before recording so racing answers cannot overwrite values or show saved before storage.
     // Existing values on pending cards finish earlier saves whose recording failed.
@@ -261,10 +332,11 @@ const make = Effect.gen(function* () {
       })
       .pipe(Effect.mapError((cause) => new SecretRequestError({ reason: "record_failed", cause })));
     const card = recorded.turnItems.find((candidate) => candidate.id === item.id);
-    if (card?.type === "secret_request" && card.secretStatus !== "saved") {
+    if (card?.type !== "secret_request" || card.secretStatus !== "saved") {
       yield* removeAnswered(input.threadId, item);
       return yield* new SecretRequestError({ reason: "agent_stopped" });
     }
+    if (reusable) yield* remember(reusable);
   }, answerLock.withPermits(1));
 
   const savedRef: SecretRequests["Service"]["savedRef"] = Effect.fn("SecretRequests.savedRef")(

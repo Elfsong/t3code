@@ -55,6 +55,7 @@ export function SessionSecrets({
       thread?.title ?? entry.threadId,
       entry.providerInstanceId,
       entry.providerThreadId.slice(-8),
+      entry.page?.host,
       mode,
     ]
       .filter(Boolean)
@@ -184,6 +185,7 @@ function SessionSecretDialog({
         entry.threadId === session?.threadId &&
         entry.providerThreadId === session.providerThreadId &&
         entry.providerInstanceId === session.providerInstanceId &&
+        entry.page === undefined &&
         entry.label === label.trim() &&
         entry.delivery === delivery,
     );
@@ -209,6 +211,7 @@ function SessionSecretDialog({
                 threadId: session.threadId,
                 providerThreadId: session.providerThreadId,
                 providerInstanceId: session.providerInstanceId,
+                ...(existing?.page ? { page: existing.page } : {}),
                 label: label.trim(),
                 delivery,
                 value,
