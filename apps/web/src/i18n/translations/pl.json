@@ -487,6 +487,8 @@
   ],
   "a524077cc6838fef": "Zapamiętaj w tej sesji",
   "ee307affaf722152": "Pasujące prośby będą obsługiwane automatycznie, dopóki nie usuniesz tego sekretu w sekcji Ustawienia → Sekrety.",
+  "ae3cf81cc7f002d1": "Przytrzymaj, aby zapisać dla tej sesji",
+  "726f37d7d20c5e44": "Zwolnij, aby zapisać dla tej sesji",
   "4966292728b01fd3": "Zapisz i użyj",
   "d470b5f1363d3e0e": "Użyj raz",
   "56bee13ecd65205d": "Przechowywane bezpiecznie, nigdy niewidoczne dla agenta",
@@ -24938,5 +24940,6 @@
   "8a7fde7c3ead39fc": "Przewodnik przeglądu gotowy",
   "6d7f7e9d1c304fbf": "Przewodnik przeglądu nie powiódł się",
   "3c0251c48f1b09b1": "Otwórz przewodnik",
-  "f105ebba00bd4f07": "Nie udało się rozpocząć przewodnika przeglądu"
+  "f105ebba00bd4f07": "Nie udało się rozpocząć przewodnika przeglądu",
+  "e59d780d15ff6367": "Opcje sekretu"
 }

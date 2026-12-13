@@ -470,6 +470,8 @@
   ],
   "a524077cc6838fef": "Lembrar nesta sessão",
   "ee307affaf722152": "As solicitações correspondentes serão respondidas automaticamente até você remover este segredo em Configurações → Segredos.",
+  "ae3cf81cc7f002d1": "Pressione e segure para salvar para esta sessão",
+  "726f37d7d20c5e44": "Solte para salvar para esta sessão",
   "4966292728b01fd3": "Salvar e usar",
   "d470b5f1363d3e0e": "Usar uma vez",
   "56bee13ecd65205d": "Armazenado com segurança, nunca mostrado ao agente",
@@ -23314,5 +23316,6 @@
   "8a7fde7c3ead39fc": "Guia de revisão pronto",
   "6d7f7e9d1c304fbf": "O guia de revisão falhou",
   "3c0251c48f1b09b1": "Abrir guia",
-  "f105ebba00bd4f07": "Não foi possível iniciar um guia de revisão"
+  "f105ebba00bd4f07": "Não foi possível iniciar um guia de revisão",
+  "e59d780d15ff6367": "Opções do segredo"
 }

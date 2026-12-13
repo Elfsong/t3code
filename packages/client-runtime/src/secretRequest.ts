@@ -24,6 +24,41 @@ export const rememberSessionLabel = msg("Remember for this session");
 export const rememberSessionHint = msg(
   "Automatically answer matching requests until you remove this secret in Settings → Secrets.",
 );
+export const secretSaveHoldHint = msg("Hold to save for this session");
+export const secretSaveReleaseHint = msg("Release to save for this session");
+export const SECRET_SAVE_HOLD_MS = 1_200;
+export type SecretSaveHoldPhase = "idle" | "holding" | "ready";
+
+export function makeSecretSaveHold(onPhase: (phase: SecretSaveHoldPhase) => void) {
+  let phase: SecretSaveHoldPhase = "idle";
+  const dispose = () => {
+    phase = "idle";
+  };
+  const cancel = () => {
+    dispose();
+    onPhase("idle");
+  };
+  return {
+    start() {
+      dispose();
+      phase = "holding";
+      onPhase(phase);
+    },
+    ready() {
+      if (phase !== "holding") return;
+      phase = "ready";
+      onPhase(phase);
+    },
+    finish() {
+      const remember = phase === "idle" ? null : phase === "ready";
+      cancel();
+      return remember;
+    },
+    cancel,
+    dispose,
+  };
+}
+
 export const secretSubmitLabel = (remember: boolean, resolve: M = mFallback) =>
   remember ? resolve(msg("Save and use")) : resolve(msg("Use once"));
 

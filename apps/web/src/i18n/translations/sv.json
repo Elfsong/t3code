@@ -465,6 +465,8 @@
   ],
   "a524077cc6838fef": "Kom ihåg för den här sessionen",
   "ee307affaf722152": "Matchande förfrågningar besvaras automatiskt tills du tar bort hemligheten i Inställningar → Hemligheter.",
+  "ae3cf81cc7f002d1": "Håll in för att spara för den här sessionen",
+  "726f37d7d20c5e44": "Släpp för att spara för den här sessionen",
   "4966292728b01fd3": "Spara och använd",
   "d470b5f1363d3e0e": "Använd en gång",
   "56bee13ecd65205d": "Lagras säkert, visas aldrig för agenten",
@@ -23143,5 +23145,6 @@
   "8a7fde7c3ead39fc": "Granskningsguiden är klar",
   "6d7f7e9d1c304fbf": "Granskningsguiden misslyckades",
   "3c0251c48f1b09b1": "Öppna guiden",
-  "f105ebba00bd4f07": "Kunde inte starta en granskningsguide"
+  "f105ebba00bd4f07": "Kunde inte starta en granskningsguide",
+  "e59d780d15ff6367": "Alternativ för hemlighet"
 }

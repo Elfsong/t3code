@@ -4,8 +4,9 @@ When an agent needs a token or password, enter it in the private request card to
 
 ## Use a secret once or remember it
 
-- **Use once** answers this request. For a verification code or a temporary password, leave **Remember for this session** off.
-- To reuse a token, turn on **Remember for this session** and choose **Save and use**. T4 saves it on the server running that session. A 1Password entry saves only the reference. A typed value stays in the server's private secrets directory until you replace or remove it.
+- **Use once** answers this request. Clicking it or pressing Enter uses the secret without remembering it for future requests.
+- On web and desktop, hold **Use once** for about a second until the ring fills and the button changes to **Save and use**, then release to save a token for this session. Move outside the button or press Escape to cancel. You can also choose **Save and use** from the button's options menu. On the native mobile apps, turn on **Remember for this session** and choose **Save and use**.
+- T4 saves a remembered token on the server running that session. A 1Password entry saves only the reference. A typed value stays in the server's private secrets directory until you replace or remove it.
 - **Decline** closes the request without providing a secret.
 
 For shell commands, the agent can read each delivered file for about 24 hours. A remembered entry can supply a fresh file after the old one expires. For tools, T4 supplies a one-time reference.

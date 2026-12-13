@@ -475,6 +475,8 @@
   ],
   "a524077cc6838fef": "Für diese Sitzung merken",
   "ee307affaf722152": "Passende Anfragen werden automatisch beantwortet, bis du das Geheimnis unter Einstellungen → Geheimnisse entfernst.",
+  "ae3cf81cc7f002d1": "Gedrückt halten, um für diese Sitzung zu speichern",
+  "726f37d7d20c5e44": "Loslassen, um für diese Sitzung zu speichern",
   "4966292728b01fd3": "Speichern und verwenden",
   "d470b5f1363d3e0e": "Einmal verwenden",
   "56bee13ecd65205d": "Sicher gespeichert, dem Agenten nie angezeigt",
@@ -23383,5 +23385,6 @@
   "8a7fde7c3ead39fc": "Review-Leitfaden bereit",
   "6d7f7e9d1c304fbf": "Review-Leitfaden fehlgeschlagen",
   "3c0251c48f1b09b1": "Leitfaden öffnen",
-  "f105ebba00bd4f07": "Review-Leitfaden konnte nicht gestartet werden"
+  "f105ebba00bd4f07": "Review-Leitfaden konnte nicht gestartet werden",
+  "e59d780d15ff6367": "Zugangsdatenoptionen"
 }
