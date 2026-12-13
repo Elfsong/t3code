@@ -23,7 +23,6 @@ import {
 import { primaryServerKeybindingsAtom } from "../../state/server";
 import { cn } from "../../lib/utils";
 import { useIssuesSupported, usePullRequestsSupported } from "../../state/environments";
-import { T3Wordmark } from "../T3Wordmark";
 import {
   resolveEnvironmentIdentificationPillLabel,
   resolveSidebarStageBackdropVariant,
@@ -126,7 +125,7 @@ export function SidebarBrandWidthProbe({
       ref={observeWidth}
     >
       <div className="ml-[var(--workspace-titlebar-content-left)] flex gap-1">
-        <SidebarBrandMark onBackdrop={false} />
+        <SidebarBrandMark />
         {isElectron && SHOW_HISTORY_BUTTONS ? (
           <div className="w-[calc(2*var(--workspace-titlebar-control-size))]" />
         ) : null}
@@ -187,29 +186,29 @@ function SidebarBrand({ onBackdrop }: { onBackdrop: boolean }) {
   return (
     <Link
       aria-label={gt`T4 home`}
+      title={T4_VERSION}
       className={cn(
         "relative z-10 ml-[var(--workspace-titlebar-content-left)] hidden h-7 w-fit min-w-0 shrink-0 items-center overflow-hidden rounded-md outline-hidden ring-ring focus-visible:ring-2 focus-visible:ring-inset md:flex",
         onBackdrop ? "text-white" : "text-foreground",
       )}
       to="/"
     >
-      <SidebarBrandMark onBackdrop={onBackdrop} />
+      <SidebarBrandMark />
     </Link>
   );
 }
 
-function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
+function SidebarBrandMark() {
   return (
-    <span className="inline-flex min-w-0 items-baseline gap-1 text-sm font-medium tracking-tight">
-      <T3Wordmark aria-label="T4" className="h-[1cap] w-auto shrink-0" />
-      <span
-        className={cn(
-          "truncate text-xs font-normal tabular-nums [text-box:trim-both_cap_alphabetic] supports-[text-box:trim-both_cap_alphabetic]:py-1",
-          onBackdrop ? "text-white/70" : "text-muted-foreground",
-        )}
-      >
-        {T4_VERSION}
-      </span>
+    <span
+      lang="la"
+      translate="no"
+      className="inline-flex min-w-0 items-baseline text-sm font-medium tracking-tight"
+    >
+      {
+        // oxlint-disable-next-line t3code/no-untranslated-copy -- Display the chosen Latin motto verbatim in every locale.
+        "Per aspera ad astra"
+      }
     </span>
   );
 }
