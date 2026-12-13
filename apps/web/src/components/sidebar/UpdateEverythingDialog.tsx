@@ -5,6 +5,7 @@ import { ChevronRightIcon } from "lucide-react";
 import { msg, T, useGT, useMessages, plural, part, Var } from "gt-react";
 import { Fragment, type RefObject, useRef, useState } from "react";
 
+import { APP_BASE_NAME } from "~/branding";
 import { environmentThreadShells } from "~/state/threads";
 import {
   AlertDialog,
@@ -128,7 +129,7 @@ function UpdateEverythingDialogContent({
     ]),
   );
   const selection = new Set([...keys].filter((key) => !chosen || chosen.has(key)));
-  const showApp = rows.some((row) => row.app || row.skipped);
+  const showApp = rows.some((row) => row.app !== null);
   const selectedApps = rows.filter((row) => row.app && selection.has(appUpdateKey(row)));
   const version = selectable && selectedApps.length === 0 ? null : targetVersion;
   const serversOnly = onlyServers || (selectable && !selection.has("local"));
@@ -280,7 +281,7 @@ function UpdateEverythingDialogContent({
                   <span role="columnheader">
                     <T>Machine</T>
                   </span>
-                  {showApp ? <span role="columnheader">T4</span> : null}
+                  {showApp ? <span role="columnheader">{APP_BASE_NAME}</span> : null}
                   <span role="columnheader">
                     <T>Providers</T>
                   </span>
