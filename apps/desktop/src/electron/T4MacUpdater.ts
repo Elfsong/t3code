@@ -102,7 +102,7 @@ async function plist(app: string, key: string) {
   ).stdout.trim();
 }
 
-export async function stageInstaller(
+async function stageInstaller(
   dmg: string,
   directory: string,
   version: string,
