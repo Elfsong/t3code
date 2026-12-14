@@ -16498,6 +16498,17 @@
     ["environment"],
     " from this device?\nThis forgets its pairing, credentials, and cached threads here. Switch it off instead to keep it saved."
   ],
+  "93e9df38cc2cc463": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Remove ", ["count"], " machine from this device?"],
+        "other": ["Remove ", ["count"], " machines from this device?"]
+      }
+    ],
+    "\nThis forgets their pairings, credentials, and cached threads here. Switch them off instead to keep them saved."
+  ],
   "9601411b66e0e2a4": "Revoke all other clients?",
   "f9c7065f2fcf5c40": "Enable network access",
   "22bc67cd349cb76e": "Failed to update WSL backend.",
@@ -17266,9 +17277,19 @@
   "19461776e5520ee3": ["Turn on linking for ", ["label"]],
   "850c4d31e7d2a9c7": [["label"], " can now link to other machines"],
   "96163623bd036696": "Drag its plus onto another machine to link them.",
-  "ceeabe002ef3f55f": ["Remove ", ["label"], " from this app…"],
+  "db89c106e1d83dcb": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Remove ", 0, " selected"],
+        "other": ["Remove ", 0, " selected"]
+      }
+    ]
+  ],
   "aa3c35a6ff65e3c7": ["Change access of ", ["source"], " → ", ["target"], " (", ["access"], ")…"],
   "fb3baf4a5845cfca": ["Forget the link ", ["source"], " → ", ["target"], "…"],
+  "95bb34848ed87290": "Remove",
   "18df4a1fbee65990": ["Remove the ", ["route"], " route to ", ["label"], "…"],
   "a1b181db64722ba6": [
     "Remove the ",
@@ -17277,6 +17298,7 @@
     ["label"],
     "? This app keeps its other routes there."
   ],
+  "ea39798c8f0fac6f": "Remove machine",
   "552e844450a93349": "Browser profile data is not available to clear.",
   "80015361e96c9fa9": "System",
   "a5e20701f9d2dcdd": "Light",

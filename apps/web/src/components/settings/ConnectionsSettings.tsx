@@ -808,6 +808,24 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
     if (confirmed === true) await removeSavedBackend(environment);
   };
 
+  const handleRemoveSavedBackends = async (
+    environments: ReadonlyArray<EnvironmentPresentation>,
+  ) => {
+    const confirmed = await requestConfirmDialog(
+      gt`${plural(
+        { count: environments.length },
+        {
+          one: part`Remove ${{ count: environments.length }} machine from this device?`,
+          other: part`Remove ${{ count: environments.length }} machines from this device?`,
+        },
+      )}
+This forgets their pairings, credentials, and cached threads here. Switch them off instead to keep them saved.`,
+      { variant: "destructive" },
+    );
+    if (confirmed !== true) return;
+    for (const environment of environments) await removeSavedBackend(environment);
+  };
+
   // T3 Connect devices waiting for approval have their own list.
   const visibleDesktopPairingLinks = desktopPairingLinks.filter(
     (pairingLink) => pairingLink.connectDeviceRequest === undefined,
@@ -1936,6 +1954,7 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
                   (listed) => listed.environmentId === environment.environmentId,
                 ),
               remove: (environment) => void handleRemoveSavedBackend(environment),
+              removeMany: (environments) => void handleRemoveSavedBackends(environments),
             }}
             renderSavedEnvironment={(environment) =>
               listedEnvironments.some(

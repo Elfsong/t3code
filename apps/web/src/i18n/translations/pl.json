@@ -18075,6 +18075,19 @@
     ["environment"],
     " z tego urządzenia?\nTa operacja usuwa jego parowanie, poświadczenia i wątki z cache na tym urządzeniu. Wyłącz je zamiast tego, aby je zachować."
   ],
+  "93e9df38cc2cc463": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Usunąć ", ["count"], " maszynę z tego urządzenia?"],
+        "few": ["Usunąć ", ["count"], " maszyny z tego urządzenia?"],
+        "many": ["Usunąć ", ["count"], " maszyn z tego urządzenia?"],
+        "other": ["Usunąć ", ["count"], " maszyny z tego urządzenia?"]
+      }
+    ],
+    "\nSpowoduje to zapomnienie tutaj ich parowań, danych logowania i zapisanych wątków. Aby je zachować, wyłącz je zamiast tego."
+  ],
   "9601411b66e0e2a4": "Unieważnić wszystkich innych klientów?",
   "f9c7065f2fcf5c40": "Włącz dostęp do sieci",
   "22bc67cd349cb76e": "Nie udało się zaktualizować backendu WSL.",
@@ -18896,9 +18909,21 @@
   "19461776e5520ee3": ["Włącz łączenie dla: ", ["label"]],
   "850c4d31e7d2a9c7": [["label"], " może teraz łączyć się z innymi maszynami"],
   "96163623bd036696": "Przeciągnij jej plus na inną maszynę, aby je połączyć.",
-  "ceeabe002ef3f55f": ["Usuń ", ["label"], " z tej aplikacji…"],
+  "db89c106e1d83dcb": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Usuń ", 0, " wybraną"],
+        "few": ["Usuń ", 0, " wybrane"],
+        "many": ["Usuń ", 0, " wybranych"],
+        "other": ["Usuń ", 0, " wybranych"]
+      }
+    ]
+  ],
   "aa3c35a6ff65e3c7": ["Zmień dostęp ", ["source"], " → ", ["target"], " (", ["access"], ")…"],
   "fb3baf4a5845cfca": ["Zapomnij połączenie ", ["source"], " → ", ["target"], "…"],
+  "95bb34848ed87290": "Usuń",
   "18df4a1fbee65990": ["Usuń trasę ", ["route"], " do ", ["label"], "…"],
   "a1b181db64722ba6": [
     "Usunąć trasę ",
@@ -18907,6 +18932,7 @@
     ["label"],
     "? Ta aplikacja zachowa pozostałe trasy do tej maszyny."
   ],
+  "ea39798c8f0fac6f": "Usuń maszynę",
   "552e844450a93349": "Brak danych profilu przeglądarki do wyczyszczenia.",
   "80015361e96c9fa9": "System",
   "a5e20701f9d2dcdd": "Jasny",

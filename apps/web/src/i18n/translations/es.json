@@ -16688,6 +16688,17 @@
     ["environment"],
     " de este dispositivo?\nEsto olvida aquí su emparejamiento, sus credenciales y sus hilos en caché. Desactívalo en su lugar para mantenerlo guardado."
   ],
+  "93e9df38cc2cc463": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["¿Quitar ", ["count"], " máquina de este dispositivo?"],
+        "other": ["¿Quitar ", ["count"], " máquinas de este dispositivo?"]
+      }
+    ],
+    "\nEsto olvida aquí sus vinculaciones, credenciales y conversaciones en caché. Desactívalas en su lugar para conservarlas."
+  ],
   "9601411b66e0e2a4": "¿Revocar todos los demás clientes?",
   "f9c7065f2fcf5c40": "Activar el acceso a la red",
   "22bc67cd349cb76e": "No se pudo actualizar el backend de WSL.",
@@ -17464,7 +17475,16 @@
   "19461776e5520ee3": ["Activar la vinculación para ", ["label"]],
   "850c4d31e7d2a9c7": [["label"], " ya puede vincularse a otras máquinas"],
   "96163623bd036696": "Arrastra su signo más sobre otra máquina para vincularlas.",
-  "ceeabe002ef3f55f": ["Quitar ", ["label"], " de esta app…"],
+  "db89c106e1d83dcb": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Quitar ", 0, " seleccionada"],
+        "other": ["Quitar ", 0, " seleccionadas"]
+      }
+    ]
+  ],
   "aa3c35a6ff65e3c7": [
     "Cambiar el acceso de ",
     ["source"],
@@ -17475,6 +17495,7 @@
     ")…"
   ],
   "fb3baf4a5845cfca": ["Olvidar el enlace ", ["source"], " → ", ["target"], "…"],
+  "95bb34848ed87290": "Quitar",
   "18df4a1fbee65990": ["Quitar la ruta ", ["route"], " a ", ["label"], "…"],
   "a1b181db64722ba6": [
     "¿Quitar la ruta ",
@@ -17483,6 +17504,7 @@
     ["label"],
     "? Esta app conserva sus otras rutas allí."
   ],
+  "ea39798c8f0fac6f": "Quitar máquina",
   "552e844450a93349": "No hay datos del perfil del navegador que borrar.",
   "80015361e96c9fa9": "Sistema",
   "a5e20701f9d2dcdd": "Claro",

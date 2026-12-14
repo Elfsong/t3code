@@ -16776,6 +16776,17 @@
     ["environment"],
     " de cet appareil ?\nCela oublie ici son appairage, ses identifiants et ses fils en cache. Désactivez-le plutôt pour le garder enregistré."
   ],
+  "93e9df38cc2cc463": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Retirer ", ["count"], " machine de cet appareil ?"],
+        "other": ["Retirer ", ["count"], " machines de cet appareil ?"]
+      }
+    ],
+    "\nCela oublie ici leurs associations, identifiants et fils en cache. Désactivez-les plutôt pour les garder enregistrées."
+  ],
   "9601411b66e0e2a4": "Révoquer tous les autres clients ?",
   "f9c7065f2fcf5c40": "Activer l’accès réseau",
   "22bc67cd349cb76e": "Échec de la mise à jour du backend WSL.",
@@ -17567,7 +17578,16 @@
   "19461776e5520ee3": ["Activer la liaison pour ", ["label"]],
   "850c4d31e7d2a9c7": [["label"], " peut maintenant se lier à d’autres machines"],
   "96163623bd036696": "Faites glisser son plus sur une autre machine pour les lier.",
-  "ceeabe002ef3f55f": ["Retirer ", ["label"], " de cette app…"],
+  "db89c106e1d83dcb": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Retirer ", 0, " sélectionnée"],
+        "other": ["Retirer ", 0, " sélectionnées"]
+      }
+    ]
+  ],
   "aa3c35a6ff65e3c7": [
     "Modifier l’accès de ",
     ["source"],
@@ -17578,6 +17598,7 @@
     ")…"
   ],
   "fb3baf4a5845cfca": ["Oublier le lien ", ["source"], " → ", ["target"], "…"],
+  "95bb34848ed87290": "Retirer",
   "18df4a1fbee65990": ["Retirer la route ", ["route"], " vers ", ["label"], "…"],
   "a1b181db64722ba6": [
     "Retirer la route ",
@@ -17586,6 +17607,7 @@
     ["label"],
     " ? Cette app conserve ses autres routes vers cette machine."
   ],
+  "ea39798c8f0fac6f": "Retirer la machine",
   "552e844450a93349": "Aucune donnée de profil de navigateur à effacer.",
   "80015361e96c9fa9": "Système",
   "a5e20701f9d2dcdd": "Clair",

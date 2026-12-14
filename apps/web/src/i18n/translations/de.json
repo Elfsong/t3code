@@ -16767,6 +16767,17 @@
     ["environment"],
     " von diesem Gerät entfernen?\nDadurch werden Kopplung, Anmeldedaten und zwischengespeicherte Threads hier vergessen. Schalte es stattdessen aus, um es gespeichert zu lassen."
   ],
+  "93e9df38cc2cc463": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["", ["count"], " Rechner von diesem Gerät entfernen?"],
+        "other": ["", ["count"], " Rechner von diesem Gerät entfernen?"]
+      }
+    ],
+    "\nDadurch werden ihre Kopplungen, Zugangsdaten und zwischengespeicherten Threads hier gelöscht. Schalte sie stattdessen aus, um sie gespeichert zu lassen."
+  ],
   "9601411b66e0e2a4": "Alle anderen Clients widerrufen?",
   "f9c7065f2fcf5c40": "Netzwerkzugriff aktivieren",
   "22bc67cd349cb76e": "Das WSL-Backend konnte nicht aktualisiert werden.",
@@ -17563,7 +17574,16 @@
   "19461776e5520ee3": ["Verknüpfen für ", ["label"], " einschalten"],
   "850c4d31e7d2a9c7": [["label"], " kann jetzt mit anderen Maschinen verknüpft werden"],
   "96163623bd036696": "Ziehe das Plus auf eine andere Maschine, um sie zu verknüpfen.",
-  "ceeabe002ef3f55f": [["label"], " aus dieser App entfernen…"],
+  "db89c106e1d83dcb": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["", 0, " ausgewählten entfernen"],
+        "other": ["", 0, " ausgewählte entfernen"]
+      }
+    ]
+  ],
   "aa3c35a6ff65e3c7": [
     "Zugriff von ",
     ["source"],
@@ -17574,6 +17594,7 @@
     ")…"
   ],
   "fb3baf4a5845cfca": ["Verknüpfung ", ["source"], " → ", ["target"], " vergessen…"],
+  "95bb34848ed87290": "Entfernen",
   "18df4a1fbee65990": [["route"], "-Route zu ", ["label"], " entfernen…"],
   "a1b181db64722ba6": [
     ["route"],
@@ -17581,6 +17602,7 @@
     ["label"],
     " entfernen? Diese App behält ihre anderen Routen dorthin."
   ],
+  "ea39798c8f0fac6f": "Rechner entfernen",
   "552e844450a93349": "Es sind keine Browser-Profildaten zum Löschen verfügbar.",
   "80015361e96c9fa9": "System",
   "a5e20701f9d2dcdd": "Hell",
