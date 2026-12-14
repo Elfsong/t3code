@@ -203,7 +203,7 @@ function SidebarBrandMark() {
     <span
       lang="la"
       translate="no"
-      className="inline-flex min-w-0 items-baseline px-0.5 font-calligraphy text-2xl leading-7 font-normal tracking-normal"
+      className="inline-flex min-w-0 items-baseline text-sm font-medium tracking-tight"
     >
       {
         // oxlint-disable-next-line t3code/no-untranslated-copy -- Display the chosen Latin motto verbatim in every locale.

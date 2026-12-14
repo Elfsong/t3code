@@ -2,14 +2,6 @@
 @layer theme, base, clerk, components, utilities;
 @import "tailwindcss";
 
-@font-face {
-  font-family: "Allura";
-  src: url("./assets/fonts/Allura-Latin-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
 /* Resizing changes this value every frame. Only width consumers opt into inheriting it. */
 @property --resizable-width {
   syntax: "<length>";
@@ -189,11 +181,10 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
 
 /* The font tokens are declared outside the inline theme so utilities reference
    the variables and Settings -> Appearance can override them at runtime. The
-   configurable stacks are mirrored in `appearanceFonts.ts`. */
+   default stacks are mirrored in `appearanceFonts.ts`. */
 @theme {
   --font-sans:
     -apple-system, BlinkMacSystemFont, "Inter Variable", "Segoe UI", system-ui, sans-serif;
-  --font-calligraphy: "Allura", "Snell Roundhand", "Apple Chancery", cursive;
   --font-mono:
     ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
 }

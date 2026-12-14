@@ -160,7 +160,7 @@
       "generatedNotices": [
         {
           "licenseId": "Apache-2.0",
-          "copyrights": ["Copyright 2009, 2010, 2013 André Berg"]
+          "copyrights": ["Copyright 2009, 2010, 2013 Andr\u00e9 Berg"]
         }
       ]
     },
@@ -238,13 +238,6 @@
           ]
         }
       ]
-    },
-    {
-      "bundles": ["desktop", "web"],
-      "license": "OFL-1.1",
-      "name": "Allura Latin calligraphy font",
-      "sourceUrl": "https://github.com/googlefonts/allura",
-      "noticeFile": "apps/web/src/assets/fonts/OFL-Allura.txt"
     }
   ],
   "packageOverrides": [
