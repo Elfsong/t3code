@@ -88,6 +88,15 @@ if (exists) {
   run("gh", ["release", "upload", tag, dmg, "-R", repo, "--clobber"]);
 } else {
   const create = ["release", "create", tag, dmg, "-R", repo];
-  run("gh", [...create, "--target", head, "--title", `T4 v${build}`, "--notes", notes, "--latest"]);
+  run("gh", [
+    ...create,
+    "--target",
+    head,
+    "--title",
+    `T4 v${build} · macOS 桌面端`,
+    "--notes",
+    notes,
+    "--latest",
+  ]);
 }
 console.log(run("gh", ["release", "view", tag, "-R", repo, "--json", "url", "-q", ".url"]).out);
