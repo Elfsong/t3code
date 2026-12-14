@@ -1,12 +1,10 @@
 import type { OrchestrationV2PlanStep } from "@t3tools/contracts";
-import { CheckIcon, ChevronDownIcon, CircleDotIcon, CircleIcon } from "lucide-react";
+import { CheckIcon, CircleDotIcon, CircleIcon } from "lucide-react";
 import { msg, useGT, useMessages, type Msg } from "gt-react";
-import { useState } from "react";
 
 import { cn } from "../../lib/utils";
 import { formatDuration } from "@t3tools/shared/orchestrationTimingCopy";
 import { type TaskListPlan } from "../../session-logic";
-import { Button } from "../ui/button";
 import { ThreadDetailsSection } from "./ThreadDetailsSection";
 
 const STATUS_LABEL = {
@@ -15,7 +13,7 @@ const STATUS_LABEL = {
   completed: msg("Completed"),
 } satisfies Record<OrchestrationV2PlanStep["status"], string | Msg>;
 
-/** The agent's latest task list; collapsed, or in a short card, it keeps only the current step. */
+/** The agent's unfinished task list; a short card keeps only the current step. */
 export function ThreadDetailsTasks({
   plan,
   compact,
@@ -25,18 +23,12 @@ export function ThreadDetailsTasks({
 }) {
   const gt = useGT();
   const m = useMessages();
-  const [expanded, setExpanded] = useState(false);
   const done = plan.steps.filter((step) => step.status === "completed").length;
   const current =
     plan.steps.find((step) => step.status === "running") ??
     plan.steps.find((step) => step.status === "pending");
   const count = (
-    <span
-      className={cn(
-        "text-2xs font-medium tabular-nums",
-        done === plan.steps.length ? "text-success-foreground" : "text-muted-foreground",
-      )}
-    >
+    <span className="text-2xs font-medium text-muted-foreground tabular-nums">
       {done}/{plan.steps.length}
     </span>
   );
@@ -51,9 +43,7 @@ export function ThreadDetailsTasks({
       >
         <div className="flex h-6 min-w-0 items-center gap-2 px-2.5 text-xs">
           <span className="shrink-0 text-muted-foreground">{gt`Tasks`}</span>
-          <span className="min-w-0 flex-1 truncate text-foreground/80">
-            {current?.text ?? gt`All done`}
-          </span>
+          <span className="min-w-0 flex-1 truncate text-foreground/80">{current?.text}</span>
           {count}
         </div>
       </ThreadDetailsSection>
@@ -64,31 +54,10 @@ export function ThreadDetailsTasks({
     <ThreadDetailsSection
       headingId="thread-details-tasks-heading"
       title={gt`Tasks`}
-      actions={
-        <Button
-          variant="ghost-muted"
-          size="micro"
-          aria-expanded={expanded}
-          aria-label={
-            expanded
-              ? gt`Collapse tasks, ${{ done }} of ${{ total: plan.steps.length }} completed`
-              : gt`Expand tasks, ${{ done }} of ${{ total: plan.steps.length }} completed`
-          }
-          onClick={() => setExpanded((value) => !value)}
-        >
-          {count}
-          <ChevronDownIcon
-            aria-hidden
-            className={cn("size-3 shrink-0 transition-transform", !expanded && "-rotate-90")}
-          />
-        </Button>
-      }
+      actions={count}
     >
       <ul data-thread-details-task-list className="flex max-h-48 flex-col overflow-y-auto text-xs">
-        {!expanded && !current ? (
-          <li className="px-2.5 py-1 text-muted-foreground/60">{gt`All done`}</li>
-        ) : null}
-        {(expanded ? plan.steps : current ? [current] : []).map((step) => (
+        {plan.steps.map((step) => (
           <li key={step.id} className="flex min-w-0 items-start gap-2 px-2.5 py-1">
             <span
               aria-hidden

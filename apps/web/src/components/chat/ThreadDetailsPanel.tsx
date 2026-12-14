@@ -308,7 +308,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
               />
             ) : null,
           tasks:
-            visible.tasks && props.taskList ? (
+            visible.tasks && props.taskList?.steps.some((step) => step.status !== "completed") ? (
               <ThreadDetailsTasks plan={props.taskList} compact={density !== "full"} />
             ) : null,
           usage: visible.usage ? (
