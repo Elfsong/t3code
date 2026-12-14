@@ -96,7 +96,7 @@ if (exists) {
     "--target",
     head,
     "--title",
-    `T4 v${build} · macOS 桌面端`,
+    `T4 v${build} · macOS desktop`,
     "--notes",
     notes,
     "--latest",
