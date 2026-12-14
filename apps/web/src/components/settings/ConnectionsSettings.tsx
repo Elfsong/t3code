@@ -35,7 +35,7 @@ import * as Cause from "effect/Cause";
 
 import { isPinnedSectionBoundary } from "../../hooks/useEnvironmentPin";
 import { ForkGpuUsageSection } from "./ForkGpuUsage";
-import { ForkGpuWorkerNames, ForkGpuWorkerRows } from "./ForkGpuWorkers";
+import { ForkGpuWorkerAutoConnect, ForkGpuWorkerNames, ForkGpuWorkerRows } from "./ForkGpuWorkers";
 import { nestGpuWorkers } from "./ForkGpuWorkers.logic";
 import { isLocalEnvironmentDisabled } from "../../localEnvironment";
 import {
@@ -2052,6 +2052,13 @@ This forgets their pairings, credentials, and cached threads here. Switch them o
           <ForkGpuWorkerNames key={hostId} host={host} saved={workers} />
         );
       })}
+      {topLevelEnvironments.map((host) => (
+        <ForkGpuWorkerAutoConnect
+          key={host.environmentId}
+          host={host}
+          saved={gpuWorkersByHost.get(host.environmentId) ?? []}
+        />
+      ))}
       <ForkGpuUsageSection environments={listedEnvironments} />
       <LoadBalancingSettings environments={loadBalancingEnvironments} />
       <PullRequestRoutingSettings environments={loadBalancingEnvironments} />

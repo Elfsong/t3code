@@ -77,6 +77,21 @@ describe("GPU worker environments", () => {
       environmentId: first.environmentId,
       routeIds: ["ssh:first"],
     });
+
+    // Connected at the same time, a worker skips what one still connecting has taken.
+    const alongside = planGpuWorkerConnection({
+      host,
+      hostLabel: "Devbox",
+      worker: worker("c", 9003),
+      saved: [first],
+      live: [live[1]!, worker("c", 9003)],
+      claimed: {
+        homes: new Set([".t3-gpu-1", ".t3-gpu-2"]),
+        environmentIds: new Set([first.environmentId]),
+      },
+    });
+    expect(alongside.target.hop).toMatchObject({ serverHome: ".t3-gpu-3" });
+    expect(alongside.replaces).toBeNull();
   });
 
   it("lists a saved worker under its saved host, and on its own once the host is gone", () => {
