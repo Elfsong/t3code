@@ -66,7 +66,10 @@ if (previous !== undefined) run("git", ["fetch", "--quiet", "origin", "tag", `t4
 const range = previous === undefined ? ["-15", head] : [`t4-v${previous}..${head}`];
 const changes = run("git", ["log", "--format=%s", ...range])
   .out.split("\n")
-  .filter((title) => title !== "" && !title.startsWith("chore(fork): T4 build"))
+  .filter(
+    (title) =>
+      title !== "" && !title.startsWith("chore(fork): T4 build") && !title.startsWith("Merge "),
+  )
   .map((title) => `- ${title}`);
 const notes = [
   `T4 build ${build} for Apple silicon Macs. T4 is an unofficial fork of T3 Code.`,
@@ -88,6 +91,15 @@ if (exists) {
   run("gh", ["release", "upload", tag, dmg, "-R", repo, "--clobber"]);
 } else {
   const create = ["release", "create", tag, dmg, "-R", repo];
-  run("gh", [...create, "--target", head, "--title", `T4 v${build}`, "--notes", notes, "--latest"]);
+  run("gh", [
+    ...create,
+    "--target",
+    head,
+    "--title",
+    `T4 v${build} · macOS desktop`,
+    "--notes",
+    notes,
+    "--latest",
+  ]);
 }
 console.log(run("gh", ["release", "view", tag, "-R", repo, "--json", "url", "-q", ".url"]).out);

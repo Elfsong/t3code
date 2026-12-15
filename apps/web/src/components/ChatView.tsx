@@ -2967,8 +2967,8 @@ export default function ChatView(props: ChatViewProps) {
     !hasHeldQueuedRuns &&
     multipleModelSelections === null &&
     shouldOfferResumeCompaction({
-      provider: selectedProvider,
       usedTokens: activeContextWindow.usedTokens,
+      maxTokens: activeContextWindow.maxTokens,
       updatedAt: activeContextWindow.updatedAt,
       promptCacheTtlMs: activeThreadLiveTokenUsage?.promptCacheTtlMs,
       now: `${nowMinute}:00.000Z`,

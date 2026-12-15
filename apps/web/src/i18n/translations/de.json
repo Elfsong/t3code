@@ -10984,9 +10984,6 @@
   "9f6da3c4955bdd3a": "Nicht begonnen",
   "8e87a705b94895b2": "Läuft",
   "923f23c203c37117": "Aufgaben",
-  "4cfac1a091aae90a": "Alles erledigt",
-  "89ff0ce41685e2e8": ["Aufgaben einklappen, ", ["done"], " von ", ["total"], " erledigt"],
-  "fded5ecafb4a8e2c": ["Aufgaben ausklappen, ", ["done"], " von ", ["total"], " erledigt"],
   "b00acc791a8e0a29": "Über dem Tempo",
   "552e139c0166cffe": "Im Tempo",
   "e9a32d3bc6c4b17d": "Unter dem Tempo",
@@ -16770,6 +16767,17 @@
     ["environment"],
     " von diesem Gerät entfernen?\nDadurch werden Kopplung, Anmeldedaten und zwischengespeicherte Threads hier vergessen. Schalte es stattdessen aus, um es gespeichert zu lassen."
   ],
+  "93e9df38cc2cc463": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["", ["count"], " Rechner von diesem Gerät entfernen?"],
+        "other": ["", ["count"], " Rechner von diesem Gerät entfernen?"]
+      }
+    ],
+    "\nDadurch werden ihre Kopplungen, Zugangsdaten und zwischengespeicherten Threads hier gelöscht. Schalte sie stattdessen aus, um sie gespeichert zu lassen."
+  ],
   "9601411b66e0e2a4": "Alle anderen Clients widerrufen?",
   "f9c7065f2fcf5c40": "Netzwerkzugriff aktivieren",
   "22bc67cd349cb76e": "Das WSL-Backend konnte nicht aktualisiert werden.",
@@ -17566,7 +17574,16 @@
   "19461776e5520ee3": ["Verknüpfen für ", ["label"], " einschalten"],
   "850c4d31e7d2a9c7": [["label"], " kann jetzt mit anderen Maschinen verknüpft werden"],
   "96163623bd036696": "Ziehe das Plus auf eine andere Maschine, um sie zu verknüpfen.",
-  "ceeabe002ef3f55f": [["label"], " aus dieser App entfernen…"],
+  "db89c106e1d83dcb": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["", 0, " ausgewählten entfernen"],
+        "other": ["", 0, " ausgewählte entfernen"]
+      }
+    ]
+  ],
   "aa3c35a6ff65e3c7": [
     "Zugriff von ",
     ["source"],
@@ -17577,6 +17594,7 @@
     ")…"
   ],
   "fb3baf4a5845cfca": ["Verknüpfung ", ["source"], " → ", ["target"], " vergessen…"],
+  "95bb34848ed87290": "Entfernen",
   "18df4a1fbee65990": [["route"], "-Route zu ", ["label"], " entfernen…"],
   "a1b181db64722ba6": [
     ["route"],
@@ -17584,6 +17602,7 @@
     ["label"],
     " entfernen? Diese App behält ihre anderen Routen dorthin."
   ],
+  "ea39798c8f0fac6f": "Rechner entfernen",
   "552e844450a93349": "Es sind keine Browser-Profildaten zum Löschen verfügbar.",
   "80015361e96c9fa9": "System",
   "a5e20701f9d2dcdd": "Hell",
@@ -19724,7 +19743,7 @@
   "0f2f621b14cb9594": "Ausgeklappt",
   "5343a6d5a58c9fee": "Aktive Subagenten und verknüpfte Pull Requests zuerst öffnen. Andernfalls „Änderungen“ bei Bearbeitungen an mindestens 3 Dateien oder 50 Zeilen öffnen.",
   "04f0afcb696860e0": "Proaktive Panels auf Standard zurücksetzen",
-  "d0f59e3bd18a620a": "Wann ein inaktiver Claude-Thread über 200.000 Tokens komprimiert wird: nach deiner Rückkehr, kurz bevor sein Prompt-Cache abläuft, oder nie. Jeder Claude-Anbieter kann das überschreiben.",
+  "3e3a709f93ecc478": "Wann ein inaktiver Thread komprimiert wird: nach deiner Rückkehr, sobald er mehr als die Hälfte seines Kontextfensters füllt; kurz bevor sein Prompt-Cache abläuft (nur Claude, über 200.000 Tokens); oder nie. Jeder Claude-Anbieter kann das überschreiben.",
   "c4187917b1a58a7f": "Inaktive Threads komprimieren auf Standard zurücksetzen",
   "e4ca6af30278cfd4": "Neue Projekte",
   "684552d8719c3a60": "Leer lassen, um „~/“ zu verwenden, wenn sich der Dialog „Projekt hinzufügen“ öffnet.",

@@ -10930,9 +10930,6 @@
   "9f6da3c4955bdd3a": "Non commencé",
   "8e87a705b94895b2": "En cours",
   "923f23c203c37117": "Tâches",
-  "4cfac1a091aae90a": "Tout est terminé",
-  "89ff0ce41685e2e8": ["Replier les tâches, ", ["done"], " sur ", ["total"], " terminées"],
-  "fded5ecafb4a8e2c": ["Déplier les tâches, ", ["done"], " sur ", ["total"], " terminées"],
   "b00acc791a8e0a29": "En avance sur le rythme",
   "552e139c0166cffe": "Dans le rythme",
   "e9a32d3bc6c4b17d": "En dessous du rythme",
@@ -16779,6 +16776,17 @@
     ["environment"],
     " de cet appareil ?\nCela oublie ici son appairage, ses identifiants et ses fils en cache. Désactivez-le plutôt pour le garder enregistré."
   ],
+  "93e9df38cc2cc463": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Retirer ", ["count"], " machine de cet appareil ?"],
+        "other": ["Retirer ", ["count"], " machines de cet appareil ?"]
+      }
+    ],
+    "\nCela oublie ici leurs associations, identifiants et fils en cache. Désactivez-les plutôt pour les garder enregistrées."
+  ],
   "9601411b66e0e2a4": "Révoquer tous les autres clients ?",
   "f9c7065f2fcf5c40": "Activer l’accès réseau",
   "22bc67cd349cb76e": "Échec de la mise à jour du backend WSL.",
@@ -17570,7 +17578,16 @@
   "19461776e5520ee3": ["Activer la liaison pour ", ["label"]],
   "850c4d31e7d2a9c7": [["label"], " peut maintenant se lier à d’autres machines"],
   "96163623bd036696": "Faites glisser son plus sur une autre machine pour les lier.",
-  "ceeabe002ef3f55f": ["Retirer ", ["label"], " de cette app…"],
+  "db89c106e1d83dcb": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Retirer ", 0, " sélectionnée"],
+        "other": ["Retirer ", 0, " sélectionnées"]
+      }
+    ]
+  ],
   "aa3c35a6ff65e3c7": [
     "Modifier l’accès de ",
     ["source"],
@@ -17581,6 +17598,7 @@
     ")…"
   ],
   "fb3baf4a5845cfca": ["Oublier le lien ", ["source"], " → ", ["target"], "…"],
+  "95bb34848ed87290": "Retirer",
   "18df4a1fbee65990": ["Retirer la route ", ["route"], " vers ", ["label"], "…"],
   "a1b181db64722ba6": [
     "Retirer la route ",
@@ -17589,6 +17607,7 @@
     ["label"],
     " ? Cette app conserve ses autres routes vers cette machine."
   ],
+  "ea39798c8f0fac6f": "Retirer la machine",
   "552e844450a93349": "Aucune donnée de profil de navigateur à effacer.",
   "80015361e96c9fa9": "Système",
   "a5e20701f9d2dcdd": "Clair",
@@ -19762,7 +19781,7 @@
   "0f2f621b14cb9594": "Développés",
   "5343a6d5a58c9fee": "Ouvre d’abord les sous-agents actifs et les pull requests associées. Sinon, ouvre Modifications pour des changements touchant au moins 3 fichiers ou 50 lignes.",
   "04f0afcb696860e0": "Réinitialiser les panneaux proactifs à la valeur par défaut",
-  "d0f59e3bd18a620a": "Quand compacter un fil Claude inactif de plus de 200 000 tokens : à votre retour, juste avant l’expiration de son cache de prompt, ou jamais. Chaque fournisseur Claude peut remplacer ce paramètre.",
+  "3e3a709f93ecc478": "Quand compacter un fil inactif : à votre retour, s’il remplit plus de la moitié de sa fenêtre de contexte ; juste avant l’expiration de son cache de prompt (Claude uniquement, plus de 200 000 tokens) ; ou jamais. Chaque fournisseur Claude peut remplacer ce paramètre.",
   "c4187917b1a58a7f": "Réinitialiser le compactage des fils inactifs à la valeur par défaut",
   "e4ca6af30278cfd4": "Nouveaux projets",
   "684552d8719c3a60": "Laissez vide pour utiliser « ~/ » à l’ouverture du navigateur Ajouter un projet.",

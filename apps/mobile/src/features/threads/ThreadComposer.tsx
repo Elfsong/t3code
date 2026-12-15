@@ -740,7 +740,11 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     compactBeforeSend && compactTokens !== null ? (
       <ComposerInlineControl
         size={usesLargeControls ? "large" : "regular"}
-        icon="arrow.down.right.and.arrow.up.left"
+        icon={
+          compactBeforeSend.keepFullHistory
+            ? "arrow.up.left.and.arrow.down.right"
+            : "arrow.down.right.and.arrow.up.left"
+        }
         label={compactTokens}
         selected={!compactBeforeSend.keepFullHistory}
         showChevron={false}

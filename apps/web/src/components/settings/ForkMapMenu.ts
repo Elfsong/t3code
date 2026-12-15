@@ -1,5 +1,5 @@
 import type { ContextMenuItem } from "@t3tools/contracts";
-import { useGT, useMessages } from "gt-react";
+import { n, part, plural, useGT, useMessages } from "gt-react";
 
 import { requestConfirmDialog } from "~/confirmDialog";
 import { environmentCatalog } from "~/connection/catalog";
@@ -24,6 +24,8 @@ export interface ForkMapRemoval {
   readonly can: (environment: EnvironmentPresentation) => boolean;
   /** Asks first. */
   readonly remove: (environment: EnvironmentPresentation) => void;
+  /** Asks once for all of them. */
+  readonly removeMany: (environments: ReadonlyArray<EnvironmentPresentation>) => void;
 }
 
 /**
@@ -34,6 +36,8 @@ export function useForkMapMenu(input: {
   readonly graph: FleetGraph;
   readonly environments: ReadonlyArray<EnvironmentPresentation>;
   readonly removal: ForkMapRemoval | undefined;
+  /** Machines ticked on the map; a menu on one of them removes them together. */
+  readonly selected: ReadonlySet<string>;
   readonly onRelink: (sourceId: string, targetId: string) => void;
   /** A route as its pill names it. */
   readonly routeName: (edge: FleetRouteEdge) => string;
@@ -42,7 +46,7 @@ export function useForkMapMenu(input: {
   const m = useMessages();
   const forgetLink = useForgetAnyPeerLink();
   const removeRoute = useAtomCommand(environmentCatalog.removeRoute, "Remove route");
-  const { graph, environments, removal, onRelink, routeName } = input;
+  const { graph, environments, removal, selected, onRelink, routeName } = input;
 
   return async (target: FleetFocus, position: { readonly x: number; readonly y: number }) => {
     const labelOf = (id: string) => graph.nodes.find((node) => node.id === id)?.label ?? "";
@@ -61,14 +65,25 @@ export function useForkMapMenu(input: {
       actions.set(id, run);
       items.push({ id, label, ...options });
     };
-    const addRemoval = (nodeId: string, separatorBefore: boolean) => {
+    const addRemoval = (nodeId: string, separatorBefore: boolean, label: string) => {
+      const options = { destructive: true, separatorBefore: separatorBefore && items.length > 0 };
+      const ticked = selected.has(nodeId)
+        ? [...selected].flatMap((id) => savedAt(id)?.environment ?? [])
+        : [];
+      if (ticked.length > 1) {
+        add(
+          gt({ context: "removes the machines ticked on a map" })`${plural(
+            { count: ticked.length },
+            { one: part`Remove ${n} selected`, other: part`Remove ${n} selected` },
+          )}`,
+          () => removal?.removeMany(ticked),
+          options,
+        );
+        return;
+      }
       const saved = savedAt(nodeId);
       if (saved === undefined) return;
-      add(
-        gt`Remove ${{ label: saved.environment.label }} from this app…`,
-        () => removal?.remove(saved.environment),
-        { destructive: true, separatorBefore: separatorBefore && items.length > 0 },
-      );
+      add(label, () => removal?.remove(saved.environment), options);
     };
     const addLink = (edge: FleetLinkEdge) => {
       const names = { source: labelOf(edge.from), target: labelOf(edge.to) };
@@ -92,7 +107,7 @@ export function useForkMapMenu(input: {
       for (const edge of graph.edges.filter(isLinkEdge)) {
         if (edge.from === target.id || edge.to === target.id) addLink(edge);
       }
-      addRemoval(target.id, true);
+      addRemoval(target.id, true, gt({ context: "removes a machine from this app" })`Remove`);
     } else if (target.kind === "edge") {
       const edge = graph.edges.find((entry) => entry.id === target.id);
       if (edge?.kind === "link") {
@@ -124,7 +139,7 @@ export function useForkMapMenu(input: {
             { destructive: true },
           );
         }
-        addRemoval(edge.to, false);
+        addRemoval(edge.to, false, gt`Remove machine`);
       }
     }
     if (items.length === 0) return;

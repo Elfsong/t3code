@@ -35,7 +35,7 @@ import * as Cause from "effect/Cause";
 
 import { isPinnedSectionBoundary } from "../../hooks/useEnvironmentPin";
 import { ForkGpuUsageSection } from "./ForkGpuUsage";
-import { ForkGpuWorkerNames, ForkGpuWorkerRows } from "./ForkGpuWorkers";
+import { ForkGpuWorkerAutoConnect, ForkGpuWorkerNames, ForkGpuWorkerRows } from "./ForkGpuWorkers";
 import { nestGpuWorkers } from "./ForkGpuWorkers.logic";
 import { isLocalEnvironmentDisabled } from "../../localEnvironment";
 import {
@@ -806,6 +806,24 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
       { variant: "destructive" },
     );
     if (confirmed === true) await removeSavedBackend(environment);
+  };
+
+  const handleRemoveSavedBackends = async (
+    environments: ReadonlyArray<EnvironmentPresentation>,
+  ) => {
+    const confirmed = await requestConfirmDialog(
+      gt`${plural(
+        { count: environments.length },
+        {
+          one: part`Remove ${{ count: environments.length }} machine from this device?`,
+          other: part`Remove ${{ count: environments.length }} machines from this device?`,
+        },
+      )}
+This forgets their pairings, credentials, and cached threads here. Switch them off instead to keep them saved.`,
+      { variant: "destructive" },
+    );
+    if (confirmed !== true) return;
+    for (const environment of environments) await removeSavedBackend(environment);
   };
 
   // T3 Connect devices waiting for approval have their own list.
@@ -1936,6 +1954,7 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
                   (listed) => listed.environmentId === environment.environmentId,
                 ),
               remove: (environment) => void handleRemoveSavedBackend(environment),
+              removeMany: (environments) => void handleRemoveSavedBackends(environments),
             }}
             renderSavedEnvironment={(environment) =>
               listedEnvironments.some(
@@ -2033,6 +2052,13 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
           <ForkGpuWorkerNames key={hostId} host={host} saved={workers} />
         );
       })}
+      {topLevelEnvironments.map((host) => (
+        <ForkGpuWorkerAutoConnect
+          key={host.environmentId}
+          host={host}
+          saved={gpuWorkersByHost.get(host.environmentId) ?? []}
+        />
+      ))}
       <ForkGpuUsageSection environments={listedEnvironments} />
       <LoadBalancingSettings environments={loadBalancingEnvironments} />
       <PullRequestRoutingSettings environments={loadBalancingEnvironments} />

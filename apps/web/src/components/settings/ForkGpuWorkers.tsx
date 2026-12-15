@@ -2,13 +2,17 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import { AuthSettingsWriteScope, type DesktopSshGpuWorker } from "@t3tools/contracts";
+import {
+  AuthSettingsWriteScope,
+  type DesktopSshGpuWorker,
+  type EnvironmentId,
+} from "@t3tools/contracts";
 import { useGT } from "gt-react";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useSyncExternalStore } from "react";
 
 import { environmentCatalog } from "~/connection/catalog";
 import { connectSshEnvironment as connectSshEnvironmentAtom } from "~/connection/onboarding";
-import { desktopSshHostInventoryAtom } from "~/state/desktopSshHostInventory";
+import { desktopSshHostInventoryAtom, gpuWorkerHostKey } from "~/state/desktopSshHostInventory";
 import type { EnvironmentPresentation } from "~/state/environments";
 import { useUpdateEnvironmentSettings } from "~/hooks/useSettings";
 import { useEnvironmentQueryData } from "~/state/query";
@@ -28,54 +32,78 @@ import {
 
 const NO_WORKERS: ReadonlyArray<DesktopSshGpuWorker> = [];
 
-/**
- * T4 fork: the GPU workers of an SSH host, under its row. Saved ones are environments of their
- * own; one that is attached and not saved yet connects with a click.
- */
-export function ForkGpuWorkerRows({
-  host,
-  saved,
-  renderSaved,
-}: {
-  readonly host: EnvironmentPresentation;
-  readonly saved: ReadonlyArray<EnvironmentPresentation>;
-  readonly renderSaved: (worker: EnvironmentPresentation) => ReactNode;
-}) {
+// Connections in flight, across every component that connects workers. Each holds the server home
+// it was given, so a worker connected at the same time gets another; a home stays held after
+// success, until the saved list that now has it reaches every component.
+interface InFlight {
+  readonly hostKey: string;
+  readonly home: string;
+  readonly replaces: EnvironmentId | null;
+  done: boolean;
+}
+const inFlight = new Map<string, InFlight>();
+const inFlightListeners = new Set<() => void>();
+let inFlightVersion = 0;
+const subscribeInFlight = (listener: () => void) => {
+  inFlightListeners.add(listener);
+  return () => inFlightListeners.delete(listener);
+};
+const readInFlightVersion = () => inFlightVersion;
+const notifyInFlight = () => {
+  inFlightVersion++;
+  for (const listener of inFlightListeners) listener();
+};
+const workerKey = (hostKey: string, worker: DesktopSshGpuWorker) =>
+  `${hostKey}\n${worker.id}\n${worker.hostname}:${worker.port}`;
+
+function useGpuWorkerConnect(
+  host: EnvironmentPresentation,
+  saved: ReadonlyArray<EnvironmentPresentation>,
+  live: ReadonlyArray<DesktopSshGpuWorker>,
+) {
   const gt = useGT();
-  const hostTarget = gpuWorkerHostTarget(host);
-  // Listing runs a command on the host, so it waits for a host that is known to answer.
-  const listable =
-    window.desktopBridge !== undefined &&
-    hostTarget !== null &&
-    host.entry.enabled &&
-    host.connection.phase === "connected";
-  const live =
-    useEnvironmentQueryData(listable ? desktopSshHostInventoryAtom(hostTarget) : null)
-      ?.gpuWorkers ?? NO_WORKERS;
+  useSyncExternalStore(subscribeInFlight, readInFlightVersion, readInFlightVersion);
   const connectSshEnvironment = useAtomCommand(connectSshEnvironmentAtom, {
     reportFailure: false,
   });
   const removeRoute = useAtomCommand(environmentCatalog.removeRoute, { reportFailure: false });
-  const [connectingId, setConnectingId] = useState<string | null>(null);
-  const unsaved = unsavedGpuWorkers(live, saved);
+  const hostTarget = gpuWorkerHostTarget(host);
+  const hostKey = hostTarget === null ? "" : gpuWorkerHostKey(hostTarget);
 
-  if (hostTarget === null || (saved.length === 0 && unsaved.length === 0)) return null;
+  const connecting = (worker: DesktopSshGpuWorker) =>
+    inFlight.get(workerKey(hostKey, worker))?.done === false;
 
   const connect = async (worker: DesktopSshGpuWorker) => {
+    if (hostTarget === null) return;
+    const key = workerKey(hostKey, worker);
+    if (inFlight.get(key)?.done === false) return;
+    const claims = [...inFlight.values()].filter((entry) => entry.hostKey === hostKey);
     const plan = planGpuWorkerConnection({
       host: hostTarget,
       hostLabel: host.label,
       worker,
       saved,
       live,
+      claimed: {
+        homes: new Set(claims.map((entry) => entry.home)),
+        environmentIds: new Set(claims.flatMap((entry) => entry.replaces ?? [])),
+      },
     });
-    setConnectingId(worker.id);
+    const claim: InFlight = {
+      hostKey,
+      home: plan.target.hop?.serverHome ?? "",
+      replaces: plan.replaces?.environmentId ?? null,
+      done: false,
+    };
+    inFlight.set(key, claim);
+    notifyInFlight();
     const result = await connectSshEnvironment({
       target: plan.target,
       ...(plan.replaces === null ? {} : { expectedEnvironmentId: plan.replaces.environmentId }),
     });
-    setConnectingId(null);
     if (result._tag === "Failure") {
+      inFlight.delete(key);
+      notifyInFlight();
       if (isAtomCommandInterrupted(result)) return;
       toastManager.add(
         stackedThreadToast({
@@ -91,12 +119,51 @@ export function ForkGpuWorkerRows({
         await removeRoute({ environmentId: plan.replaces.environmentId, routeId });
       }
     }
+    claim.done = true;
+    notifyInFlight();
     toastManager.add({
       type: "success",
       title: gt`GPU worker connected`,
       description: gt`Worker ${{ id: worker.id }} is ready through ${{ host: host.label }}.`,
     });
   };
+
+  return { hostTarget, connect, connecting };
+}
+
+function useLiveGpuWorkers(host: EnvironmentPresentation) {
+  const hostTarget = gpuWorkerHostTarget(host);
+  // Listing runs a command on the host, so it waits for a host that is known to answer.
+  const listable =
+    window.desktopBridge !== undefined &&
+    hostTarget !== null &&
+    host.entry.enabled &&
+    host.connection.phase === "connected";
+  return (
+    useEnvironmentQueryData(listable ? desktopSshHostInventoryAtom(hostTarget) : null)
+      ?.gpuWorkers ?? NO_WORKERS
+  );
+}
+
+/**
+ * T4 fork: the GPU workers of an SSH host, under its row. Saved ones are environments of their
+ * own; one that is attached and not saved yet connects with a click.
+ */
+export function ForkGpuWorkerRows({
+  host,
+  saved,
+  renderSaved,
+}: {
+  readonly host: EnvironmentPresentation;
+  readonly saved: ReadonlyArray<EnvironmentPresentation>;
+  readonly renderSaved: (worker: EnvironmentPresentation) => ReactNode;
+}) {
+  const gt = useGT();
+  const live = useLiveGpuWorkers(host);
+  const { hostTarget, connect, connecting } = useGpuWorkerConnect(host, saved, live);
+  const unsaved = unsavedGpuWorkers(live, saved);
+
+  if (hostTarget === null || (saved.length === 0 && unsaved.length === 0)) return null;
 
   return (
     <div className="border-t border-border/50 pl-7 *:not-first:border-t *:not-first:border-border/50">
@@ -108,8 +175,8 @@ export function ForkGpuWorkerRows({
           label={gt`GPU worker ${{ id: worker.id }}`}
           subtitle={gpuWorkerSpecs(worker) || gt`Attached to ${{ host: host.label }}`}
         >
-          <Button size="sm" disabled={connectingId !== null} onClick={() => void connect(worker)}>
-            {connectingId === worker.id
+          <Button size="sm" disabled={connecting(worker)} onClick={() => void connect(worker)}>
+            {connecting(worker)
               ? gt`Connecting…`
               : gt({ context: "verb, connects to a machine" })`Connect`}
           </Button>
@@ -117,6 +184,49 @@ export function ForkGpuWorkerRows({
       ))}
     </div>
   );
+}
+
+// Workers connected on their own once, by `workerKey`. One removed afterwards stays removed.
+const AUTO_CONNECTED_KEY = "t4:gpu-workers:auto-connected";
+const autoConnected = new Set<string>(
+  (() => {
+    try {
+      const stored = JSON.parse(localStorage.getItem(AUTO_CONNECTED_KEY) ?? "[]");
+      return Array.isArray(stored) ? stored.filter((key) => typeof key === "string") : [];
+    } catch {
+      return [];
+    }
+  })(),
+);
+
+/** T4 fork: connects each GPU worker newly attached to an SSH host, once. */
+export function ForkGpuWorkerAutoConnect({
+  host,
+  saved,
+}: {
+  readonly host: EnvironmentPresentation;
+  readonly saved: ReadonlyArray<EnvironmentPresentation>;
+}) {
+  const live = useLiveGpuWorkers(host);
+  const { hostTarget, connect } = useGpuWorkerConnect(host, saved, live);
+  const fresh =
+    hostTarget === null
+      ? []
+      : unsavedGpuWorkers(live, saved).filter(
+          (worker) => !autoConnected.has(workerKey(gpuWorkerHostKey(hostTarget), worker)),
+        );
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- connecting starts the worker's server over SSH
+  useEffect(() => {
+    if (hostTarget === null || fresh.length === 0) return;
+    for (const worker of fresh) autoConnected.add(workerKey(gpuWorkerHostKey(hostTarget), worker));
+    try {
+      localStorage.setItem(AUTO_CONNECTED_KEY, JSON.stringify([...autoConnected]));
+    } catch {
+      // Without storage a worker is connected again after a restart, which is still right.
+    }
+    for (const worker of fresh) void connect(worker);
+  });
+  return null;
 }
 
 // One ask per name: a refused rename says so once instead of on every render.
@@ -152,15 +262,7 @@ export function ForkGpuWorkerNames({
   readonly host: EnvironmentPresentation;
   readonly saved: ReadonlyArray<EnvironmentPresentation>;
 }) {
-  const hostTarget = gpuWorkerHostTarget(host);
-  const listable =
-    window.desktopBridge !== undefined &&
-    hostTarget !== null &&
-    host.entry.enabled &&
-    host.connection.phase === "connected";
-  const live =
-    useEnvironmentQueryData(listable ? desktopSshHostInventoryAtom(hostTarget) : null)
-      ?.gpuWorkers ?? NO_WORKERS;
+  const live = useLiveGpuWorkers(host);
   const renames = gpuWorkerRenames({
     hostLabel: host.label,
     live,

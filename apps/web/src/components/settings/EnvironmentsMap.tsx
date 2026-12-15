@@ -650,6 +650,7 @@ export function EnvironmentsMap({
     graph,
     environments,
     removal,
+    selected,
     onRelink: requestRelink,
     routeName: (edge) => edge.routeLabel ?? routeKindLabel(edge.routeKind, gt),
   });

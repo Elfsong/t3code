@@ -10818,9 +10818,6 @@
   "9f6da3c4955bdd3a": "Inte påbörjad",
   "8e87a705b94895b2": "Pågår",
   "923f23c203c37117": "Uppgifter",
-  "4cfac1a091aae90a": "Allt klart",
-  "89ff0ce41685e2e8": ["Fäll ihop uppgifter, ", ["done"], " av ", ["total"], " slutförda"],
-  "fded5ecafb4a8e2c": ["Fäll ut uppgifter, ", ["done"], " av ", ["total"], " slutförda"],
   "b00acc791a8e0a29": "Före takten",
   "552e139c0166cffe": "I takt",
   "e9a32d3bc6c4b17d": "Under takten",
@@ -16616,6 +16613,17 @@
     ["environment"],
     " från den här enheten?\nDet här glömmer dess parkoppling, autentiseringsuppgifter och cachade trådar här. Stäng av den i stället för att behålla den sparad."
   ],
+  "93e9df38cc2cc463": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Ta bort ", ["count"], " dator från den här enheten?"],
+        "other": ["Ta bort ", ["count"], " datorer från den här enheten?"]
+      }
+    ],
+    "\nDetta glömmer deras parkopplingar, inloggningsuppgifter och cachade trådar här. Stäng av dem i stället för att behålla dem sparade."
+  ],
   "9601411b66e0e2a4": "Återkalla alla andra klienter?",
   "f9c7065f2fcf5c40": "Aktivera nätverksåtkomst",
   "22bc67cd349cb76e": "Det gick inte att uppdatera WSL-backenden.",
@@ -17383,9 +17391,19 @@
   "19461776e5520ee3": ["Slå på länkning för ", ["label"]],
   "850c4d31e7d2a9c7": [["label"], " kan nu länkas till andra maskiner"],
   "96163623bd036696": "Dra dess plus till en annan maskin för att länka dem.",
-  "ceeabe002ef3f55f": ["Ta bort ", ["label"], " från den här appen…"],
+  "db89c106e1d83dcb": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Ta bort ", 0, " vald"],
+        "other": ["Ta bort ", 0, " valda"]
+      }
+    ]
+  ],
   "aa3c35a6ff65e3c7": ["Ändra åtkomst för ", ["source"], " → ", ["target"], " (", ["access"], ")…"],
   "fb3baf4a5845cfca": ["Glöm länken ", ["source"], " → ", ["target"], "…"],
+  "95bb34848ed87290": "Ta bort",
   "18df4a1fbee65990": ["Ta bort ", ["route"], "-rutten till ", ["label"], "…"],
   "a1b181db64722ba6": [
     "Ta bort ",
@@ -17394,6 +17412,7 @@
     ["label"],
     "? Appen behåller sina andra rutter dit."
   ],
+  "ea39798c8f0fac6f": "Ta bort dator",
   "552e844450a93349": "Det finns inga webbläsarprofildata att rensa.",
   "80015361e96c9fa9": "System",
   "a5e20701f9d2dcdd": "Ljust",
@@ -19534,7 +19553,7 @@
   "0f2f621b14cb9594": "Utfällda",
   "5343a6d5a58c9fee": "Öppna aktiva subagenter och länkade pull requests först. Annars öppnas Ändringar för redigeringar av minst 3 filer eller 50 rader.",
   "04f0afcb696860e0": "Återställ proaktiva paneler till standard",
-  "d0f59e3bd18a620a": "När en inaktiv Claude-tråd på över 200 000 token ska komprimeras: när du kommer tillbaka, precis innan dess promptcache går ut, eller aldrig. Varje Claude-leverantör kan åsidosätta detta.",
+  "3e3a709f93ecc478": "När en inaktiv tråd ska komprimeras: när du kommer tillbaka, om den fyller mer än halva kontextfönstret; precis innan dess promptcache går ut (endast Claude, över 200 000 token); eller aldrig. Varje Claude-leverantör kan åsidosätta detta.",
   "c4187917b1a58a7f": "Återställ komprimering av inaktiva trådar till standard",
   "e4ca6af30278cfd4": "Nya projekt",
   "684552d8719c3a60": "Lämna tomt för att använda ”~/” när bläddraren Lägg till projekt öppnas.",

@@ -119,6 +119,11 @@ export function planGpuWorkerConnection(input: {
   readonly worker: DesktopSshGpuWorker;
   readonly saved: ReadonlyArray<WorkerEnvironment>;
   readonly live: ReadonlyArray<DesktopSshGpuWorker>;
+  /** Homes and saved workers that connections still in flight have taken. */
+  readonly claimed?: {
+    readonly homes: ReadonlySet<string>;
+    readonly environmentIds: ReadonlySet<EnvironmentId>;
+  };
 }): GpuWorkerConnectionPlan {
   const saved = input.saved.map((environment) => ({
     environmentId: environment.environmentId,
@@ -126,11 +131,15 @@ export function planGpuWorkerConnection(input: {
     routes: workerRoutes(environment),
   }));
   const gone = saved.find(
-    ({ routes }) =>
+    ({ environmentId, routes }) =>
       routes.length > 0 &&
+      input.claimed?.environmentIds.has(environmentId) !== true &&
       !routes.some(({ hop }) => input.live.some((worker) => reaches(hop, worker))),
   );
-  const usedHomes = new Set(saved.flatMap(({ routes }) => routes.map(({ hop }) => hop.serverHome)));
+  const usedHomes = new Set([
+    ...saved.flatMap(({ routes }) => routes.map(({ hop }) => hop.serverHome)),
+    ...(input.claimed?.homes ?? []),
+  ]);
   let slot = 1;
   while (usedHomes.has(`.t3-gpu-${slot}`)) slot++;
   return {
