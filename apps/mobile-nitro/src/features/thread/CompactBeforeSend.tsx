@@ -109,7 +109,9 @@ export function CompactBeforeSendControl(props: {
       style={{ opacity: props.enabled ? 1 : 0.45 }}
     >
       <Icon
-        name="arrow.down.right.and.arrow.up.left"
+        name={
+          compacts ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right"
+        }
         size={14}
         color={compacts ? theme.foreground : theme.iconSubtle}
       />
