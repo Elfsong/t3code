@@ -58,7 +58,12 @@ import {
   threadSearchSubject,
   type ShownOrder,
 } from "@t3tools/client-runtime/state/thread-search";
-import { foldSearchQuery, rankMessageMatches } from "@t3tools/shared/paletteSearch";
+import {
+  foldSearchQuery,
+  rankMessageMatches,
+  rankSearchItems,
+  scoreSearchTerms,
+} from "@t3tools/shared/paletteSearch";
 import { findForMessageMatch, openThreadFindOnQuery } from "./chat/threadFindStore";
 import {
   threadRuntimeCanArchive,
@@ -88,6 +93,7 @@ import {
   SettingsIcon,
 } from "lucide-react";
 import {
+  Fragment,
   memo,
   useEffect,
   useLayoutEffect,
@@ -996,6 +1002,25 @@ const SIDEBAR_AUTO_SCROLL: AutoScrollOptions = { threshold: { x: 0, y: 0.05 }, a
 const SIDEBAR_DRAG_LABEL_HEIGHT = 24;
 
 const threadSearchResultId = (index: number) => `sidebar-thread-search-result-${index}`;
+const PROJECT_SEARCH_LIMIT = 5;
+
+const scrollSearchResultIntoView = (node: HTMLLIElement | null) => {
+  node?.scrollIntoView({ block: "nearest" });
+};
+
+function SidebarSearchSectionLabel(props: { divided: boolean; children: ReactNode }) {
+  return (
+    <li
+      role="presentation"
+      className={cn(
+        "list-none px-2.5 pt-1 pb-1 text-2xs font-medium text-sidebar-muted-foreground/70",
+        props.divided && "mt-1.5 border-t border-sidebar-border pt-2.5",
+      )}
+    >
+      {props.children}
+    </li>
+  );
+}
 
 // Continuations that outlive a render read the open thread from the router.
 function readRouteThreadKey(router: AnyRouter): string | null {
@@ -1603,26 +1628,36 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       return match ? [[key, match] as const] : [];
     }),
   );
-  const threadSearchResultKeys = threadSearchResults.map((thread) =>
-    scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id)),
-  );
+  const projectSearchResults = isSearchingThreads
+    ? rankSearchItems(scopeGroups, (project, options) =>
+        scoreSearchTerms(foldSearchQuery(threadSearchQuery), [project.displayName], options),
+      )
+        .slice(0, PROJECT_SEARCH_LIMIT)
+        .map(({ item }) => item)
+    : [];
+  // Projects lead the results, so a thread's position in the list follows them.
+  const searchResultKeys = [
+    ...projectSearchResults.map((project) => `project:${project.projectKey}`),
+    ...threadSearchResults.map((thread) =>
+      scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id)),
+    ),
+  ];
 
   // The highlight follows its thread, so rows that arrive late do not move
   // it under Enter; a new query starts at the top.
   const searchHighlightIndex =
-    searchHighlightKey === null ? 0 : threadSearchResultKeys.indexOf(searchHighlightKey);
+    searchHighlightKey === null ? 0 : searchResultKeys.indexOf(searchHighlightKey);
   const activeSearchResultIndex = Math.max(0, searchHighlightIndex);
   if (searchHighlightIndex < 0 && !scrollActiveSearchResult) {
     setScrollActiveSearchResult(true);
   }
   const setActiveSearchResultIndex = (index: number | ((index: number) => number)) =>
     setSearchHighlightKey(
-      threadSearchResultKeys[
-        typeof index === "function" ? index(activeSearchResultIndex) : index
-      ] ?? null,
+      searchResultKeys[typeof index === "function" ? index(activeSearchResultIndex) : index] ??
+        null,
     );
   const moveSearchHighlight = (step: 1 | -1) => {
-    const count = threadSearchResults.length;
+    const count = searchResultKeys.length;
     setScrollActiveSearchResult(true);
     setActiveSearchResultIndex((activeSearchResultIndex + step + count) % count);
   };
@@ -1730,9 +1765,13 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     navigateToThread(ref);
     if (match) openThreadFindOnQuery(scopedThreadKey(ref), findForMessageMatch(match, query));
   };
+  const selectProjectSearchResult = (project: (typeof scopeGroups)[number]) => {
+    clearThreadSearch();
+    setProjectScopeKeys([project.projectKey]);
+  };
   const handleThreadSearchKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
     if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-    if (event.key === "Enter" && threadSearchResults.length === 0)
+    if (event.key === "Enter" && searchResultKeys.length === 0)
       useSearchQueryHistoryStore.getState().remember(threadSearchQuery);
     if (event.key === "Escape" && isSearchingThreads) {
       event.preventDefault();
@@ -1740,7 +1779,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       clearThreadSearch();
       return;
     }
-    if (threadSearchResults.length === 0) return;
+    if (searchResultKeys.length === 0) return;
     if (event.key === "ArrowDown") {
       event.preventDefault();
       moveSearchHighlight(1);
@@ -1753,7 +1792,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     }
     if (event.key === "Enter") {
       event.preventDefault();
-      const result = threadSearchResults[activeSearchResultIndex];
+      const project = projectSearchResults[activeSearchResultIndex];
+      if (project) {
+        selectProjectSearchResult(project);
+        return;
+      }
+      const result = threadSearchResults[activeSearchResultIndex - projectSearchResults.length];
       if (result) selectThreadSearchResult(result);
     }
   };
@@ -3836,7 +3880,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               }}
               onSearchKeyDown={handleThreadSearchKeyDown}
               isSearching={isSearchingThreads}
-              searchResultCount={threadSearchResults.length}
+              searchResultCount={searchResultKeys.length}
               activeSearchResultIndex={activeSearchResultIndex}
               onClearSearch={clearThreadSearch}
             />
@@ -3845,7 +3889,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       >
         <SidebarGroup className="flex-1" role="presentation">
           {isSearchingThreads ? (
-            threadSearchResults.length > 0 ? (
+            searchResultKeys.length > 0 ? (
               <DndContext
                 sensors={dndSensors}
                 autoScroll={false}
@@ -3860,57 +3904,130 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   aria-label={gt`Thread search results`}
                   className="flex flex-col gap-px"
                 >
-                  {threadSearchResults.map((thread, index) => {
+                  {projectSearchResults.length > 0 ? (
+                    <SidebarSearchSectionLabel divided={false}>
+                      {gt({ context: "sidebar search results that are projects" })`Project`}
+                    </SidebarSearchSectionLabel>
+                  ) : null}
+                  {projectSearchResults.map((project, index) => {
+                    const isHighlighted = activeSearchResultIndex === index;
+                    return (
+                      <li
+                        key={`project:${project.projectKey}`}
+                        ref={
+                          isHighlighted && scrollActiveSearchResult
+                            ? scrollSearchResultIntoView
+                            : undefined
+                        }
+                        role="presentation"
+                        className="list-none"
+                      >
+                        <button
+                          id={threadSearchResultId(index)}
+                          type="button"
+                          role="option"
+                          tabIndex={-1}
+                          aria-selected={isHighlighted}
+                          onMouseMove={() => {
+                            setScrollActiveSearchResult(false);
+                            setActiveSearchResultIndex(index);
+                          }}
+                          // Focus stays in the search box, as for thread results.
+                          onPointerDown={(event) => event.preventDefault()}
+                          onClick={() => selectProjectSearchResult(project)}
+                          className={cn(
+                            "flex min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-1 text-left text-sm outline-none",
+                            isHighlighted
+                              ? "bg-sidebar-row-active text-sidebar-foreground"
+                              : "text-sidebar-muted-foreground/75 hover:bg-sidebar-row-hover hover:text-sidebar-foreground",
+                          )}
+                        >
+                          <ProjectFavicon
+                            project={project}
+                            fallbackProjects={groupIconFallbacks(project.memberProjects, project)}
+                            className="size-4 shrink-0"
+                          />
+                          <span className="min-w-0 flex-1 truncate font-medium text-foreground">
+                            {project.displayName}
+                          </span>
+                          {showProjectEnvironments ? (
+                            <ProjectEnvironmentBadge
+                              group={project}
+                              primaryEnvironmentId={primaryEnvironmentId}
+                              machineByEnvironmentId={environmentMachineById}
+                            />
+                          ) : null}
+                        </button>
+                      </li>
+                    );
+                  })}
+                  {threadSearchResults.map((thread, threadIndex) => {
+                    const index = projectSearchResults.length + threadIndex;
                     const threadKey = scopedThreadKey(
                       scopeThreadRef(thread.environmentId, thread.id),
                     );
                     const isHighlighted = activeSearchResultIndex === index;
+                    const section =
+                      threadIndex === 0 && threadTitleResults.length > 0
+                        ? gt({ context: "sidebar search results whose title matches" })`Thread`
+                        : threadIndex === threadTitleResults.length
+                          ? gt({
+                              context: "sidebar search results matched by their messages",
+                            })`Context`
+                          : null;
                     return (
-                      <SidebarSearchResultRow
-                        isSettled={settledThreadKeys.has(threadKey)}
-                        key={threadKey}
-                        thread={thread}
-                        project={
-                          projectByKey.get(`${thread.environmentId}:${thread.projectId}`) ?? null
-                        }
-                        projectIconFallbacks={projectIconFallbacksByKey.get(
-                          `${thread.environmentId}:${thread.projectId}`,
-                        )}
-                        projectDisplayName={
-                          projectDisplayNameByKey.get(
+                      <Fragment key={threadKey}>
+                        {section !== null ? (
+                          <SidebarSearchSectionLabel divided={index > 0}>
+                            {section}
+                          </SidebarSearchSectionLabel>
+                        ) : null}
+                        <SidebarSearchResultRow
+                          isSettled={settledThreadKeys.has(threadKey)}
+                          key={threadKey}
+                          thread={thread}
+                          project={
+                            projectByKey.get(`${thread.environmentId}:${thread.projectId}`) ?? null
+                          }
+                          projectIconFallbacks={projectIconFallbacksByKey.get(
                             `${thread.environmentId}:${thread.projectId}`,
-                          ) ?? null
-                        }
-                        environmentLabel={environmentLabelById.get(thread.environmentId) ?? null}
-                        environmentMachine={
-                          environmentMachineById.get(thread.environmentId) ?? "server"
-                        }
-                        providerEntryByInstanceId={
-                          providerEntriesByEnvironment.get(thread.environmentId) ??
-                          EMPTY_PROVIDER_ENTRIES
-                        }
-                        isHighlighted={isHighlighted}
-                        scrollIntoView={isHighlighted && scrollActiveSearchResult}
-                        isRouteActive={routeRowThreadKey === threadKey}
-                        resultId={threadSearchResultId(index)}
-                        searchMatch={
-                          threadSearchMatchByKey.get(
-                            threadSearchMatchKey({
-                              environmentId: thread.environmentId,
-                              threadId: thread.id,
-                            }),
-                          ) ?? null
-                        }
-                        searchQuery={threadSearchQuery}
-                        searchMatchQuery={threadSearch.query}
-                        onHighlight={() => {
-                          setScrollActiveSearchResult(false);
-                          setActiveSearchResultIndex(index);
-                        }}
-                        onSelect={() => selectThreadSearchResult(thread)}
-                        onContextMenu={handleSearchResultContextMenu}
-                        onFileDropThreads={handleThreadFileDrop}
-                      />
+                          )}
+                          projectDisplayName={
+                            projectDisplayNameByKey.get(
+                              `${thread.environmentId}:${thread.projectId}`,
+                            ) ?? null
+                          }
+                          environmentLabel={environmentLabelById.get(thread.environmentId) ?? null}
+                          environmentMachine={
+                            environmentMachineById.get(thread.environmentId) ?? "server"
+                          }
+                          providerEntryByInstanceId={
+                            providerEntriesByEnvironment.get(thread.environmentId) ??
+                            EMPTY_PROVIDER_ENTRIES
+                          }
+                          isHighlighted={isHighlighted}
+                          scrollIntoView={isHighlighted && scrollActiveSearchResult}
+                          isRouteActive={routeRowThreadKey === threadKey}
+                          resultId={threadSearchResultId(index)}
+                          searchMatch={
+                            threadSearchMatchByKey.get(
+                              threadSearchMatchKey({
+                                environmentId: thread.environmentId,
+                                threadId: thread.id,
+                              }),
+                            ) ?? null
+                          }
+                          searchQuery={threadSearchQuery}
+                          searchMatchQuery={threadSearch.query}
+                          onHighlight={() => {
+                            setScrollActiveSearchResult(false);
+                            setActiveSearchResultIndex(index);
+                          }}
+                          onSelect={() => selectThreadSearchResult(thread)}
+                          onContextMenu={handleSearchResultContextMenu}
+                          onFileDropThreads={handleThreadFileDrop}
+                        />
+                      </Fragment>
                     );
                   })}
                 </ul>

@@ -129,4 +129,14 @@ it("keeps the search query and results after opening a result", async () => {
     .toBeVisible();
   await page.getByRole("menuitem", { name: "Clear search history" }).click();
   await expect.element(recent).not.toBeInTheDocument();
+
+  // A project name lists the project above its threads; picking it scopes the sidebar.
+  await userEvent.fill(search, "render");
+  const project = results.getByRole("option", { name: "render", exact: true });
+  await expect.element(project).toBeVisible();
+  await expect.element(results.getByText("Project", { exact: true })).toBeVisible();
+  await expect.element(results.getByText("Thread", { exact: true })).toBeVisible();
+  await project.click();
+  await expect.element(search).toHaveValue("");
+  await expect.element(results).not.toBeInTheDocument();
 });
