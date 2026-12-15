@@ -19670,7 +19670,7 @@
   "0f2f621b14cb9594": "Expandidos",
   "5343a6d5a58c9fee": "Abre primero los subagentes activos y las pull requests vinculadas. Si no hay, abre Cambios cuando se editan al menos 3 archivos o 50 líneas.",
   "04f0afcb696860e0": "Restablecer los paneles proactivos al valor predeterminado",
-  "d0f59e3bd18a620a": "Cuándo compactar un hilo inactivo de Claude con más de 200 000 tokens: al volver, justo antes de que caduque su caché de prompts o nunca. Cada proveedor de Claude puede anularlo.",
+  "bcc1b0d077057d32": "Cuándo compactar un hilo inactivo con más de 200 000 tokens: al volver, justo antes de que caduque su caché de prompts (solo Claude) o nunca. Cada proveedor de Claude puede anularlo.",
   "c4187917b1a58a7f": "Restablecer la compactación de hilos inactivos al valor predeterminado",
   "e4ca6af30278cfd4": "Proyectos nuevos",
   "684552d8719c3a60": "Déjalo vacío para usar \"~/\" cuando se abra el explorador de Añadir proyecto.",

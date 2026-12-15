@@ -170,7 +170,6 @@ describe("latestProviderTurnTokenUsage", () => {
     expect(snapshot?.usedTokens).toBe(513_000);
     expect(
       shouldOfferResumeCompaction({
-        provider: "claudeAgent",
         usedTokens: snapshot?.usedTokens,
         updatedAt: snapshot?.updatedAt,
         promptCacheTtlMs: usage?.promptCacheTtlMs,
