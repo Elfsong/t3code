@@ -129,6 +129,21 @@ function ComboboxSearchInput(props: React.ComponentProps<typeof ComboboxInput>) 
   );
 }
 
+/**
+ * An unseen, read-only input for a picker without search: it takes focus when the popup opens
+ * so the arrow keys, Enter and Escape still move through and pick from the list.
+ */
+function ComboboxKeyboardInput(props: Omit<ComboboxPrimitive.Input.Props, "className">) {
+  return (
+    <ComboboxPrimitive.Input
+      {...props}
+      readOnly
+      className="sr-only"
+      data-slot="combobox-keyboard-input"
+    />
+  );
+}
+
 function ComboboxTrigger({ className, children, ...props }: ComboboxPrimitive.Trigger.Props) {
   return (
     <ComboboxPrimitive.Trigger className={className} data-slot="combobox-trigger" {...props}>
@@ -315,6 +330,7 @@ export {
   Combobox,
   ComboboxInput,
   ComboboxSearchInput,
+  ComboboxKeyboardInput,
   ComboboxTrigger,
   ComboboxPopup,
   ComboboxItem,
