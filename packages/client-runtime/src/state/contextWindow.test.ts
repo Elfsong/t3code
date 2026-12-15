@@ -28,6 +28,7 @@ const returnedAt = "2026-10-30T23:03:21.000Z";
 function sendInput(
   overrides: {
     readonly usedTokens?: number;
+    readonly maxTokens?: number;
     readonly promptCacheTtlMs?: number;
     readonly now?: string;
     readonly settings?: Partial<ServerSettings>;
@@ -105,6 +106,7 @@ function sendInput(
         tokenUsage: {
           usedTokens: overrides.usedTokens ?? 293_611,
           updatedAt: lastTurnAt,
+          ...(overrides.maxTokens === undefined ? {} : { maxTokens: overrides.maxTokens }),
           ...(overrides.promptCacheTtlMs === undefined
             ? {}
             : { promptCacheTtlMs: overrides.promptCacheTtlMs }),
@@ -188,7 +190,9 @@ describe("compactBeforeSendTokens", () => {
   it.each([
     { name: "a stale Claude thread over 200K", expected: true },
     { name: "within the fallback TTL", now: "2026-10-30T15:23:02.000Z", expected: false },
-    { name: "under 200K", usedTokens: 150_000, expected: false },
+    { name: "under 200K without a known window", usedTokens: 150_000, expected: false },
+    { name: "over half its window", usedTokens: 150_000, maxTokens: 200_000, expected: true },
+    { name: "under half its window", maxTokens: 1_000_000, expected: false },
     { name: "with idle compaction off", settings: { idleCompaction: "off" }, expected: false },
     { name: "on a Codex thread", source: codex, selected: codex, expected: true },
     { name: "without a /compact command", slashCommands: [], expected: false },
@@ -200,8 +204,9 @@ describe("compactBeforeSendTokens", () => {
     { name: "while the thread is working", threadIdle: false, expected: false },
     { name: "after the turn that filled it was rewound", rewound: true, expected: false },
   ] as const)("$name", ({ name: _name, expected, ...overrides }) => {
-    expect(compactBeforeSendTokens(sendInput(overrides as Parameters<typeof sendInput>[0]))).toBe(
-      expected ? 293_611 : null,
+    const input = overrides as Parameters<typeof sendInput>[0];
+    expect(compactBeforeSendTokens(sendInput(input))).toBe(
+      expected ? (input?.usedTokens ?? 293_611) : null,
     );
   });
 });

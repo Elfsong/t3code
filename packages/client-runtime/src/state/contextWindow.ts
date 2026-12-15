@@ -276,11 +276,16 @@ export function hasDismissedResumeCompaction(
 
 export function shouldOfferResumeCompaction(input: {
   readonly usedTokens: number | null | undefined;
+  readonly maxTokens: number | null | undefined;
   readonly updatedAt: string | null | undefined;
   readonly promptCacheTtlMs?: number | undefined;
   readonly now: string;
 }): boolean {
-  if ((input.usedTokens ?? 0) < COMPACTION_SUGGESTION_MIN_TOKENS) return false;
+  const minTokens =
+    input.maxTokens != null && input.maxTokens > 0
+      ? input.maxTokens / 2
+      : COMPACTION_SUGGESTION_MIN_TOKENS;
+  if ((input.usedTokens ?? 0) < minTokens) return false;
 
   const updatedAt = Date.parse(input.updatedAt ?? "");
   const now = Date.parse(input.now);
@@ -371,6 +376,7 @@ export function compactBeforeSendTokens(input: {
   return contextWindow !== null &&
     shouldOfferResumeCompaction({
       usedTokens: contextWindow.usedTokens,
+      maxTokens: contextWindow.maxTokens,
       updatedAt: contextWindow.updatedAt,
       promptCacheTtlMs: liveUsage?.promptCacheTtlMs,
       now: input.now,

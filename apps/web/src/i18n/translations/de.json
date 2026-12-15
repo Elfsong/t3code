@@ -19743,7 +19743,7 @@
   "0f2f621b14cb9594": "Ausgeklappt",
   "5343a6d5a58c9fee": "Aktive Subagenten und verknüpfte Pull Requests zuerst öffnen. Andernfalls „Änderungen“ bei Bearbeitungen an mindestens 3 Dateien oder 50 Zeilen öffnen.",
   "04f0afcb696860e0": "Proaktive Panels auf Standard zurücksetzen",
-  "bcc1b0d077057d32": "Wann ein inaktiver Thread über 200.000 Tokens komprimiert wird: nach deiner Rückkehr, kurz bevor sein Prompt-Cache abläuft (nur Claude), oder nie. Jeder Claude-Anbieter kann das überschreiben.",
+  "3e3a709f93ecc478": "Wann ein inaktiver Thread komprimiert wird: nach deiner Rückkehr, sobald er mehr als die Hälfte seines Kontextfensters füllt; kurz bevor sein Prompt-Cache abläuft (nur Claude, über 200.000 Tokens); oder nie. Jeder Claude-Anbieter kann das überschreiben.",
   "c4187917b1a58a7f": "Inaktive Threads komprimieren auf Standard zurücksetzen",
   "e4ca6af30278cfd4": "Neue Projekte",
   "684552d8719c3a60": "Leer lassen, um „~/“ zu verwenden, wenn sich der Dialog „Projekt hinzufügen“ öffnet.",

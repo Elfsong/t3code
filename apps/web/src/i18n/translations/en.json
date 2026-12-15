@@ -19440,7 +19440,7 @@
   "0f2f621b14cb9594": "Expanded",
   "5343a6d5a58c9fee": "Open active subagents and linked pull requests first. Otherwise, open Changes for edits to at least 3 files or 50 lines.",
   "04f0afcb696860e0": "Reset proactive panels to default",
-  "bcc1b0d077057d32": "When to compact an idle thread over 200,000 tokens: after you return, just before its prompt cache expires (Claude only), or never. Each Claude provider can override this.",
+  "3e3a709f93ecc478": "When to compact an idle thread: after you return, once it fills over half its context window; just before its prompt cache expires (Claude only, over 200,000 tokens); or never. Each Claude provider can override this.",
   "c4187917b1a58a7f": "Reset compact idle threads to default",
   "e4ca6af30278cfd4": "New projects",
   "684552d8719c3a60": "Leave empty to use \"~/\" when the Add Project browser opens.",

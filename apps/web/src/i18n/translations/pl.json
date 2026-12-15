@@ -21116,7 +21116,7 @@
   "0f2f621b14cb9594": "Rozwinięte",
   "5343a6d5a58c9fee": "Najpierw otwieraj aktywnych subagentów i powiązane pull requesty. Poza tym otwieraj Zmiany dla edycji w co najmniej 3 plikach lub 50 wierszach.",
   "04f0afcb696860e0": "Zresetuj proaktywne panele do domyślnych",
-  "bcc1b0d077057d32": "Kiedy kompaktować bezczynny wątek o ponad 200 000 tokenów: po Twoim powrocie, tuż przed wygaśnięciem jego cache promptów (tylko Claude) albo nigdy. Każdy dostawca Claude może to nadpisać.",
+  "3e3a709f93ecc478": "Kiedy kompaktować bezczynny wątek: po Twoim powrocie, gdy zajmuje ponad połowę okna kontekstu; tuż przed wygaśnięciem jego cache promptów (tylko Claude, ponad 200 000 tokenów); albo nigdy. Każdy dostawca Claude może to nadpisać.",
   "c4187917b1a58a7f": "Zresetuj kompaktowanie bezczynnych wątków do domyślnych",
   "e4ca6af30278cfd4": "Nowe projekty",
   "684552d8719c3a60": "Zostaw puste, aby użyć \"~/\" przy otwarciu okna dodawania projektu.",

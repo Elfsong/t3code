@@ -19553,7 +19553,7 @@
   "0f2f621b14cb9594": "Utfällda",
   "5343a6d5a58c9fee": "Öppna aktiva subagenter och länkade pull requests först. Annars öppnas Ändringar för redigeringar av minst 3 filer eller 50 rader.",
   "04f0afcb696860e0": "Återställ proaktiva paneler till standard",
-  "bcc1b0d077057d32": "När en inaktiv tråd på över 200 000 token ska komprimeras: när du kommer tillbaka, precis innan dess promptcache går ut (endast Claude), eller aldrig. Varje Claude-leverantör kan åsidosätta detta.",
+  "3e3a709f93ecc478": "När en inaktiv tråd ska komprimeras: när du kommer tillbaka, om den fyller mer än halva kontextfönstret; precis innan dess promptcache går ut (endast Claude, över 200 000 token); eller aldrig. Varje Claude-leverantör kan åsidosätta detta.",
   "c4187917b1a58a7f": "Återställ komprimering av inaktiva trådar till standard",
   "e4ca6af30278cfd4": "Nya projekt",
   "684552d8719c3a60": "Lämna tomt för att använda ”~/” när bläddraren Lägg till projekt öppnas.",
