@@ -5,7 +5,7 @@ import { act, fakeTimers, render } from "../../../test/render";
 import { SECRET_SAVE_HOLD_MS } from "@t3tools/client-runtime/secret-request";
 import { SecretSubmitButton } from "./SecretSubmitButton";
 
-it("remembers only on release after a complete hold or an explicit menu choice", async () => {
+it("remembers as soon as a hold completes, or from the menu", async () => {
   const submit = vi.fn();
   const content = (canRemember = true, disabled = false) => (
     <form onSubmit={(event) => event.preventDefault()}>
@@ -23,19 +23,23 @@ it("remembers only on release after a complete hold or an explicit menu choice",
   try {
     await button.hover();
     await commands.pointerDown();
-    await act(() => vi.advanceTimersByTimeAsync(SECRET_SAVE_HOLD_MS));
+    await act(() => vi.advanceTimersByTimeAsync(SECRET_SAVE_HOLD_MS - 1));
     expect(submit).toHaveBeenCalledTimes(2);
+    await act(() => vi.advanceTimersByTimeAsync(1));
+    expect(submit.mock.calls.at(-1)).toEqual([true]);
+    expect(submit).toHaveBeenCalledTimes(3);
     await expect
       .element(screen.getByRole("button", { name: "Save and use", exact: true }))
       .toBeVisible();
     await commands.pointerUp();
-    expect(submit.mock.calls.at(-1)).toEqual([true]);
     expect(submit).toHaveBeenCalledTimes(3);
+    await act(() => vi.advanceTimersByTimeAsync(SECRET_SAVE_HOLD_MS));
 
     await button.hover();
     await commands.pointerDown();
-    await act(() => vi.advanceTimersByTimeAsync(SECRET_SAVE_HOLD_MS));
+    await act(() => vi.advanceTimersByTimeAsync(SECRET_SAVE_HOLD_MS / 2));
     await commands.resetPointer();
+    await act(() => vi.advanceTimersByTimeAsync(SECRET_SAVE_HOLD_MS));
     await commands.pointerUp();
     expect(submit).toHaveBeenCalledTimes(3);
 

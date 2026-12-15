@@ -25,7 +25,6 @@ export const rememberSessionHint = msg(
   "Automatically answer matching requests until you remove this secret in Settings → Secrets.",
 );
 export const secretSaveHoldHint = msg("Hold to save for this session");
-export const secretSaveReleaseHint = msg("Release to save for this session");
 export const SECRET_SAVE_HOLD_MS = 1_200;
 export type SecretSaveHoldPhase = "idle" | "holding" | "ready";
 
