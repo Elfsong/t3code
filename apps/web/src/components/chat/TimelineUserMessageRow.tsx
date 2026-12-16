@@ -48,6 +48,7 @@ import {
   LinkIcon,
 } from "lucide-react";
 import { Button, InlineButton } from "../ui/button";
+import { useInlineMessageEdit } from "./inlineMessageEdit";
 import { TimelineSystemDivider } from "./TimelineSystemDivider";
 import { FreshSessionRow, ModelSwitchRow } from "./V2LifecycleRow";
 import { useAssetUrlRefresh, useAssetUrls, useAssetUrlState } from "../../assets/assetUrls";
@@ -576,6 +577,17 @@ function UserTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" 
   const isAnnotationScreenshot = (image: { readonly id: string }) =>
     annotationScreenshotIds.has(image.id);
   const revertTurnCount = row.revertTurnCount;
+  // T4: plain text is rewritten in the bubble; anything with attachments or chips still goes
+  // back to the composer, which can edit those.
+  const inlineEditable =
+    typeof revertTurnCount === "number" &&
+    !folded &&
+    userMessage.attribution !== "guest" &&
+    (row.message.attachments ?? []).length === 0 &&
+    resolvedContext.records.length === 0;
+  const editingInline = useInlineMessageEdit(
+    (state) => inlineEditable && state.messageId === row.message.id,
+  );
   const attachmentReferences = collectComposerContextReferences(resolvedContext.text).flatMap(
     (occurrence) => {
       const record = asKnownContextRecord(resolvedContext.recordsById.get(occurrence.contextId));
@@ -942,7 +954,11 @@ function UserTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" 
         {editFailedMessage ? (
           <EditFailedMessageButton onEdit={editFailedMessage} />
         ) : typeof revertTurnCount === "number" ? (
-          <RevertUserMessageButton turnCount={revertTurnCount} messageId={row.message.id} />
+          <RevertUserMessageButton
+            turnCount={revertTurnCount}
+            messageId={row.message.id}
+            inlineEditable={inlineEditable}
+          />
         ) : null}
         {copyText && (
           <MessageCopyButton
@@ -1015,6 +1031,7 @@ function UserTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" 
             : !mediaOnly && !fileCardsOnly && !audioOnly && "bg-message",
           !folded && !mediaOnly && !fileCardsOnly && !audioOnly && "p-3",
           folded && expanded && "w-full",
+          editingInline && "w-full",
         )}
         data-user-message-bubble=""
       >
@@ -1163,7 +1180,17 @@ function UserTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" 
                 ))}
               </div>
             ) : null}
-            {fileCardsOnly || audioOnly ? null : (
+            {fileCardsOnly || audioOnly ? null : editingInline &&
+              typeof revertTurnCount === "number" ? (
+              <InlineMessageEditor
+                initialText={resolvedContext.text}
+                onCancel={() => useInlineMessageEdit.getState().close()}
+                onSubmit={(text) => {
+                  useInlineMessageEdit.getState().close();
+                  ctx.onRevertToTurnCount(revertTurnCount, row.message.id, text);
+                }}
+              />
+            ) : (
               <div onCopyCapture={onBodyCopyCapture}>
                 <CollapsibleUserMessageBody
                   text={resolvedContext.text}
@@ -1176,7 +1203,7 @@ function UserTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" 
             )}
           </div>
         ) : null}
-        {floatActions ? (
+        {floatActions && !editingInline ? (
           <div
             className={cn(
               "absolute end-full top-1/2 me-2 hidden w-max max-w-[calc(20cqw-0.5rem)] -translate-y-1/2 @min-[37rem]:flex",
@@ -1188,7 +1215,7 @@ function UserTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" 
         ) : null}
       </div>
       <UserMessageProjectedStatus row={row} />
-      {!folded || expanded ? (
+      {(!folded || expanded) && !editingInline ? (
         <div
           className={cn(
             "flex w-full max-w-[80%] justify-end pe-1",
@@ -1242,9 +1269,11 @@ function UserMessageIntentMarker({
 function RevertUserMessageButton({
   turnCount,
   messageId,
+  inlineEditable = false,
 }: {
   turnCount: number;
   messageId: MessageId;
+  inlineEditable?: boolean;
 }) {
   const ctx = use(TimelineRowCtx);
   const activity = use(TimelineRowActivityCtx);
@@ -1258,7 +1287,11 @@ function RevertUserMessageButton({
           size="xs"
           variant="ghost"
           disabled={activity.isRevertingCheckpoint}
-          onClick={() => ctx.onRevertToTurnCount(turnCount, messageId)}
+          onClick={() =>
+            inlineEditable
+              ? useInlineMessageEdit.getState().open(messageId)
+              : ctx.onRevertToTurnCount(turnCount, messageId)
+          }
           aria-label={gt`Edit from here`}
         />
       }
@@ -1383,3 +1416,53 @@ const UserMessageBody = memo(function UserMessageBody(props: {
     />
   );
 });
+
+/** T4: the bubble's text as an editor; sending rewinds to before the message and sends this. */
+function InlineMessageEditor(props: {
+  initialText: string;
+  onCancel: () => void;
+  onSubmit: (text: string) => void;
+}) {
+  const gt = useGT();
+  const [text, setText] = useState(props.initialText);
+  const send = () => {
+    if (text.trim().length > 0) props.onSubmit(text);
+  };
+  return (
+    <div className="flex flex-col gap-2">
+      <textarea
+        ref={(node) => {
+          if (!node || node.ownerDocument.activeElement === node) return;
+          node.focus();
+          node.setSelectionRange(node.value.length, node.value.length);
+        }}
+        value={text}
+        rows={1}
+        aria-label={gt`Edit message`}
+        onChange={(event) => setText(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+          if (event.key === "Escape") {
+            event.preventDefault();
+            event.stopPropagation();
+            props.onCancel();
+          } else if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+            send();
+          }
+        }}
+        // The bubble's own type, so the text does not jump when editing starts.
+        style={{ font: "inherit" }}
+        className="field-sizing-content max-h-96 min-h-6 w-full resize-none bg-transparent outline-none"
+      />
+      <div className="flex justify-end gap-1.5">
+        <Button type="button" size="xs" variant="ghost" onClick={props.onCancel}>
+          <T>Cancel</T>
+        </Button>
+        <Button type="button" size="xs" disabled={text.trim().length === 0} onClick={send}>
+          <T>Send</T>
+        </Button>
+      </div>
+    </div>
+  );
+}

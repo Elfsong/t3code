@@ -8060,8 +8060,6 @@
   "58be89b53188dea6": "Cela efface définitivement l’historique de conversation de ce fil.",
   "2713f967f437f01d": "Échec de la suppression du fil",
   "2a75a0477e58f02c": ["Projets : ", ["projects"]],
-  "985e9f1dac7c604e": "Rechercher des projets",
-  "c5411f9b4e5753a8": "Rechercher des projets...",
   "a39800db88f2d5c6": ["Paramètres du projet ", ["project"]],
   "67869bdb794465ef": "Résultats de la recherche de fils",
   "efe487f1bb94d8f2": "Projet",
@@ -8091,7 +8089,6 @@
   "663f4b255cfd45d7": "Clos",
   "3fa8f2db539948b2": "Chargement",
   "b655b62eded46c1a": "Impossible de charger les fils plus anciens. Réessayer",
-  "08ff4b5e32bc46b8": "Aucun projet correspondant.",
   "6392f9e0f61ae70c": "Pas encore de projet",
   "19df05d390e2c3ae": "Afficher tous les projets",
   "84fa7d3765db7e84": "Aucun fil pour l’instant",
@@ -9965,8 +9962,11 @@
   "e8077c880effb48e": "Cliquez pour masquer le compte",
   "6df4c22a9ae17336": "Gérer l’utilisation",
   "4c363d865e9f082e": "Choisir un projet",
+  "985e9f1dac7c604e": "Rechercher des projets",
+  "c5411f9b4e5753a8": "Rechercher des projets...",
   "348af08b0abfeedd": "Ajouter un projet",
   "3054a3b9fe618eeb": ["Dans le groupe ", ["name"]],
+  "08ff4b5e32bc46b8": "Aucun projet correspondant.",
   "1bbfd30a652f7e0f": "ou commencer sans projet",
   "f003a9f95602d5f5": [
     {
@@ -11172,6 +11172,7 @@
   "5661986afecc9e5e": "Réorientation · en attente de lecture",
   "7aed2deab99c1f43": "Réorientation",
   "6e597eeb80483dda": "Modifier à partir d’ici",
+  "bdfb316219f1fdff": "Modifier le message",
   "5b30ae788fdc4fd0": "Envoi…",
   "835b802a3c6cb7ef": [
     "Télécharger ",
@@ -11921,6 +11922,7 @@
     " avant de restaurer des points de contrôle."
   ],
   "c1ed3b72c1a21413": "Attendez la fin de l’envoi du message en cours avant de revenir en arrière.",
+  "66fdffa5af81f27e": "Envoyez ou videz d’abord la zone de message, puis modifiez à nouveau ce message.",
   "6742616f8bdf1698": ["Fork de ", ["title"]],
   "fdf333d770d205eb": "Impossible de créer un fork depuis cette réponse.",
   "9c6f5ea8d239c0b5": "Le fork a été créé, mais les données de son fil ne sont pas parvenues à ce client. Reconnectez-vous et essayez de l’ouvrir depuis la barre latérale.",

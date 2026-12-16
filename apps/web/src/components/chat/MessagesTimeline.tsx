@@ -331,7 +331,7 @@ interface MessagesTimelineProps {
   supportsConversationRollback: boolean;
   threadStartCheckpointAvailable?: boolean;
   availableRevertTurnCounts?: ReadonlyMap<RunId | null, number> | undefined;
-  onRevertToTurnCount: (targetTurnCount: number, messageId: MessageId) => void;
+  onRevertToTurnCount: (targetTurnCount: number, messageId: MessageId, editedText?: string) => void;
   onEditFailedMessage?: (messageId: MessageId) => void;
   onOpenProviderSignIn?: () => void;
   onUseArtifactTemplate?: (template: CodexArtifactTemplate) => void;

@@ -279,7 +279,7 @@ function setup({ scheduledTasks = [] as ReadonlyArray<{ id: string; title: strin
 const TASK_ID = ScheduledTaskId.make("task-1");
 const AUTOMATION_PROMPT = "Triage the inbox\n\nLabel every new issue and close duplicates.";
 
-it("opens Edit on the first destination prompt and only offers a conversation rewind", async () => {
+it("edits the first destination prompt in place and only offers a conversation rewind", async () => {
   const props = baseProps();
   const runs = ["failed", "destination", "later"].map((id) => RunId.make(id));
   const entries = runs.map((runId) => message(runId, { runId, inputIntent: "turn_start" }, runId));
@@ -312,8 +312,12 @@ it("opens Edit on the first destination prompt and only offers a conversation re
         timelineEntries={entries}
         supportsConversationRollback
         availableRevertTurnCounts={new Map(runs.map((id, index) => [id, index + 1]))}
-        onRevertToTurnCount={(turnCount, messageId) =>
-          openRevertConfirm(props.routeThreadKey, { turnCount, messageId })
+        onRevertToTurnCount={(turnCount, messageId, editedText) =>
+          openRevertConfirm(props.routeThreadKey, {
+            turnCount,
+            messageId,
+            ...(editedText === undefined ? {} : { editedText }),
+          })
         }
       />
       <RevertConfirmHost
@@ -329,9 +333,18 @@ it("opens Edit on the first destination prompt and only offers a conversation re
   const edits = screen.getByRole("button", { name: "Edit from here" });
   await expect.element(edits.nth(1)).toBeEnabled();
   await edits.first().click();
+  const editor = screen.getByRole("textbox", { name: "Edit message" });
+  await expect.element(editor).toHaveFocus();
+  await userEvent.fill(editor, "edited destination");
+  await userEvent.keyboard("{Enter}");
   await expect.element(page.getByRole("button", { name: "Revert files too" })).toBeDisabled();
   await page.getByRole("button", { name: "Revert and keep changes" }).click();
-  expect(onConfirm).toHaveBeenCalledWith(1, MessageId.make("destination"), false);
+  expect(onConfirm).toHaveBeenCalledWith(
+    1,
+    MessageId.make("destination"),
+    false,
+    "edited destination",
+  );
 });
 
 describe("MessagesTimeline work rows", () => {

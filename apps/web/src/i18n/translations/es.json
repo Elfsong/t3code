@@ -8013,8 +8013,6 @@
   "58be89b53188dea6": "Esto borra de forma permanente el historial de conversación de este hilo.",
   "2713f967f437f01d": "No se pudo eliminar el hilo",
   "2a75a0477e58f02c": ["Proyectos: ", ["projects"]],
-  "985e9f1dac7c604e": "Buscar proyectos",
-  "c5411f9b4e5753a8": "Buscar proyectos...",
   "a39800db88f2d5c6": ["Ajustes del proyecto ", ["project"]],
   "67869bdb794465ef": "Resultados de búsqueda de hilos",
   "efe487f1bb94d8f2": "Proyecto",
@@ -8044,7 +8042,6 @@
   "663f4b255cfd45d7": "Resueltos",
   "3fa8f2db539948b2": "Cargando",
   "b655b62eded46c1a": "No se pudieron cargar los hilos anteriores. Reintentar",
-  "08ff4b5e32bc46b8": "No hay proyectos que coincidan.",
   "6392f9e0f61ae70c": "Aún no hay proyectos",
   "19df05d390e2c3ae": "Mostrar todos los proyectos",
   "84fa7d3765db7e84": "Aún no hay hilos",
@@ -9895,8 +9892,11 @@
   "e8077c880effb48e": "Clic para ocultar la cuenta",
   "6df4c22a9ae17336": "Gestionar uso",
   "4c363d865e9f082e": "Elige un proyecto",
+  "985e9f1dac7c604e": "Buscar proyectos",
+  "c5411f9b4e5753a8": "Buscar proyectos...",
   "348af08b0abfeedd": "Añade un proyecto",
   "3054a3b9fe618eeb": ["En el grupo ", ["name"]],
+  "08ff4b5e32bc46b8": "No hay proyectos que coincidan.",
   "1bbfd30a652f7e0f": "o empieza sin proyecto",
   "f003a9f95602d5f5": [
     {
@@ -11091,6 +11091,7 @@
   "5661986afecc9e5e": "Redirección · esperando a que se lea",
   "7aed2deab99c1f43": "Redirección",
   "6e597eeb80483dda": "Editar desde aquí",
+  "bdfb316219f1fdff": "Editar mensaje",
   "5b30ae788fdc4fd0": "Enviando…",
   "835b802a3c6cb7ef": [
     "Descargar ",
@@ -11837,6 +11838,7 @@
     " antes de revertir puntos de control."
   ],
   "c1ed3b72c1a21413": "Espera a que el mensaje actual termine de enviarse antes de retroceder.",
+  "66fdffa5af81f27e": "Envía o vacía primero el cuadro de mensaje y luego vuelve a editar este mensaje.",
   "6742616f8bdf1698": ["Bifurcación de ", ["title"]],
   "fdf333d770d205eb": "No se pudo bifurcar esta respuesta.",
   "9c6f5ea8d239c0b5": "Se creó la bifurcación, pero los datos de su hilo no llegaron a este cliente. Vuelve a conectar y prueba a abrirla desde la barra lateral.",

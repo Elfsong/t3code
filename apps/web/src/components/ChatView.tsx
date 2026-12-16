@@ -3415,6 +3415,8 @@ export default function ChatView(props: ChatViewProps) {
     composerRef,
     composerDraftTarget,
     setThreadError,
+    // Declared further down; this runs only once a rewind finishes.
+    sendComposer: () => void onComposerSendStable(),
   });
   const onCompactContext = () => {
     if (compactDisabled) return;

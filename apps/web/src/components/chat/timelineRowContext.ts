@@ -68,7 +68,8 @@ export interface TimelineRowSharedState {
   skills: ReadonlyArray<ServerProviderSkill>;
   runs: ReadonlyArray<HandoffTimelineRun>;
   activeThreadEnvironmentId: EnvironmentId;
-  onRevertToTurnCount: (targetTurnCount: number, messageId: MessageId) => void;
+  /** With `editedText`, the message was rewritten in place and is sent again once rewound. */
+  onRevertToTurnCount: (targetTurnCount: number, messageId: MessageId, editedText?: string) => void;
   /** T4: puts a failed turn's message back in the composer. */
   onEditFailedMessage: ((messageId: MessageId) => void) | null;
   /** T4: opens the thread's provider settings, where it signs in. */

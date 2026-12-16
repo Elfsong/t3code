@@ -24,7 +24,7 @@ import { findRevertCheckpoint } from "@t3tools/client-runtime/state/thread-check
 import { type ChatMessage } from "../../types";
 import { newThreadId } from "~/lib/utils";
 import { buildThreadRouteParams } from "../../threadRoutes";
-import { useComposerDraftStore } from "../../composerDraftStore";
+import { composerDraftHasUserContent, useComposerDraftStore } from "../../composerDraftStore";
 import { threadEnvironment } from "../../state/threads";
 import { waitForThreadShell } from "../../state/entities";
 import { openRevertConfirm } from "./ChatOverlayHosts";
@@ -52,6 +52,8 @@ interface TimelineRewindInput {
   readonly composerRef: ComposerHandleRef;
   readonly composerDraftTarget: ComposerThreadTarget;
   readonly setThreadError: ReturnType<typeof makeThreadErrorSetter>;
+  /** Sends what the composer holds, as its send button does. */
+  readonly sendComposer: () => void;
 }
 
 /**
@@ -76,6 +78,7 @@ export function useTimelineRewind(input: TimelineRewindInput) {
     composerRef,
     composerDraftTarget,
     setThreadError,
+    sendComposer,
   } = input;
   const navigate = useNavigate();
   const router = useRouter();
@@ -98,6 +101,7 @@ export function useTimelineRewind(input: TimelineRewindInput) {
     turnCount: number,
     messageId: MessageId,
     restoreFiles?: boolean,
+    editedText?: string,
   ) => {
     const localApi = readLocalApi();
     if (
@@ -137,9 +141,26 @@ export function useTimelineRewind(input: TimelineRewindInput) {
       );
       return;
     }
+    // The rewound message lands in the composer and is sent from there, so it must be empty.
+    if (
+      editedText !== undefined &&
+      composerDraftHasUserContent(
+        useComposerDraftStore.getState().getComposerDraft(composerDraftTarget),
+      )
+    ) {
+      setThreadError(
+        activeThread.id,
+        m(msg("Send or clear the message box first, then edit this message again.")),
+      );
+      return;
+    }
     // Outside its own worktree a thread can only rewind the chat, so there is nothing to ask.
     if (restoreFiles === undefined && activeThread.worktreePath !== null) {
-      openRevertConfirm(routeThreadKey, { turnCount, messageId });
+      openRevertConfirm(routeThreadKey, {
+        turnCount,
+        messageId,
+        ...(editedText === undefined ? {} : { editedText }),
+      });
       return;
     }
 
@@ -172,11 +193,22 @@ export function useTimelineRewind(input: TimelineRewindInput) {
       return;
     }
     if (currentRouteThreadKeyRef.current === routeThreadKey) {
-      const nextPrompt = rewind.prompt;
+      const nextPrompt = editedText ?? rewind.prompt;
+      if (editedText !== undefined) {
+        useComposerDraftStore.getState().setPrompt(composerDraftTarget, editedText);
+      }
       promptRef.current = nextPrompt;
       composerRef.current?.resetCursorState({ prompt: nextPrompt, cursor: nextPrompt.length });
       requestAnimationFrame(() => {
-        if (currentRouteThreadKeyRef.current === routeThreadKey) composerRef.current?.focusAtEnd();
+        if (currentRouteThreadKeyRef.current !== routeThreadKey) return;
+        if (editedText === undefined) {
+          composerRef.current?.focusAtEnd();
+          return;
+        }
+        // A second frame lets the composer commit the restored draft that the send reads.
+        requestAnimationFrame(() => {
+          if (currentRouteThreadKeyRef.current === routeThreadKey) sendComposer();
+        });
       });
     }
   };
@@ -218,8 +250,13 @@ export function useTimelineRewind(input: TimelineRewindInput) {
   const onEditFailedMessageStable = useStableCallback((messageId: MessageId) => {
     void onEditFailedMessage(messageId);
   });
-  const onConfirmRevert = (turnCount: number, messageId: MessageId, restoreFiles: boolean) => {
-    void onRevertToTurnCount(turnCount, messageId, restoreFiles);
+  const onConfirmRevert = (
+    turnCount: number,
+    messageId: MessageId,
+    restoreFiles: boolean,
+    editedText?: string,
+  ) => {
+    void onRevertToTurnCount(turnCount, messageId, restoreFiles, editedText);
   };
   const onConfirmRevertStable = useStableCallback(onConfirmRevert);
 
@@ -270,8 +307,12 @@ export function useTimelineRewind(input: TimelineRewindInput) {
     });
   };
   const onForkFromRunStable = useStableCallback(onForkFromRun);
-  const onRevertTimelineTurn = (targetTurnCount: number, messageId: MessageId) => {
-    void onRevertToTurnCountStable(targetTurnCount, messageId);
+  const onRevertTimelineTurn = (
+    targetTurnCount: number,
+    messageId: MessageId,
+    editedText?: string,
+  ) => {
+    void onRevertToTurnCountStable(targetTurnCount, messageId, undefined, editedText);
   };
   const onRevertTimelineTurnStable = useStableCallback(onRevertTimelineTurn);
   return {

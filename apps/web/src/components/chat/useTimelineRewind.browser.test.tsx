@@ -54,6 +54,7 @@ function ForkButton({ onFinished }: { onFinished: () => void }) {
     composerRef: { current: null },
     composerDraftTarget: routeThreadRef,
     setThreadError: () => {},
+    sendComposer: () => {},
   });
   return (
     <button
