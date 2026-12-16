@@ -71,6 +71,8 @@ const changes = run("git", ["log", "--format=%s", ...range])
       title !== "" && !title.startsWith("chore(fork): T4 build") && !title.startsWith("Merge "),
   )
   .map((title) => `- ${title}`);
+// GitHub rejects release notes over 125,000 characters; an upstream merge lists thousands of titles.
+const MAX_LISTED_CHANGES = 300;
 const notes = [
   `T4 build ${build} for Apple silicon Macs. T4 is an unofficial fork of T3 Code.`,
   "",
@@ -82,7 +84,10 @@ const notes = [
   "",
   previous === undefined ? "## Recent changes" : `## Changes since build ${previous}`,
   "",
-  ...(changes.length === 0 ? ["- No code changes."] : changes),
+  ...(changes.length === 0 ? ["- No code changes."] : changes.slice(0, MAX_LISTED_CHANGES)),
+  ...(changes.length > MAX_LISTED_CHANGES
+    ? [`- …and ${changes.length - MAX_LISTED_CHANGES} more (an upstream merge).`]
+    : []),
   "",
 ].join("\n");
 
