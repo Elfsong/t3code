@@ -8,7 +8,6 @@ import { findRevealRef } from "./markdownFindContext";
 import {
   type EnvironmentId,
   isThreadMoveMessage,
-  type MessageId,
   type ScheduledTaskId,
   type ServerProviderSkill,
   ThreadId,
@@ -77,6 +76,7 @@ import {
   resolveUserMessageContext,
   selectedMessageContextFragment,
 } from "~/lib/composerContextRecords";
+import { splitPromptWords } from "~/lib/composerContextReferences";
 import {
   collectComposerContextReferences,
   formatComposerContextReference,
@@ -495,7 +495,9 @@ function AutomationMessageRow({
             />
             <div className="flex items-center gap-0.5">
               {typeof revertTurnCount === "number" && (
-                <RevertUserMessageButton turnCount={revertTurnCount} messageId={row.message.id} />
+                <RevertUserMessageButton
+                  onEdit={() => ctx.onRevertToTurnCount(revertTurnCount, row.message.id)}
+                />
               )}
               <MessageCopyButton text={text} variant="ghost" />
               {promptLink !== null && (
@@ -660,17 +662,6 @@ function UserTimelineRow({
   const isAnnotationScreenshot = (image: { readonly id: string }) =>
     annotationScreenshotIds.has(image.id);
   const revertTurnCount = row.revertTurnCount;
-  // T4: plain text is rewritten in the bubble; anything with attachments or chips still goes
-  // back to the composer, which can edit those.
-  const inlineEditable =
-    typeof revertTurnCount === "number" &&
-    !folded &&
-    userMessage.attribution !== "guest" &&
-    (row.message.attachments ?? []).length === 0 &&
-    resolvedContext.records.length === 0;
-  const editingInline = useInlineMessageEdit(
-    (state) => inlineEditable && state.messageId === row.message.id,
-  );
   const attachmentReferences = collectComposerContextReferences(resolvedContext.text).flatMap(
     (occurrence) => {
       const record = asKnownContextRecord(resolvedContext.recordsById.get(occurrence.contextId));
@@ -756,6 +747,30 @@ function UserTimelineRow({
     !fileCardsOnly &&
     !audioOnly &&
     otherUserFiles.length > 0;
+  // T4: a failed turn is rewound when it can be; one that never reached the provider has
+  // nothing to rewind, and its message is only recalled. With no text, both go to the composer.
+  const recallFailedMessage = ctx.onEditFailedMessage;
+  const editMessage =
+    typeof revertTurnCount === "number"
+      ? (text?: string) => ctx.onRevertToTurnCount(revertTurnCount, row.message.id, text)
+      : row.retryable && recallFailedMessage
+        ? (text?: string) => recallFailedMessage(row.message.id, text)
+        : null;
+  // T4: the bubble rewrites a message's words. Its attachments show outside the words and are
+  // sent again as they are; any other chip, or one among the words, needs the composer.
+  const editableWords = splitPromptWords(resolvedContext.text);
+  const inlineEditable =
+    editMessage !== null &&
+    !folded &&
+    userMessage.attribution !== "guest" &&
+    editableWords !== null &&
+    editableWords.words.length > 0 &&
+    collectComposerContextReferences(resolvedContext.text).length === attachmentReferences.length;
+  const editingInline = useInlineMessageEdit(
+    (state) => inlineEditable && state.messageId === row.message.id,
+  );
+  const startEdit = () =>
+    inlineEditable ? useInlineMessageEdit.getState().open(row.message.id) : editMessage?.();
   const fileCopyMarkdown = (file: ChatFileAttachment) =>
     attachmentReferences.find((reference) => reference.attachmentId === file.id)?.source;
   const plainText = replaceComposerContextReferences(
@@ -1011,14 +1026,6 @@ function UserTimelineRow({
   // Touch shows actions all the time, and narrow lanes have no room beside the
   // bubble, so both keep the actions on their own line.
   const floatActions = row.groupedWithNext === true && !coarsePointer;
-  // T4: a failed turn is rewound when it can be; one that never reached the provider has
-  // nothing to rewind, and its message is only recalled.
-  const recallFailedMessage = ctx.onEditFailedMessage;
-  const editFailedMessage = !row.retryable
-    ? null
-    : typeof revertTurnCount === "number"
-      ? () => ctx.onRevertToTurnCount(revertTurnCount, row.message.id)
-      : recallFailedMessage && (() => recallFailedMessage(row.message.id));
   const messageActions = (
     <div
       className={cn(
@@ -1047,15 +1054,11 @@ function UserTimelineRow({
         )}
       </SharedTooltipTrigger>
       <div className={cn("flex items-center gap-0.5", floatActions && "flex-wrap justify-end")}>
-        {editFailedMessage ? (
-          <EditFailedMessageButton onEdit={editFailedMessage} />
-        ) : typeof revertTurnCount === "number" ? (
-          <RevertUserMessageButton
-            turnCount={revertTurnCount}
-            messageId={row.message.id}
-            inlineEditable={inlineEditable}
-          />
-        ) : null}
+        {editMessage === null ? null : row.retryable ? (
+          <EditFailedMessageButton onEdit={startEdit} />
+        ) : (
+          <RevertUserMessageButton onEdit={startEdit} />
+        )}
         {copyText && (
           <MessageCopyButton
             text={contextClipboardFragment ? copyText : plainText}
@@ -1315,14 +1318,13 @@ function UserTimelineRow({
                   ))}
                 </div>
               ) : null}
-              {fileCardsOnly || audioOnly ? null : editingInline &&
-                typeof revertTurnCount === "number" ? (
+              {fileCardsOnly || audioOnly ? null : editingInline && editMessage && editableWords ? (
                 <InlineMessageEditor
-                  initialText={resolvedContext.text}
+                  initialText={editableWords.words}
                   onCancel={() => useInlineMessageEdit.getState().close()}
                   onSubmit={(text) => {
                     useInlineMessageEdit.getState().close();
-                    ctx.onRevertToTurnCount(revertTurnCount, row.message.id, text);
+                    editMessage(text);
                   }}
                 />
               ) : (
@@ -1399,16 +1401,7 @@ function UserMessageIntentMarker({
   );
 }
 
-function RevertUserMessageButton({
-  turnCount,
-  messageId,
-  inlineEditable = false,
-}: {
-  turnCount: number;
-  messageId: MessageId;
-  inlineEditable?: boolean;
-}) {
-  const ctx = use(TimelineRowCtx);
+function RevertUserMessageButton({ onEdit }: { onEdit: () => void }) {
   const activity = use(TimelineRowActivityCtx);
   const gt = useGT();
 
@@ -1420,11 +1413,7 @@ function RevertUserMessageButton({
           size="xs"
           variant="ghost"
           disabled={activity.isRevertingCheckpoint}
-          onClick={() =>
-            inlineEditable
-              ? useInlineMessageEdit.getState().open(messageId)
-              : ctx.onRevertToTurnCount(turnCount, messageId)
-          }
+          onClick={onEdit}
           aria-label={gt`Edit from here`}
         />
       }
@@ -1439,7 +1428,7 @@ function RevertUserMessageButton({
   );
 }
 
-/** T4: a failed turn's message goes back to the composer, to be changed or sent as it is. */
+/** T4: a failed turn's message is rewritten like any other, to be sent again. */
 function EditFailedMessageButton({ onEdit }: { onEdit: () => void }) {
   return (
     <Button type="button" size="xs" variant="ghost" onClick={onEdit}>

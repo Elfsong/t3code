@@ -34,6 +34,7 @@ import { useAtomCommand } from "../../state/use-atom-command";
 import { useOrchestrationCommand } from "../../state/use-orchestration-command";
 import { useAtomQueryRunner } from "../../state/use-atom-query-runner";
 import { rewindToMessage } from "./chatViewSend";
+import { splitPromptWords } from "../../lib/composerContextReferences";
 import { makeThreadErrorSetter } from "../ChatView.logic";
 interface TimelineRewindInput {
   readonly environmentId: EnvironmentId;
@@ -98,6 +99,41 @@ export function useTimelineRewind(input: TimelineRewindInput) {
     reportFailure: false,
   });
 
+  // T4: an edit made in the bubble is sent from the composer, with the attachments the recall
+  // puts back there, so the composer must be empty.
+  const composerHoldsDraft = (threadId: ThreadId) => {
+    const holdsDraft = composerDraftHasUserContent(
+      useComposerDraftStore.getState().getComposerDraft(composerDraftTarget),
+    );
+    if (holdsDraft) {
+      setThreadError(
+        threadId,
+        m(msg("Send or clear the message box first, then edit this message again.")),
+      );
+    }
+    return holdsDraft;
+  };
+  // T4: the recalled message waits in the composer, unless the bubble already rewrote its words;
+  // then they replace the recalled ones and the message is sent.
+  const finishRecall = (recalledPrompt: string, editedText: string | undefined) => {
+    const parts = editedText === undefined ? null : splitPromptWords(recalledPrompt);
+    const nextPrompt = parts ? `${parts.lead}${editedText}${parts.trail}` : recalledPrompt;
+    if (parts) useComposerDraftStore.getState().setPrompt(composerDraftTarget, nextPrompt);
+    if (currentRouteThreadKeyRef.current !== routeThreadKey) return;
+    promptRef.current = nextPrompt;
+    composerRef.current?.resetCursorState({ prompt: nextPrompt, cursor: nextPrompt.length });
+    requestAnimationFrame(() => {
+      if (currentRouteThreadKeyRef.current !== routeThreadKey) return;
+      if (!parts) {
+        composerRef.current?.focusAtEnd();
+        return;
+      }
+      // A second frame lets the composer commit the restored draft that the send reads.
+      requestAnimationFrame(() => {
+        if (currentRouteThreadKeyRef.current === routeThreadKey) sendComposer();
+      });
+    });
+  };
   const onRevertToTurnCount = async (
     turnCount: number,
     messageId: MessageId,
@@ -142,19 +178,7 @@ export function useTimelineRewind(input: TimelineRewindInput) {
       );
       return;
     }
-    // The rewound message lands in the composer and is sent from there, so it must be empty.
-    if (
-      editedText !== undefined &&
-      composerDraftHasUserContent(
-        useComposerDraftStore.getState().getComposerDraft(composerDraftTarget),
-      )
-    ) {
-      setThreadError(
-        activeThread.id,
-        m(msg("Send or clear the message box first, then edit this message again.")),
-      );
-      return;
-    }
+    if (editedText !== undefined && composerHoldsDraft(activeThread.id)) return;
     // Outside its own worktree a thread can only rewind the chat, so there is nothing to ask.
     if (restoreFiles === undefined && activeThread.worktreePath !== null) {
       openRevertConfirm(routeThreadKey, {
@@ -193,34 +217,17 @@ export function useTimelineRewind(input: TimelineRewindInput) {
       setThreadError(activeThread.id, rewind.error);
       return;
     }
-    if (currentRouteThreadKeyRef.current === routeThreadKey) {
-      const nextPrompt = editedText ?? rewind.prompt;
-      if (editedText !== undefined) {
-        useComposerDraftStore.getState().setPrompt(composerDraftTarget, editedText);
-      }
-      promptRef.current = nextPrompt;
-      composerRef.current?.resetCursorState({ prompt: nextPrompt, cursor: nextPrompt.length });
-      requestAnimationFrame(() => {
-        if (currentRouteThreadKeyRef.current !== routeThreadKey) return;
-        if (editedText === undefined) {
-          composerRef.current?.focusAtEnd();
-          return;
-        }
-        // A second frame lets the composer commit the restored draft that the send reads.
-        requestAnimationFrame(() => {
-          if (currentRouteThreadKeyRef.current === routeThreadKey) sendComposer();
-        });
-      });
-    }
+    finishRecall(rewind.prompt, editedText);
   };
   const onRevertToTurnCountStable = useStableCallback(onRevertToTurnCount);
   // T4: a turn that failed before the provider started has nothing to rewind; its message
   // only goes back into the composer, to be changed and sent again.
-  const onEditFailedMessage = async (messageId: MessageId) => {
+  const onEditFailedMessage = async (messageId: MessageId, editedText?: string) => {
     if (!activeThread || !readEnvironmentScope(environmentId, AuthOrchestrationOperateScope))
       return;
     const message = timelineMessages.find((message) => message.id === messageId);
     if (!message || message.role !== "user") return;
+    if (editedText !== undefined && composerHoldsDraft(activeThread.id)) return;
     const recalled = await rewindToMessage({
       message,
       environmentId,
@@ -237,20 +244,13 @@ export function useTimelineRewind(input: TimelineRewindInput) {
       setThreadError(activeThread.id, recalled.error);
       return;
     }
-    if (currentRouteThreadKeyRef.current === routeThreadKey) {
-      promptRef.current = recalled.prompt;
-      composerRef.current?.resetCursorState({
-        prompt: recalled.prompt,
-        cursor: recalled.prompt.length,
-      });
-      requestAnimationFrame(() => {
-        if (currentRouteThreadKeyRef.current === routeThreadKey) composerRef.current?.focusAtEnd();
-      });
-    }
+    finishRecall(recalled.prompt, editedText);
   };
-  const onEditFailedMessageStable = useStableCallback((messageId: MessageId) => {
-    void onEditFailedMessage(messageId);
-  });
+  const onEditFailedMessageStable = useStableCallback(
+    (messageId: MessageId, editedText?: string) => {
+      void onEditFailedMessage(messageId, editedText);
+    },
+  );
   const onConfirmRevert = (
     turnCount: number,
     messageId: MessageId,

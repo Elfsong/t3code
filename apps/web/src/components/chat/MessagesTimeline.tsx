@@ -346,7 +346,7 @@ interface MessagesTimelineProps {
   threadStartCheckpointAvailable?: boolean;
   availableRevertTurnCounts?: ReadonlyMap<RunId | null, number> | undefined;
   onRevertToTurnCount: (targetTurnCount: number, messageId: MessageId, editedText?: string) => void;
-  onEditFailedMessage?: (messageId: MessageId) => void;
+  onEditFailedMessage?: (messageId: MessageId, editedText?: string) => void;
   onOpenProviderSignIn?: () => void;
   onUseArtifactTemplate?: (template: CodexArtifactTemplate) => void;
   onSendAppMessage?: (text: string) => Promise<void>;

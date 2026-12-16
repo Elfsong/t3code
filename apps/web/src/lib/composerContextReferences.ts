@@ -38,6 +38,35 @@ export function stripInlineContextReferences(prompt: string): string {
   return replaceComposerContextReferences(prompt, () => "");
 }
 
+/**
+ * T4: a prompt as the words a plain text box can edit and the chips before and after them.
+ * Null when chips sit among the words, which only the composer can edit.
+ */
+export function splitPromptWords(
+  prompt: string,
+): { lead: string; words: string; trail: string } | null {
+  let words: { start: number; end: number } | null = null;
+  let cursor = 0;
+  const end = { start: prompt.length, end: prompt.length };
+  for (const chip of [...collectComposerContextReferences(prompt), end]) {
+    const gap = prompt.slice(cursor, chip.start);
+    if (gap.trim().length > 0) {
+      if (words) return null;
+      words = {
+        start: cursor + gap.length - gap.trimStart().length,
+        end: cursor + gap.trimEnd().length,
+      };
+    }
+    cursor = chip.end;
+  }
+  words ??= end;
+  return {
+    lead: prompt.slice(0, words.start),
+    words: prompt.slice(words.start, words.end),
+    trail: prompt.slice(words.end),
+  };
+}
+
 const FENCE_LINE = /^[ \t>]*(?:`{3,}|~{3,})[ \t\r]*$/;
 
 export function leadingBoundary(prompt: string, start: number): "" | " " | "\n" {
