@@ -3340,6 +3340,10 @@ describe("AntigravityAdapter live permission changes", () => {
         readRuntimeMode: Ref.get(mode),
       });
       yield* turn.awaitStarted();
+      yield* agy.harness.awaitEventOf(
+        "turn_item.updated",
+        (e) => e.turnItem.nativeItemRef?.nativeId === agy.command.toolCallId,
+      );
       const command = (id: string) =>
         agy
           .controller()

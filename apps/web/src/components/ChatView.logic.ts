@@ -1013,6 +1013,7 @@ export async function waitForActiveRunToSettle(
   interrupt: () => Promise<void>,
   timeoutMs = 30_000,
 ) {
+  const m = await getMessages();
   const threadAtom = environmentThreadDetails.stateAtom(threadRef);
   const readProjection = () => Option.getOrNull(appAtomRegistry.get(threadAtom).data);
   const isUnsettled = (projection: ReturnType<typeof readProjection>) =>

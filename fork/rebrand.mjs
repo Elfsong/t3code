@@ -1,14 +1,12 @@
 #!/usr/bin/env node
-// T4 rebrand codemod (fork-only). Rewrites upstream T3 Code branding in place.
-// It is idempotent: run it again after every upstream merge, then commit the result.
-//   node fork/rebrand.mjs            rewrite files
-//   node fork/rebrand.mjs --check    exit 1 if anything is left to rewrite
+// T4 rebrand codemod (fork-only), idempotent: run it after every upstream merge and commit.
+//   node fork/rebrand.mjs [--check]   (--check exits 1 if anything is left to rewrite)
 // After it changes user-facing copy, run `node fork/remap-i18n.mjs` (see fork/README.md).
-import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import * as NodeChildProcess from "node:child_process";
+import * as NodeFS from "node:fs";
+import * as NodePath from "node:path";
 
-const root = resolve(import.meta.dirname, "..");
+const root = NodePath.resolve(import.meta.dirname, "..");
 const check = process.argv.includes("--check");
 
 export const NAME_FROM = "T3 Code";
@@ -177,7 +175,7 @@ const TARGETED = {
 };
 
 // Only files that mention a pattern; a full ls-files listing overflows the spawn buffer.
-const files = execFileSync(
+const files = NodeChildProcess.execFileSync(
   "git",
   [
     "grep",
@@ -203,10 +201,10 @@ for (const file of Object.keys(TARGETED)) if (!files.includes(file)) files.push(
 
 let changed = 0;
 for (const file of files) {
-  const path = resolve(root, file);
+  const path = NodePath.resolve(root, file);
   let text;
   try {
-    text = readFileSync(path, "utf8");
+    text = NodeFS.readFileSync(path, "utf8");
   } catch {
     continue; // deleted in the working tree, or a submodule
   }
@@ -221,7 +219,7 @@ for (const file of files) {
   if (next !== text) {
     changed++;
     if (check) console.log(file);
-    else writeFileSync(path, next);
+    else NodeFS.writeFileSync(path, next);
   }
 }
 

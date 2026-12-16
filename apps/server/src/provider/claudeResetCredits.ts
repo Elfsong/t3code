@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - `node:crypto` names Claude Code's keychain item.
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- `node:crypto` names Claude Code's keychain item.
 import * as NodeCrypto from "node:crypto";
 
 import { spawnAndCollect } from "@t3tools/provider-core/server/snapshotProbe";

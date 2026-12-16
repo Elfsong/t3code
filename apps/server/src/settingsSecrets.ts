@@ -1,4 +1,4 @@
-// @effect-diagnostics-next-line nodeBuiltinImport:off -- Slot names are derived synchronously in the settings mapper.
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- slot names are derived synchronously in the settings mapper.
 import * as NodeCrypto from "node:crypto";
 import {
   AntigravitySettings,

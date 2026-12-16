@@ -15815,6 +15815,14 @@
   "e1fcc4b74faaae02": "Remove shortcut…",
   "efa55bbb1d3aa45e": "Review changes",
   "3e02b74615e20d82": "Manual setup",
+  "719567ce2e713f46": [
+    "Turn capture off in T4 to stop it. Remove the shortcut from ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " to free up the keys."
+  ],
   "4bf700ad94c0c486": "I've added the shortcut",
   "cfbbe439fd61d6dd": "ChatGPT account to connect",
   "b0f535667fb1e651": "Reconnect ChatGPT",
@@ -22362,6 +22370,23 @@
   "8b883c038d6b98a6": "Could not reject machine",
   "d87189f4efe88d9a": "Try again in a moment.",
   "cd54512f1e4f9f95": "Machines waiting to join",
+  "d30cc8dc9fe31f99": [
+    "Reported: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    ", T4 ",
+    {
+      "i": 3,
+      "v": "v"
+    }
+  ],
   "e68641b96cc3941d": [
     "Seen from ",
     {
@@ -23177,24 +23202,6 @@
   "c1ed3b72c1a21413": "Wait for the current message to finish sending before rewinding.",
   "66fdffa5af81f27e": "Send or clear the message box first, then edit this message again.",
   "2549a1527ceed4e4": "Install T4 on your phone and sign in to T3 Connect to get push notifications and Live Activities.",
-  "35f7c1fdeb4991bc": [
-    "Reported: ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    ", T4",
-    " ",
-    {
-      "i": 3,
-      "v": "v"
-    }
-  ],
   "5c266271d536c50f": "T4 is preparing this environment for secure access through T3 Connect.",
   "624fb5cea8f7f9f2": "T4 needs the relay client to make this environment available through T3 Connect.",
   "54fc5f496e6a8fe4": "Keep T4 open while the relay client is installed.",
@@ -23292,15 +23299,6 @@
   "5b0bca750eceabe7": "Restart T4 to finish connecting your shortcut.",
   "ec10af135a4e8ba3": "Allow T4 to read your desktop settings. You'll review any changes here before saving.",
   "ec4e40f5e616f78e": "T4 also reads any files included by this file.",
-  "414a9e5b5965a714": [
-    "Turn capture off in T4 to stop it. Remove the shortcut from ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    "to free up the keys."
-  ],
   "37014893e03bc0d6": "Eligible usage in T4 uses your ChatGPT plan. Manage your shared usage and any credit settings in ChatGPT.",
   "612d3afe5045f456": [
     "Another t3 at ",
@@ -23408,9 +23406,6 @@
   "e9924cf58b9565cf": "On: your other devices can reach this machine and get its notifications.",
   "6f47681771e39568": "Off: this machine uses none of your account's tunnels.",
   "375e336e59a42ccb": ["Change the icon of ", ["label"]],
-  "19461776e5520ee3": ["Turn on linking for ", ["label"]],
-  "850c4d31e7d2a9c7": [["label"], " can now link to other machines"],
-  "96163623bd036696": "Drag its plus onto another machine to link them.",
   "db89c106e1d83dcb": [
     [
       "count",

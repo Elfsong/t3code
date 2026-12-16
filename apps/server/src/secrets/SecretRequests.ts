@@ -213,7 +213,7 @@ const make = Effect.gen(function* () {
       const id = matches[0]?.[0] ?? (yield* random.uuidV4());
       yield* settings.updateSettings({ sessionSecrets: { [id]: entry } });
     },
-    Effect.mapError(() => new SecretRequestError({ reason: "remember_failed" })),
+    Effect.mapError((cause) => new SecretRequestError({ reason: "remember_failed", cause })),
   );
 
   // One answer at a time: fields are stored one by one, so two racing answers could otherwise

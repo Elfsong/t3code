@@ -21,6 +21,7 @@ import * as DesktopConnectionCatalogStore from "./DesktopConnectionCatalogStore.
 import * as DesktopEnvironment from "./DesktopEnvironment.ts";
 
 const encryptStringAsync = vi.hoisted(() => vi.fn(async (value: string) => Buffer.from(value)));
+// oxlint-disable-next-line t3code/no-mock-soup-in-tests -- Electron safeStorage has no in-process stand-in; the store under test is real.
 vi.mock("electron", () => ({
   app: { isReady: () => true },
   safeStorage: {

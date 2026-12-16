@@ -87,6 +87,7 @@ const make = Effect.gen(function* () {
       .readShellSnapshot({ location: "active", familyOf: threadId })
       .pipe(
         Effect.flatten,
+        Effect.tapError((error) => Effect.logWarning("Could not load the swarm's threads", error)),
         Effect.mapError(
           () => new SwarmBoardError({ message: "Could not load the swarm's threads." }),
         ),

@@ -1,8 +1,6 @@
-// Signs the packaged app for this Mac. With a stable signer, an "Apple Development" certificate
-// (free, made in Xcode) or a self-signed "T4 Local Signing" one in the login keychain, one
-// "Always Allow" on the Keychain prompt lasts across builds. Without one it signs ad hoc, and
-// macOS asks again after each install. Once users run a certificate-signed build, the updater
-// accepts only builds from that same certificate, so keep a backup of it.
+// Signs the packaged app with "T4 Local Signing" or "Apple Development" from the login keychain so
+// one Keychain "Always Allow" lasts across builds; ad hoc otherwise. The updater accepts only builds
+// from the installed build's certificate, so never switch signer (see fork/README.md for the backup).
 import * as NodeChildProcess from "node:child_process";
 
 const identities = (args) =>

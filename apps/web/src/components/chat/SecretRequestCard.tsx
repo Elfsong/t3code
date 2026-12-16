@@ -299,7 +299,7 @@ function PendingSecretRequestForm(props: {
           </p>
         ) : null}
         {multiple ? <div className="flex min-w-0 flex-col gap-2">{inputs.map(field)}</div> : null}
-        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+        <div className="flex min-w-0 flex-wrap items-start gap-1.5">
           {sources.length > 0 ? (
             <SecretSourceSelect
               value={source?.id ?? null}

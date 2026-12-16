@@ -1,29 +1,32 @@
 #!/usr/bin/env node
-// Re-keys the GT translation catalogs after fork/rebrand.mjs rewrites English source copy (fork-only).
-// GT keys each message by a hash of its English source, so renaming the product changes the key of
-// every message that mentions it. This regenerates en.json with `gt generate`, then carries each
-// locale's existing translation over from the old key to the new one by matching the English text.
-// Run from the repository root after `vp i`:  node fork/remap-i18n.mjs
-import { spawnSync } from "node:child_process";
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+// Re-keys GT catalogs after fork/rebrand.mjs (fork-only). GT keys messages by a hash of the English
+// source, so a rename changes keys; this runs `gt generate` and carries each locale's translation
+// from the old key to the new one by matching English text. Run from the repo root after `vp i`.
+import * as NodeChildProcess from "node:child_process";
+import * as NodeFS from "node:fs";
+import * as NodePath from "node:path";
 
-const root = resolve(import.meta.dirname, "..");
+const root = NodePath.resolve(import.meta.dirname, "..");
 const APPS = ["apps/web", "apps/mobile", "apps/desktop"];
 
-const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
-const writeJson = (path, value) => writeFileSync(path, JSON.stringify(value, null, 2) + "\n");
+const readJson = (path) => JSON.parse(NodeFS.readFileSync(path, "utf8"));
+const writeJson = (path, value) =>
+  NodeFS.writeFileSync(path, JSON.stringify(value, null, 2) + "\n");
 
 let failed = false;
 for (const app of APPS) {
-  const dir = join(root, app, "src/i18n/translations");
-  const files = readdirSync(dir).filter((f) => f.endsWith(".json"));
-  const before = Object.fromEntries(files.map((f) => [f, readJson(join(dir, f))]));
+  const dir = NodePath.join(root, app, "src/i18n/translations");
+  const files = NodeFS.readdirSync(dir).filter((f) => f.endsWith(".json"));
+  const before = Object.fromEntries(files.map((f) => [f, readJson(NodePath.join(dir, f))]));
 
-  const gt = spawnSync(process.execPath, ["node_modules/gt/bin/main.js", "generate"], {
-    cwd: join(root, app),
-    encoding: "utf8",
-  });
+  const gt = NodeChildProcess.spawnSync(
+    process.execPath,
+    ["node_modules/gt/bin/main.js", "generate"],
+    {
+      cwd: NodePath.join(root, app),
+      encoding: "utf8",
+    },
+  );
   if (gt.status !== 0) {
     console.error(`${app}: gt generate failed\n${gt.stdout}${gt.stderr}`);
     failed = true;
@@ -31,7 +34,7 @@ for (const app of APPS) {
   }
 
   const oldEn = before["en.json"];
-  const newEn = readJson(join(dir, "en.json"));
+  const newEn = readJson(NodePath.join(dir, "en.json"));
   const oldKeysByText = new Map();
   for (const [key, value] of Object.entries(oldEn)) {
     const text = JSON.stringify(value);
@@ -49,7 +52,7 @@ for (const app of APPS) {
 
   for (const file of files) {
     if (file === "en.json") continue;
-    const path = join(dir, file);
+    const path = NodePath.join(dir, file);
     const generated = readJson(path);
     const old = before[file];
     // Keep each catalog's own key order so the diff only shows renamed keys.

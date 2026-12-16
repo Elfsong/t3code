@@ -94,6 +94,7 @@ import * as ProviderRegistryMock from "../provider/testUtils/providerRegistryMoc
 import { buildUnavailableProviderSnapshot } from "../provider/unavailableProviderSnapshot.ts";
 import * as ProjectService from "../project/ProjectService.ts";
 import * as ScheduledTaskService from "../scheduledTasks/ScheduledTaskService.ts";
+import * as SecretRequests from "../secrets/SecretRequests.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as RemoteDelegation from "../peer/RemoteDelegation.ts";
 import type { McpInvocationScope } from "./McpInvocationContext.ts";
@@ -406,6 +407,9 @@ interface McpServiceOverrides {
   readonly wrapScheduledTasks?: (
     real: ScheduledTaskService.ScheduledTaskService["Service"],
   ) => ScheduledTaskService.ScheduledTaskService["Service"];
+  readonly wrapSecretRequests?: (
+    real: SecretRequests.SecretRequests["Service"],
+  ) => SecretRequests.SecretRequests["Service"];
 }
 
 const layerOrchestratorMcp = (
@@ -486,6 +490,17 @@ const layerOrchestratorMcp = (
         Layer.effect(
           ScheduledTaskService.ScheduledTaskService,
           Effect.map(ScheduledTaskService.ScheduledTaskService, wrap),
+        ),
+      ),
+    );
+  }
+  if (overrides.wrapSecretRequests !== undefined) {
+    const wrap = overrides.wrapSecretRequests;
+    layer = layer.pipe(
+      Layer.provide(
+        Layer.effect(
+          SecretRequests.SecretRequests,
+          Effect.map(SecretRequests.SecretRequests, wrap),
         ),
       ),
     );
@@ -2045,57 +2060,6 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
       let item:
         | { id: string; secretStatus: "pending" | "saved" | "cancelled" | "declined" }
         | undefined;
-      const dependencies = Layer.mergeAll(
-        NodeServices.layer,
-        NodeCrypto.layer,
-        Layer.mock(ThreadManagementService.ThreadManagementService)({
-          getThreadRecords: () =>
-            Effect.succeed({
-              ...parentProjection([]),
-              runs: parentProjection([]).runs.map((run) => ({
-                ...run,
-                providerThreadId: entry.providerThreadId,
-              })),
-              turnItems: item
-                ? [
-                    {
-                      ...item,
-                      type: "secret_request",
-                      providerThreadId: entry.providerThreadId,
-                      label: entry.label,
-                      delivery,
-                      url,
-                      reason: "Connect the account.",
-                      nodeId: parentNodeId,
-                      runId: parentRunId,
-                    },
-                  ]
-                : [],
-            } as never),
-          dispatch: (command) => {
-            if (command.type !== "secret_request.record") return Effect.die("Unexpected command");
-            assert.notInclude(JSON.stringify(command), entry.value);
-            item = { id: command.turnItemId, secretStatus: command.secretStatus };
-            return Effect.succeed({} as never);
-          },
-        }),
-        ServerSettings.layerTest({ sessionSecrets: { github: entry } }),
-        providerRegistryLayer([]),
-        adapterRegistryLayer([]),
-        Layer.mock(ProjectService.ProjectService)({ getById: () => Effect.succeedNone }),
-        Layer.mock(SecretRequests.SecretRequests)({
-          answer: (input) =>
-            Effect.sync(() => {
-              assert.deepEqual(input.answer, { type: "save", secret: entry.value });
-              assert.equal(input.turnItemId, item?.id);
-              item = { id: input.turnItemId, secretStatus: "saved" };
-            }),
-          savedRef: () => Effect.succeedSome(ref),
-          saveToFile: () => Effect.succeed({ file: "/private/test-file" }),
-        }),
-        Layer.mock(RemoteDelegation.RemoteDelegation)({}),
-        Layer.mock(ScheduledTaskService.ScheduledTaskService)({}),
-      );
       yield* Effect.gen(function* () {
         const service = yield* OrchestratorMcpService.OrchestratorMcpService;
         const waiting = yield* service
@@ -2114,7 +2078,62 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
             ? { status: "saved", file: "/private/test-file" }
             : { status: "saved", secretRef: ref },
         );
-      }).pipe(Effect.provide(layerOrchestratorService.pipe(Layer.provide(dependencies))));
+      }).pipe(
+        Effect.provide(
+          layerOrchestratorMcp({
+            settings: { sessionSecrets: { github: entry } },
+            wrapThreads: (real) =>
+              ThreadManagementService.ThreadManagementService.of({
+                ...real,
+                getThreadRecords: () => {
+                  const projection = parentProjection([]);
+                  return Effect.succeed({
+                    ...projection,
+                    runs: projection.runs.map((run) => ({
+                      ...run,
+                      providerThreadId: entry.providerThreadId,
+                    })),
+                    turnItems: item
+                      ? [
+                          {
+                            ...item,
+                            type: "secret_request",
+                            providerThreadId: entry.providerThreadId,
+                            label: entry.label,
+                            delivery,
+                            url,
+                            reason: "Connect the account.",
+                            nodeId: parentNodeId,
+                            runId: parentRunId,
+                          },
+                        ]
+                      : [],
+                  } as never);
+                },
+                dispatch: (command) => {
+                  if (command.type !== "secret_request.record") {
+                    return Effect.die("Unexpected command");
+                  }
+                  assert.notInclude(JSON.stringify(command), entry.value);
+                  item = { id: command.turnItemId, secretStatus: command.secretStatus };
+                  return Effect.succeed(emptyDispatchResult);
+                },
+              }),
+            wrapSecretRequests: (real) =>
+              SecretRequests.SecretRequests.of({
+                ...real,
+                answer: (input) =>
+                  Effect.sync(() => {
+                    assert.deepEqual(input.answer, { type: "save", secret: entry.value });
+                    assert.equal(input.turnItemId, item?.id);
+                    item = { id: input.turnItemId, secretStatus: "saved" };
+                  }),
+                savedRef: () => Effect.succeedSome(ref),
+                saveToFile: () => Effect.succeed({ file: "/private/test-file" }),
+              }),
+          }),
+        ),
+      );
     }),
   );
 

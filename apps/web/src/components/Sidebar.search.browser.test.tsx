@@ -11,6 +11,7 @@ import { __setClientSettingsForTests } from "~/hooks/useSettings";
 import * as primaryAuth from "~/environments/primary/auth";
 import { getRouter } from "~/router";
 import { useSearchQueryHistoryStore } from "~/searchQueryHistoryStore";
+import { useUiStateStore } from "~/uiStateStore";
 import {
   ENVIRONMENT_ID,
   installFakeEnvironment,
@@ -161,6 +162,8 @@ it("shares recent searches across tabs and keeps them for the session when stora
   await project.click();
   await expect.element(search).toHaveValue("");
   await expect.element(results).not.toBeInTheDocument();
+  expect(useUiStateStore.getState().sidebarProjectScopeKeys).toHaveLength(1);
+  useUiStateStore.getState().setSidebarProjectScopeKeys([]);
 });
 
 it("widens the header icon buttons' touch targets without covering each other", async () => {

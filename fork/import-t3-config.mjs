@@ -1,27 +1,21 @@
 #!/usr/bin/env node
-// One-time import of an installed T3 Code's settings into T4 (fork-only, macOS for the SSH list).
-// T4 keeps its own home (~/.t4); this copies T3's configuration across without touching T3:
-// ~/.t3/userdata is only read. Quit T4 before running it.
-//
-//   node fork/import-t3-config.mjs                 into ~/.t4/userdata (packaged T4)
-//   node fork/import-t3-config.mjs --dev           into ~/.t4/dev (`vp run dev` / `dev:desktop`)
-//   node fork/import-t3-config.mjs --with-history  also copy projects and thread history
-//   node fork/import-t3-config.mjs --no-catalog    skip saved environments (no keychain prompt)
-//
-// Saved environments (SSH and other remotes) live in connection-catalog.json, encrypted with T3's
-// "t3code Safe Storage" keychain key. Reading that key makes macOS ask you to allow it. The
-// decrypted catalog is written with mode 600 next to T4's state; T4 encrypts it with its own key
-// on the next start and deletes the plaintext.
-import { execFileSync } from "node:child_process";
-import * as crypto from "node:crypto";
-import * as fs from "node:fs";
-import * as os from "node:os";
-import * as path from "node:path";
+// One-time import of an installed T3 Code's settings into T4 (fork-only; ~/.t3 is only read).
+// Flags: --dev (into ~/.t4/dev), --with-history, --no-catalog (skip the Keychain prompt).
+// The saved-environment catalog is decrypted with T3's keychain key and written mode 600; T4
+// re-encrypts it under its own key on the next start. Quit T4 first.
+import * as NodeChildProcess from "node:child_process";
+import * as NodeCrypto from "node:crypto";
+import * as NodeFS from "node:fs";
+import * as NodeOS from "node:os";
+import * as NodePath from "node:path";
 
 const args = new Set(process.argv.slice(2));
-const source = path.join(process.env.T3_HOME ?? path.join(os.homedir(), ".t3"), "userdata");
-const target = path.join(
-  process.env.T4_HOME ?? path.join(os.homedir(), ".t4"),
+const source = NodePath.join(
+  process.env.T3_HOME ?? NodePath.join(NodeOS.homedir(), ".t3"),
+  "userdata",
+);
+const target = NodePath.join(
+  process.env.T4_HOME ?? NodePath.join(NodeOS.homedir(), ".t4"),
   args.has("--dev") ? "dev" : "userdata",
 );
 const stamp = new Date().toISOString().replace(/[:.]/g, "-");
@@ -36,53 +30,57 @@ const FILES = [
 ];
 const DIRS = ["themes"];
 
-if (!fs.existsSync(source)) {
+if (!NodeFS.existsSync(source)) {
   console.error(`No T3 Code data at ${source}.`);
   process.exit(1);
 }
-fs.mkdirSync(target, { recursive: true, mode: 0o700 });
+NodeFS.mkdirSync(target, { recursive: true, mode: 0o700 });
 
 const keepExisting = (file) => {
-  if (!fs.existsSync(file)) return;
+  if (!NodeFS.existsSync(file)) return;
   const backup = `${file}.before-t3-import-${stamp}`;
-  fs.renameSync(file, backup);
-  console.log(`  kept previous ${path.basename(file)} as ${path.basename(backup)}`);
+  NodeFS.renameSync(file, backup);
+  console.log(`  kept previous ${NodePath.basename(file)} as ${NodePath.basename(backup)}`);
 };
 
 for (const name of FILES) {
-  const from = path.join(source, name);
-  if (!fs.existsSync(from)) continue;
-  const to = path.join(target, name);
+  const from = NodePath.join(source, name);
+  if (!NodeFS.existsSync(from)) continue;
+  const to = NodePath.join(target, name);
   keepExisting(to);
-  fs.copyFileSync(from, to);
+  NodeFS.copyFileSync(from, to);
   console.log(`copied ${name}`);
 }
 for (const name of DIRS) {
-  const from = path.join(source, name);
-  if (!fs.existsSync(from)) continue;
-  fs.cpSync(from, path.join(target, name), { recursive: true, force: false, errorOnExist: false });
+  const from = NodePath.join(source, name);
+  if (!NodeFS.existsSync(from)) continue;
+  NodeFS.cpSync(from, NodePath.join(target, name), {
+    recursive: true,
+    force: false,
+    errorOnExist: false,
+  });
   console.log(`copied ${name}/ (existing files kept)`);
 }
 
 if (args.has("--with-history")) {
   const { DatabaseSync, backup } = await import("node:sqlite");
-  const to = path.join(target, "statev2.sqlite");
+  const to = NodePath.join(target, "statev2.sqlite");
   for (const suffix of ["", "-wal", "-shm"]) keepExisting(to + suffix);
   // A read-only online backup gives a consistent copy even while T3 is running.
-  const db = new DatabaseSync(path.join(source, "statev2.sqlite"), { readOnly: true });
+  const db = new DatabaseSync(NodePath.join(source, "statev2.sqlite"), { readOnly: true });
   await backup(db, to);
   db.close();
   console.log("copied statev2.sqlite (projects and thread history)");
 }
 
 if (!args.has("--no-catalog")) {
-  const catalogPath = path.join(source, "connection-catalog.json");
-  if (fs.existsSync(catalogPath)) {
-    const document = JSON.parse(fs.readFileSync(catalogPath, "utf8"));
+  const catalogPath = NodePath.join(source, "connection-catalog.json");
+  if (NodeFS.existsSync(catalogPath)) {
+    const document = JSON.parse(NodeFS.readFileSync(catalogPath, "utf8"));
     console.log('reading the "t3code Safe Storage" key; macOS may ask you to allow this');
     let password;
     try {
-      password = execFileSync(
+      password = NodeChildProcess.execFileSync(
         "security",
         ["find-generic-password", "-s", "t3code Safe Storage", "-w"],
         { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
@@ -99,9 +97,9 @@ if (!args.has("--no-catalog")) {
       password,
     );
     JSON.parse(catalog); // fail here, not in T4, if the key was wrong
-    const to = path.join(target, "connection-catalog.import-from-t3.json");
-    fs.writeFileSync(to, catalog, { mode: 0o600 });
-    const existing = path.join(target, "connection-catalog.json");
+    const to = NodePath.join(target, "connection-catalog.import-from-t3.json");
+    NodeFS.writeFileSync(to, catalog, { mode: 0o600 });
+    const existing = NodePath.join(target, "connection-catalog.json");
     keepExisting(existing);
     console.log("saved environments staged; T4 stores them encrypted on its next start");
   }
@@ -113,7 +111,7 @@ console.log(`done: ${target}`);
 // "saltysalt", 1003 rounds), IV of 16 spaces.
 function decryptElectronSafeStorage(data, password) {
   if (data.subarray(0, 3).toString() !== "v10") throw new Error("unexpected safeStorage format");
-  const key = crypto.pbkdf2Sync(password, "saltysalt", 1003, 16, "sha1");
-  const decipher = crypto.createDecipheriv("aes-128-cbc", key, Buffer.alloc(16, " "));
+  const key = NodeCrypto.pbkdf2Sync(password, "saltysalt", 1003, 16, "sha1");
+  const decipher = NodeCrypto.createDecipheriv("aes-128-cbc", key, Buffer.alloc(16, " "));
   return Buffer.concat([decipher.update(data.subarray(3)), decipher.final()]).toString("utf8");
 }

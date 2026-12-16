@@ -15932,6 +15932,14 @@
   "e1fcc4b74faaae02": "Ta bort kortkommando…",
   "efa55bbb1d3aa45e": "Granska ändringar",
   "3e02b74615e20d82": "Manuell konfiguration",
+  "719567ce2e713f46": [
+    "Stäng av inspelning i T4 för att stoppa den. Ta bort kortkommandot från ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " för att frigöra tangenterna."
+  ],
   "4bf700ad94c0c486": "Jag har lagt till kortkommandot",
   "cfbbe439fd61d6dd": "ChatGPT-konto att ansluta",
   "b0f535667fb1e651": "Återanslut ChatGPT",
@@ -22506,6 +22514,23 @@
   "8b883c038d6b98a6": "Det gick inte att avvisa datorn",
   "d87189f4efe88d9a": "Försök igen om en stund.",
   "cd54512f1e4f9f95": "Datorer som väntar på att ansluta",
+  "d30cc8dc9fe31f99": [
+    "Rapporterat: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    ", T4 ",
+    {
+      "i": 3,
+      "v": "v"
+    }
+  ],
   "e68641b96cc3941d": [
     "Sett från ",
     {
@@ -23326,23 +23351,6 @@
   "c1ed3b72c1a21413": "Vänta tills det aktuella meddelandet har skickats klart innan du spolar tillbaka.",
   "66fdffa5af81f27e": "Skicka eller töm meddelanderutan först och redigera sedan meddelandet igen.",
   "2549a1527ceed4e4": "Installera T4 på telefonen och logga in på T3 Connect för att få push-aviseringar och liveaktiviteter.",
-  "35f7c1fdeb4991bc": [
-    "Rapporterat: ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    ", T4 ",
-    {
-      "i": 3,
-      "v": "v"
-    }
-  ],
   "5c266271d536c50f": "T4 förbereder den här miljön för säker åtkomst via T3 Connect.",
   "624fb5cea8f7f9f2": "T4 behöver reläklienten för att göra den här miljön tillgänglig via T3 Connect.",
   "54fc5f496e6a8fe4": "Håll T4 öppet medan reläklienten installeras.",
@@ -23435,15 +23443,6 @@
   "5b0bca750eceabe7": "Starta om T4 för att slutföra anslutningen av ditt kortkommando.",
   "ec10af135a4e8ba3": "Låt T4 läsa dina skrivbordsinställningar. Du granskar eventuella ändringar här innan de sparas.",
   "ec4e40f5e616f78e": "T4 läser också alla filer som den här filen inkluderar.",
-  "414a9e5b5965a714": [
-    "Stäng av inspelning i T4 för att stoppa den. Ta bort kortkommandot från ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    "för att frigöra tangenterna."
-  ],
   "37014893e03bc0d6": "Kvalificerad användning i T4 använder ditt ChatGPT-abonnemang. Hantera din delade användning och eventuella kreditinställningar i ChatGPT.",
   "612d3afe5045f456": [
     "En annan t3 i ",
@@ -23551,9 +23550,6 @@
   "e9924cf58b9565cf": "På: dina andra enheter når den här maskinen och får dess aviseringar.",
   "6f47681771e39568": "Av: den här maskinen använder ingen av ditt kontos tunnlar.",
   "375e336e59a42ccb": ["Ändra ikonen för ", ["label"]],
-  "19461776e5520ee3": ["Slå på länkning för ", ["label"]],
-  "850c4d31e7d2a9c7": [["label"], " kan nu länkas till andra maskiner"],
-  "96163623bd036696": "Dra dess plus till en annan maskin för att länka dem.",
   "db89c106e1d83dcb": [
     [
       "count",

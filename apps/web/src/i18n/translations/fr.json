@@ -16088,6 +16088,14 @@
   "e1fcc4b74faaae02": "Supprimer le raccourci…",
   "efa55bbb1d3aa45e": "Vérifier les modifications",
   "3e02b74615e20d82": "Configuration manuelle",
+  "719567ce2e713f46": [
+    "Désactivez la capture dans T4 pour l’arrêter. Supprimez le raccourci de ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " pour libérer les touches."
+  ],
   "4bf700ad94c0c486": "J’ai ajouté le raccourci",
   "cfbbe439fd61d6dd": "Compte ChatGPT à connecter",
   "b0f535667fb1e651": "Reconnecter ChatGPT",
@@ -22759,6 +22767,23 @@
   "8b883c038d6b98a6": "Impossible de refuser la machine",
   "d87189f4efe88d9a": "Réessayez dans un instant.",
   "cd54512f1e4f9f95": "Machines en attente d'ajout",
+  "d30cc8dc9fe31f99": [
+    "Indiqué : ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    ", T4 ",
+    {
+      "i": 3,
+      "v": "v"
+    }
+  ],
   "e68641b96cc3941d": [
     "Vu depuis ",
     {
@@ -23583,23 +23608,6 @@
   "c1ed3b72c1a21413": "Attendez la fin de l’envoi du message en cours avant de revenir en arrière.",
   "66fdffa5af81f27e": "Envoyez ou videz d’abord la zone de message, puis modifiez à nouveau ce message.",
   "2549a1527ceed4e4": "Installez T4 sur votre téléphone et connectez-vous à T3 Connect pour recevoir les notifications push et les Activités en direct.",
-  "35f7c1fdeb4991bc": [
-    "Indiqué : ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    ", T4 ",
-    {
-      "i": 3,
-      "v": "v"
-    }
-  ],
   "5c266271d536c50f": "T4 prépare cet environnement pour un accès sécurisé via T3 Connect.",
   "624fb5cea8f7f9f2": "T4 a besoin du client relais pour rendre cet environnement disponible via T3 Connect.",
   "54fc5f496e6a8fe4": "Gardez T4 ouvert pendant l’installation du client relais.",
@@ -23700,15 +23708,6 @@
   "5b0bca750eceabe7": "Redémarrez T4 pour terminer la connexion de votre raccourci.",
   "ec10af135a4e8ba3": "Autorisez T4 à lire les paramètres de votre bureau. Vous vérifierez ici toute modification avant de l’enregistrer.",
   "ec4e40f5e616f78e": "T4 lit aussi tous les fichiers inclus par ce fichier.",
-  "414a9e5b5965a714": [
-    "Désactivez la capture dans T4 pour l’arrêter. Supprimez le raccourci de ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    "pour libérer les touches."
-  ],
   "37014893e03bc0d6": "L’utilisation éligible dans T4 passe par votre forfait ChatGPT. Gérez votre utilisation partagée et vos paramètres de crédits dans ChatGPT.",
   "612d3afe5045f456": [
     "Un autre t3 situé à ",
@@ -23827,9 +23826,6 @@
   "e9924cf58b9565cf": "Activé : vos autres appareils peuvent joindre cette machine et recevoir ses notifications.",
   "6f47681771e39568": "Désactivé : cette machine n'utilise aucun tunnel de votre compte.",
   "375e336e59a42ccb": ["Changer l’icône de ", ["label"]],
-  "19461776e5520ee3": ["Activer la liaison pour ", ["label"]],
-  "850c4d31e7d2a9c7": [["label"], " peut maintenant se lier à d’autres machines"],
-  "96163623bd036696": "Faites glisser son plus sur une autre machine pour les lier.",
   "db89c106e1d83dcb": [
     [
       "count",

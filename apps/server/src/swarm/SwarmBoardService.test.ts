@@ -11,6 +11,7 @@ import * as Layer from "effect/Layer";
 import * as Stream from "effect/Stream";
 
 import * as ServerConfig from "../config.ts";
+import * as McpToolkitSupport from "../../testkit/McpToolkitSupport.ts";
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
 import * as SwarmBoardService from "./SwarmBoardService.ts";
 import * as SwarmBoardStore from "./SwarmBoardStore.ts";
@@ -36,17 +37,25 @@ const layerConfig = ServerConfig.layerTest(process.cwd(), { prefix: "t3-swarm-bo
 const layerBoard = SwarmBoardService.layer.pipe(
   Layer.provide(SwarmBoardStore.layer),
   Layer.provide(
-    Layer.mock(ThreadManagementService.ThreadManagementService)({
-      readShellSnapshot: () =>
-        Effect.succeed(
-          Effect.succeed({
-            schemaVersion: 1,
-            snapshotSequence: 0,
-            threads: [shell(root, "Build it"), shell(parser, "Parser"), shell(docs, "docs")],
-            archivedThreads: [],
-          }),
-        ),
-    }),
+    Layer.effect(
+      ThreadManagementService.ThreadManagementService,
+      Effect.map(ThreadManagementService.ThreadManagementService, (real) =>
+        ThreadManagementService.ThreadManagementService.of({
+          ...real,
+          readShellSnapshot: () =>
+            Effect.succeed(
+              Effect.succeed({
+                schemaVersion: 1,
+                snapshotSequence: 0,
+                threads: [shell(root, "Build it"), shell(parser, "Parser"), shell(docs, "docs")],
+                archivedThreads: [],
+              }),
+            ),
+        }),
+      ),
+    ).pipe(
+      Layer.provide(McpToolkitSupport.makeMcpTestBaseLayer({ prefix: "t3-swarm-board-threads-" })),
+    ),
   ),
 );
 

@@ -10,7 +10,7 @@ import { makeSyncIpcMethod } from "../DesktopIpc.ts";
 export const readDeviceName = makeSyncIpcMethod({
   channel: IpcChannels.READ_DEVICE_NAME_CHANNEL,
   result: Schema.String,
-  handler: Effect.fn("desktop.ipc.deviceName.read")(function* () {
-    return NodeOS.hostname().replace(/\.(?:local|lan|home)$/iu, "");
-  }),
+  handler: Effect.fn("desktop.ipc.deviceName.read")(() =>
+    Effect.sync(() => NodeOS.hostname().replace(/\.(?:local|lan|home)$/iu, "")),
+  ),
 });

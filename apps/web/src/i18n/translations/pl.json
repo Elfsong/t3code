@@ -17409,6 +17409,14 @@
   "e1fcc4b74faaae02": "Usuń skrót…",
   "efa55bbb1d3aa45e": "Przejrzyj zmiany",
   "3e02b74615e20d82": "Konfiguracja ręczna",
+  "719567ce2e713f46": [
+    "Wyłącz przechwytywanie w T4, aby to zatrzymać. Usuń skrót z ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " aby zwolnić klawisze."
+  ],
   "4bf700ad94c0c486": "Dodałem skrót",
   "cfbbe439fd61d6dd": "Konto ChatGPT do połączenia",
   "b0f535667fb1e651": "Połącz ponownie z ChatGPT",
@@ -24323,6 +24331,23 @@
   "8b883c038d6b98a6": "Nie udało się odrzucić komputera",
   "d87189f4efe88d9a": "Spróbuj ponownie za chwilę.",
   "cd54512f1e4f9f95": "Komputery czekające na dołączenie",
+  "d30cc8dc9fe31f99": [
+    "Zgłoszone: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    ", T4 ",
+    {
+      "i": 3,
+      "v": "v"
+    }
+  ],
   "e68641b96cc3941d": [
     "Widziane z ",
     {
@@ -25164,23 +25189,6 @@
   "c1ed3b72c1a21413": "Poczekaj, aż bieżąca wiadomość zakończy wysyłanie, zanim cofniesz.",
   "66fdffa5af81f27e": "Najpierw wyślij lub wyczyść pole wiadomości, a potem ponownie edytuj tę wiadomość.",
   "2549a1527ceed4e4": "Zainstaluj T4 na telefonie i zaloguj się do T3 Connect, aby otrzymywać powiadomienia push i Live Activities.",
-  "35f7c1fdeb4991bc": [
-    "Zgłoszone: ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    ", T4 ",
-    {
-      "i": 3,
-      "v": "v"
-    }
-  ],
   "5c266271d536c50f": "T4 przygotowuje to środowisko do bezpiecznego dostępu przez T3 Connect.",
   "624fb5cea8f7f9f2": "T4 potrzebuje klienta relay, aby udostępnić to środowisko przez T3 Connect.",
   "54fc5f496e6a8fe4": "Trzymaj T4 otwarte podczas instalacji klienta relay.",
@@ -25276,15 +25284,6 @@
   "5b0bca750eceabe7": "Uruchom ponownie T4, aby dokończyć podłączanie skrótu.",
   "ec10af135a4e8ba3": "Pozwól T4 odczytać ustawienia Twojego pulpitu. Przejrzysz tutaj wszystkie zmiany przed zapisaniem.",
   "ec4e40f5e616f78e": "T4 odczytuje też wszystkie pliki dołączone przez ten plik.",
-  "414a9e5b5965a714": [
-    "Wyłącz przechwytywanie w T4, aby to zatrzymać. Usuń skrót z ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    "aby zwolnić klawisze."
-  ],
   "37014893e03bc0d6": "Kwalifikujące się użycie w T4 korzysta z Twojego planu ChatGPT. Zarządzaj współdzielnym użyciem i ustawieniami kredytów w ChatGPT.",
   "612d3afe5045f456": [
     "Inne t3 w ",
@@ -25405,9 +25404,6 @@
   "e9924cf58b9565cf": "Włączone: inne urządzenia mogą dotrzeć do tej maszyny i dostawać jej powiadomienia.",
   "6f47681771e39568": "Wyłączone: ta maszyna nie zajmuje żadnego tunelu twojego konta.",
   "375e336e59a42ccb": ["Zmień ikonę: ", ["label"]],
-  "19461776e5520ee3": ["Włącz łączenie dla: ", ["label"]],
-  "850c4d31e7d2a9c7": [["label"], " może teraz łączyć się z innymi maszynami"],
-  "96163623bd036696": "Przeciągnij jej plus na inną maszynę, aby je połączyć.",
   "db89c106e1d83dcb": [
     [
       "count",

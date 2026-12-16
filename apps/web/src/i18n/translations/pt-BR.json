@@ -16043,6 +16043,14 @@
   "e1fcc4b74faaae02": "Remover atalho…",
   "efa55bbb1d3aa45e": "Revisar alterações",
   "3e02b74615e20d82": "Configuração manual",
+  "719567ce2e713f46": [
+    "Desative a captura no T4 para pará-la. Remova o atalho de ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " para liberar as teclas."
+  ],
   "4bf700ad94c0c486": "Já adicionei o atalho",
   "cfbbe439fd61d6dd": "Conta do ChatGPT a conectar",
   "b0f535667fb1e651": "Reconectar o ChatGPT",
@@ -22660,6 +22668,23 @@
   "8b883c038d6b98a6": "Não foi possível rejeitar a máquina",
   "d87189f4efe88d9a": "Tente novamente em instantes.",
   "cd54512f1e4f9f95": "Máquinas aguardando entrada",
+  "d30cc8dc9fe31f99": [
+    "Informado: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    ", T4 ",
+    {
+      "i": 3,
+      "v": "v"
+    }
+  ],
   "e68641b96cc3941d": [
     "Visto de ",
     {
@@ -23480,23 +23505,6 @@
   "c1ed3b72c1a21413": "Aguarde o envio da mensagem atual terminar antes de retroceder.",
   "66fdffa5af81f27e": "Envie ou limpe a caixa de mensagem primeiro e depois edite esta mensagem de novo.",
   "2549a1527ceed4e4": "Instale o T4 no seu celular e entre no T3 Connect para receber notificações push e Live Activities.",
-  "35f7c1fdeb4991bc": [
-    "Informado: ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    ", T4 ",
-    {
-      "i": 3,
-      "v": "v"
-    }
-  ],
   "5c266271d536c50f": "O T4 está preparando este ambiente para acesso seguro pelo T3 Connect.",
   "624fb5cea8f7f9f2": "O T4 precisa do cliente do relay para disponibilizar este ambiente pelo T3 Connect.",
   "54fc5f496e6a8fe4": "Mantenha o T4 aberto enquanto o cliente do relay é instalado.",
@@ -23593,15 +23601,6 @@
   "5b0bca750eceabe7": "Reinicie o T4 para concluir a conexão do seu atalho.",
   "ec10af135a4e8ba3": "Permita que o T4 leia as configurações do seu desktop. Você revisa qualquer alteração aqui antes de salvar.",
   "ec4e40f5e616f78e": "O T4 também lê os arquivos incluídos por este arquivo.",
-  "414a9e5b5965a714": [
-    "Desative a captura no T4 para pará-la. Remova o atalho de ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    "para liberar as teclas."
-  ],
   "37014893e03bc0d6": "O uso elegível no T4 usa seu plano do ChatGPT. Gerencie o uso compartilhado e as configurações de créditos no ChatGPT.",
   "612d3afe5045f456": [
     "Outro t3 em ",
@@ -23713,9 +23712,6 @@
   "e9924cf58b9565cf": "Ligado: seus outros dispositivos alcançam esta máquina e recebem as notificações dela.",
   "6f47681771e39568": "Desligado: esta máquina não usa nenhum túnel da sua conta.",
   "375e336e59a42ccb": ["Alterar o ícone de ", ["label"]],
-  "19461776e5520ee3": ["Ativar a vinculação para ", ["label"]],
-  "850c4d31e7d2a9c7": [["label"], " agora pode se vincular a outras máquinas"],
-  "96163623bd036696": "Arraste o sinal de mais até outra máquina para vinculá-las.",
   "db89c106e1d83dcb": [
     [
       "count",

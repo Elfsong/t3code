@@ -1,14 +1,10 @@
-import { AuthSettingsWriteScope, type EnvironmentId, type ServerConfig } from "@t3tools/contracts";
+import type { EnvironmentId, ServerConfig } from "@t3tools/contracts";
 import { useGT } from "gt-react";
-import { PlusIcon } from "lucide-react";
 import type { CSSProperties, ReactElement, ReactNode, SyntheticEvent } from "react";
 
-import { useUpdateEnvironmentSettings } from "~/hooks/useSettings";
 import { cn } from "~/lib/utils";
-import { useEnvironmentScope } from "~/state/session";
 import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from "../ui/menu";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
-import { toastManager } from "../ui/toast";
 import { EnvironmentIconChoices } from "./EnvironmentIconPicker";
 
 interface MapControlProps {
@@ -64,45 +60,6 @@ export function ForkMapIconMenu({
         </MenuPopup>
       </Menu>
     </div>
-  );
-}
-
-/**
- * T4 fork: a machine that can link to others and has that switched off still shows where its
- * links start. Pressing it switches linking on, and the handle becomes the usual one.
- */
-export function ForkLinkOffHandle(control: MapControlProps) {
-  const gt = useGT();
-  const updateSettings = useUpdateEnvironmentSettings(control.environmentId);
-  const canWrite = useEnvironmentScope(control.environmentId, AuthSettingsWriteScope);
-  if (!canWrite) return null;
-  return (
-    <button
-      type="button"
-      data-fleet-item=""
-      tabIndex={control.tabIndex}
-      aria-label={gt`Turn on linking for ${{ label: control.label }}`}
-      style={control.style}
-      onClick={() =>
-        updateSettings(
-          { linkedEnvironmentsEnabled: true },
-          {
-            onSaved: () =>
-              toastManager.add({
-                type: "success",
-                title: gt`${{ label: control.label }} can now link to other machines`,
-                description: gt`Drag its plus onto another machine to link them.`,
-              }),
-          },
-        )
-      }
-      className={cn(
-        "absolute flex size-4.5 cursor-pointer items-center justify-center rounded-full border border-dashed border-foreground/45 bg-card text-muted-foreground outline-none hover:scale-110 hover:border-solid hover:border-primary hover:text-primary focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-inset motion-safe:transition-transform motion-safe:duration-150",
-        control.className,
-      )}
-    >
-      <PlusIcon aria-hidden className="size-3" strokeWidth={2.5} />
-    </button>
   );
 }
 

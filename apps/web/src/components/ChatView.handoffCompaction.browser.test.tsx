@@ -41,7 +41,7 @@ vi.mock("../../../../packages/client-runtime/src/connection/driver.ts", async (i
 const CLAUDE = ProviderInstanceId.make("claudeAgent");
 const CLAUDE_DRIVER = ProviderDriverKind.make("claudeAgent");
 
-/** A Claude thread whose 250k-token context went cold long ago, with its native thread kept for handoff. */
+/** A Claude thread whose 600k-token context went cold long ago, with its native thread kept for handoff. */
 function coldClaudeThread(threadId = "thread-claude") {
   const thread = threadWithHistory(threadId, 3, {
     instanceId: CLAUDE,
@@ -63,7 +63,7 @@ function coldClaudeThread(threadId = "thread-claude") {
     handoffIds: [],
     forkedFrom: null,
     pendingBackgroundTasks: [],
-    contextUsage: { usedTokens: 250_000, maxTokens: 1_000_000 },
+    contextUsage: { usedTokens: 600_000, maxTokens: 1_000_000 },
     nativeMetadata: null,
     goal: null,
     createdAt: at,

@@ -8,7 +8,7 @@ import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { useEnvironmentSettings, useUpdateEnvironmentSettings } from "../../hooks/useSettings";
 import { randomUUID } from "../../lib/utils";
-import { useProjects, useThreadShells } from "../../state/entities";
+import { useProjects, useQuietThreadShells } from "../../state/entities";
 import { useEnvironmentScope } from "../../state/session";
 import { Button } from "../ui/button";
 import {
@@ -43,7 +43,7 @@ export function SessionSecrets({
   const setting = useSearchableSetting();
   const entries = useEnvironmentSettings(environmentId, (settings) => settings.sessionSecrets);
   const projects = useProjects().filter((project) => project.environmentId === environmentId);
-  const threads = useThreadShells().filter((thread) => thread.environmentId === environmentId);
+  const threads = useQuietThreadShells().filter((thread) => thread.environmentId === environmentId);
   const canManage = useEnvironmentScope(environmentId, AuthProvidersManageScope) && !readOnly;
   const [action, setAction] = useState<Action | null>(null);
   const describe = (entry: SessionSecret) => {
@@ -138,7 +138,7 @@ function SessionSecretDialog({
   const existing = action.mode === "add" ? undefined : action.entry;
   const [projectId, setProjectId] = useState(existing?.projectId);
   const project = projects.find((p) => p.id === projectId);
-  const sessions = useThreadShells().flatMap((thread) =>
+  const sessions = useQuietThreadShells().flatMap((thread) =>
     thread.environmentId === environmentId &&
     thread.projectId === projectId &&
     thread.archivedAt == null &&

@@ -16067,6 +16067,14 @@
   "e1fcc4b74faaae02": "Tastenkürzel entfernen…",
   "efa55bbb1d3aa45e": "Änderungen prüfen",
   "3e02b74615e20d82": "Manuelle Einrichtung",
+  "719567ce2e713f46": [
+    "Deaktiviere die Aufnahme in T4, um sie zu beenden. Entferne das Tastenkürzel aus ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ", um die Tasten freizugeben."
+  ],
   "4bf700ad94c0c486": "Ich habe das Tastenkürzel hinzugefügt",
   "cfbbe439fd61d6dd": "Zu verbindendes ChatGPT-Konto",
   "b0f535667fb1e651": "ChatGPT neu verbinden",
@@ -22711,6 +22719,23 @@
   "8b883c038d6b98a6": "Rechner konnte nicht abgelehnt werden",
   "d87189f4efe88d9a": "Versuche es gleich noch einmal.",
   "cd54512f1e4f9f95": "Rechner, die beitreten möchten",
+  "d30cc8dc9fe31f99": [
+    "Gemeldet: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    ", T4 ",
+    {
+      "i": 3,
+      "v": "v"
+    }
+  ],
   "e68641b96cc3941d": [
     "Gesehen aus ",
     {
@@ -23534,23 +23559,6 @@
   "c1ed3b72c1a21413": "Warte, bis die aktuelle Nachricht vollständig gesendet wurde, bevor du zurückspulst.",
   "66fdffa5af81f27e": "Sende oder leere zuerst das Nachrichtenfeld und bearbeite diese Nachricht dann erneut.",
   "2549a1527ceed4e4": "Installiere T4 auf deinem Smartphone und melde dich bei T3 Connect an, um Push-Benachrichtigungen und Live-Aktivitäten zu erhalten.",
-  "35f7c1fdeb4991bc": [
-    "Gemeldet: ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    ", T4 ",
-    {
-      "i": 3,
-      "v": "v"
-    }
-  ],
   "5c266271d536c50f": "T4 bereitet diese Umgebung für den sicheren Zugriff über T3 Connect vor.",
   "624fb5cea8f7f9f2": "T4 braucht den Relay-Client, um diese Umgebung über T3 Connect verfügbar zu machen.",
   "54fc5f496e6a8fe4": "Lass T4 geöffnet, während der Relay-Client installiert wird.",
@@ -23652,15 +23660,6 @@
   "5b0bca750eceabe7": "Starte T4 neu, um die Einrichtung des Tastenkürzels abzuschließen.",
   "ec10af135a4e8ba3": "Erlaube T4, deine Desktop-Einstellungen zu lesen. Du prüfst alle Änderungen hier, bevor sie gespeichert werden.",
   "ec4e40f5e616f78e": "T4 liest auch alle Dateien, die diese Datei einbindet.",
-  "414a9e5b5965a714": [
-    "Deaktiviere die Aufnahme in T4, um sie zu beenden. Entferne das Tastenkürzel aus ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    ", ",
-    "um die Tasten freizugeben."
-  ],
   "37014893e03bc0d6": "Berechtigte Nutzung in T4 läuft über dein ChatGPT-Abo. Verwalte deine geteilte Nutzung und Guthabeneinstellungen in ChatGPT.",
   "612d3afe5045f456": [
     "Ein anderes t3 unter ",
@@ -23779,9 +23778,6 @@
   "e9924cf58b9565cf": "Ein: Deine anderen Geräte erreichen diesen Rechner und erhalten seine Benachrichtigungen.",
   "6f47681771e39568": "Aus: Dieser Rechner belegt keinen Tunnel deines Kontos.",
   "375e336e59a42ccb": ["Symbol von ", ["label"], " ändern"],
-  "19461776e5520ee3": ["Verknüpfen für ", ["label"], " einschalten"],
-  "850c4d31e7d2a9c7": [["label"], " kann jetzt mit anderen Maschinen verknüpft werden"],
-  "96163623bd036696": "Ziehe das Plus auf eine andere Maschine, um sie zu verknüpfen.",
   "db89c106e1d83dcb": [
     [
       "count",

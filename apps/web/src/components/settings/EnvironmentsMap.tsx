@@ -62,7 +62,7 @@ import {
 } from "react";
 
 import { useForkMapMenu, type ForkMapRemoval } from "./ForkMapMenu";
-import { ForkLinkAccessMenu, ForkLinkOffHandle, ForkMapIconMenu } from "./ForkMapControls";
+import { ForkLinkAccessMenu, ForkMapIconMenu } from "./ForkMapControls";
 import { currentDeviceId } from "~/connection/platform";
 import { hasCloudPublicConfig } from "~/cloud/publicConfig";
 import { isElectron } from "~/env";
@@ -2607,17 +2607,6 @@ const FleetScene = memo(function FleetScene({
                 label={node.label}
                 tabIndex={node.id === tabStop ? 0 : -1}
                 style={{ left: rect.x + 10, top: rect.y + rect.height / 2 - 12 }}
-                className={fade(nodeDimmed(node.id))}
-              />
-            ) : null}
-            {handle !== undefined &&
-            node.linking === "off" &&
-            environment?.serverConfig?.environment.capabilities.peerLinks === true ? (
-              <ForkLinkOffHandle
-                environmentId={node.environmentId}
-                label={node.label}
-                tabIndex={node.id === tabStop ? 0 : -1}
-                style={{ left: handle.x - 9, top: handle.y - 9 }}
                 className={fade(nodeDimmed(node.id))}
               />
             ) : null}

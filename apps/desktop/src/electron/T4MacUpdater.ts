@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- The Mac updater bridges native DMG tools and Electron's stream and event APIs.
+// oxlint-disable effecttsgo/node-builtin-import -- The Mac updater bridges native DMG tools and Electron's stream and event APIs.
 import * as NodeChildProcess from "node:child_process";
 import * as NodeCrypto from "node:crypto";
 import * as NodeEvents from "node:events";
@@ -217,7 +217,7 @@ export function make(resourcesPath: string) {
           }),
       ).pipe(Effect.asVoid),
     ),
-    checkForUpdates: () =>
+    checkForUpdates: Effect.fn("T4MacUpdater.checkForUpdates")(() =>
       Effect.tryPromise({
         try: async () => {
           const result = await Electron.net.fetch(
@@ -235,6 +235,7 @@ export function make(resourcesPath: string) {
         catch: (cause) =>
           new Updater.ElectronUpdaterCheckForUpdatesError({ channel: "latest", cause }),
       }),
+    ),
     downloadUpdate: Effect.tryPromise({
       try: async () => {
         const offer = offered;

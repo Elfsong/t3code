@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - reads one macOS keychain item through `security` and decrypts with Node crypto.
+// oxlint-disable effecttsgo/node-builtin-import -- reads one macOS keychain item through `security` and decrypts with Node crypto.
 // Fork-only: picks up the plaintext catalog that fork/import-t3-config.mjs decrypted from an
 // installed T3 Code, so T4 can re-encrypt it under its own keychain key on first start.
 import * as NodeChildProcess from "node:child_process";

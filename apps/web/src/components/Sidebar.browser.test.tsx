@@ -375,8 +375,9 @@ describe("sidebar render isolation", () => {
     const rowRenders = () => vi.mocked(SortableThreadRow).mock.calls.length;
     const beforeOpen = rowRenders();
     await userEvent.click(screen.getByRole("combobox", { name: "Projects", exact: true }));
-    const searchInput = page.getByPlaceholder("Search projects...");
-    await expect.element(searchInput).toBeVisible();
+    const keyboardInput = () =>
+      document.querySelector<HTMLInputElement>('[data-slot="combobox-keyboard-input"]');
+    await vi.waitFor(() => expect(keyboardInput()).not.toBeNull());
 
     await vi.waitFor(() => {
       const items = document.querySelectorAll('[data-slot="combobox-item"]');
@@ -392,7 +393,7 @@ describe("sidebar render isolation", () => {
 
     // Highlight an early option via keyboard before manually scrolling far away;
     // aria-activedescendant must keep resolving to that same mounted option.
-    const searchInputEl = searchInput.element() as HTMLInputElement;
+    const searchInputEl = keyboardInput()!;
     await userEvent.keyboard("{ArrowDown}");
     let activeIdBeforeScroll = "";
     await vi.waitFor(() => {
@@ -434,28 +435,25 @@ describe("sidebar render isolation", () => {
       ),
     ).toBe(false);
 
-    // Search stays isolated from thread rows, commits via Enter, and deep reopen skips row 0..5.
-    const beforeSearch = rowRenders();
-    await userEvent.type(searchInput, "project-095");
+    // Picking a deep row stays isolated from thread rows, and deep reopen skips row 0..5.
+    const beforePick = rowRenders();
+    await act(() => {
+      scrollEl.scrollTop = 95 * 32;
+      scrollEl.dispatchEvent(new Event("scroll"));
+    });
     await expect.element(page.getByText("project-095")).toBeVisible();
-    expect(rowRenders() - beforeSearch, "searching projects re-rendered thread rows").toBe(0);
-    await userEvent.keyboard("{Enter}");
-    await expect.element(searchInput).not.toBeInTheDocument();
+    expect(rowRenders() - beforePick, "scrolling projects re-rendered thread rows").toBe(0);
+    await userEvent.click(page.getByText("project-095"));
+    await vi.waitFor(() => expect(keyboardInput()).toBeNull());
     expect(useUiStateStore.getState().sidebarProjectScopeKeys).toEqual([
       "local:/projects/project-095",
     ]);
 
     vi.mocked(projectFaviconUrlAtom).mockClear();
     await userEvent.click(screen.getByRole("combobox", { name: "Projects: project-095" }));
-    const reopenedSearch = page.getByPlaceholder("Search projects...");
     await expect.element(page.getByText("project-095")).toBeVisible();
     await vi.waitFor(() => expect(requestedMenuProjectCwds().size).toBeGreaterThan(0));
     expect(requestedMenuProjectCwds().has("/projects/project-002")).toBe(false);
-
-    await userEvent.type(reopenedSearch, "project-001");
-    await expect.element(page.getByText("project-001")).toBeVisible();
-    await userEvent.clear(reopenedSearch);
-    await expect.element(page.getByText("project-095")).toBeVisible();
 
     await userEvent.keyboard("{ArrowDown}{Shift>}{Enter}{/Shift}");
     await vi.waitFor(() =>
@@ -464,7 +462,7 @@ describe("sidebar render isolation", () => {
         "local:/projects/project-096",
       ]),
     );
-    await expect.element(reopenedSearch).toBeVisible();
+    expect(keyboardInput()).not.toBeNull();
   });
 
   it("only re-renders affected thread rows when switching threads", async () => {
