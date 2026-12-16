@@ -111,6 +111,10 @@ node fork/rebrand.mjs --check    # must print "would rewrite 0 files"
 Conflicts in rebranded files are always resolved the same way: take upstream's version and let
 the codemod rewrite it again.
 
+A merge brings server changes and often a new upstream version, so publish a new server for SSH
+hosts (see [T4's server on SSH hosts](#t4s-server-on-ssh-hosts)) before packaging.
+`fork/package.mjs` refuses to build until that release exists.
+
 ## Packaging a local build
 
 ```bash

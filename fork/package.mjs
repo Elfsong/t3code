@@ -7,6 +7,28 @@ import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 
 const root = NodePath.join(import.meta.dirname, "..");
+const readJson = (file) => JSON.parse(NodeFS.readFileSync(NodePath.join(root, file), "utf8"));
+
+// The installer asks SSH hosts for this exact server release; without it no SSH host can connect.
+const serverVersion = `${readJson("apps/server/package.json").version}-t4.${readJson("fork/server-runtime.json").build}`;
+const origin = NodeChildProcess.execFileSync("git", ["remote", "get-url", "origin"], {
+  cwd: root,
+  encoding: "utf8",
+});
+const repo = /github\.com[:/]([^/]+\/[^/]+?)(?:\.git)?\s*$/.exec(origin)?.[1];
+const serverRelease = NodeChildProcess.spawnSync(
+  "gh",
+  ["release", "view", `v${serverVersion}`, "-R", repo ?? ""],
+  { cwd: root, stdio: "ignore" },
+);
+if (repo === undefined || serverRelease.status !== 0) {
+  console.error(
+    `Server release v${serverVersion} is not published, so SSH hosts could not start a server.\n` +
+      "Raise fork/server-runtime.json, push local-build and wait for the T4 server runtime workflow.",
+  );
+  process.exit(1);
+}
+
 const buildFile = NodePath.join(root, "fork/build.json");
 const before = NodeFS.readFileSync(buildFile, "utf8");
 const build = JSON.parse(before).build + 1;
