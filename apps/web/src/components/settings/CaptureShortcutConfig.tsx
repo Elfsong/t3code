@@ -224,8 +224,7 @@ export function CaptureShortcutConfig({
         <>
           <p className="text-muted-foreground">
             <T>
-              Allow T4 to read your desktop settings. You'll review any changes here before
-              saving.
+              Allow T4 to read your desktop settings. You'll review any changes here before saving.
             </T>
           </p>
           <Button
@@ -343,8 +342,8 @@ export function CaptureShortcutConfig({
           </Button>
           <p>
             <T>
-              Turn capture off in T4 to stop it. Remove the shortcut from <Var>{desktop}</Var>{" "}
-              to free up the keys.
+              Turn capture off in T4 to stop it. Remove the shortcut from <Var>{desktop}</Var> to
+              free up the keys.
             </T>
           </p>
           {state.shortcutActionRegistered === false ? (

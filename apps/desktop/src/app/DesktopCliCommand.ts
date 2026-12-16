@@ -1,4 +1,4 @@
-// @effect-diagnostics-next-line nodeBuiltinImport:off -- FileSystem.access has no execute check.
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- FileSystem.access has no execute check.
 import * as NodeFSP from "node:fs/promises";
 
 import type { DesktopCliCommandState } from "@t3tools/contracts";
@@ -430,9 +430,7 @@ export const make = Effect.gen(function* () {
     if (setup === undefined) return yield* fail("T4 cannot add t3 to this shell's PATH.");
     const shadowedBy = yield* foreignFirstOnPath;
     if (Option.isSome(shadowedBy)) {
-      return yield* fail(
-        `Another t3 at ${shadowedBy.value} runs first; T4 leaves it in place.`,
-      );
+      return yield* fail(`Another t3 at ${shadowedBy.value} runs first; T4 leaves it in place.`);
     }
     if (!(yield* folderOnPath(installed.value)) && !(yield* hasLine(setup))) {
       yield* fs.makeDirectory(path.dirname(setup.path), { recursive: true }).pipe(

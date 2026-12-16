@@ -1,4 +1,4 @@
-import { mFallback, msg } from "gt-i18n";
+import { mSource, msg } from "gt-i18n";
 import type { M } from "gt-i18n";
 
 import {
@@ -16,7 +16,7 @@ export interface PromptLinkFormatOptions {
   readonly locale?: string | undefined;
 }
 
-function promptLinkErrorMessage(
+export function promptLinkErrorMessage(
   error: PromptLinkError,
   resolve: M,
   options?: PromptLinkFormatOptions,
@@ -32,9 +32,7 @@ function promptLinkErrorMessage(
     }
     case "prompt-only-hidden":
       return resolve(
-        msg(
-          "This prompt had only hidden characters, so it may be malicious. T4 did not open it.",
-        ),
+        msg("This prompt had only hidden characters, so it may be malicious. T4 did not open it."),
       );
     case "unreadable-pull-request":
       return resolve(msg("This link names a pull request T4 cannot read."));
@@ -49,7 +47,7 @@ function promptLinkErrorMessage(
 export function parseNewThreadLink(
   search: string,
   sourceControl: PromptLinkSourceControl,
-  resolve: M = mFallback,
+  resolve: M = mSource,
   options?: PromptLinkFormatOptions,
 ): PromptLinkResult<NewThreadLink> {
   return parseNewThreadLinkWith(search, sourceControl, (error) =>
@@ -60,7 +58,7 @@ export function parseNewThreadLink(
 /** @public */
 export function parseThreadLinkPrompt(
   search: string,
-  resolve: M = mFallback,
+  resolve: M = mSource,
   options?: PromptLinkFormatOptions,
 ): PromptLinkResult<LinkedPrompt | null> {
   return parseThreadLinkPromptWith(search, (error) =>

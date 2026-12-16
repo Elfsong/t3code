@@ -2,17 +2,18 @@ import { errorDisplayMessage } from "./errors/translatable.ts";
 import {
   SecretReference,
   SecretRequestError,
+  secretRequestPageUrl,
   type OrchestrationV2TurnItem,
   type SecretProviderId,
   type SecretRequestAnswerInput,
   type ServerConfig,
   type ServerSettings,
 } from "@t3tools/contracts";
-import { secretRequestPage, sessionSecretPage } from "@t3tools/shared/secretRequestPage";
+import { sessionSecretPage } from "@t3tools/shared/secretRequestPage";
 import { builtInSecretProviderDefinitions } from "@t3tools/secret-provider-definitions/registry";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import { mFallback, msg, type Msg } from "gt-i18n";
+import { mSource, msg, type Msg } from "gt-i18n";
 import type { M } from "gt-i18n";
 
 export type SecretRequestItem = Extract<
@@ -58,13 +59,21 @@ export function makeSecretSaveHold(onPhase: (phase: SecretSaveHoldPhase) => void
   };
 }
 
-export const secretSubmitLabel = (remember: boolean, resolve: M = mFallback) =>
+export const secretSubmitLabel = (remember: boolean, resolve: M = mSource) =>
   remember ? resolve(msg("Save and use")) : resolve(msg("Use once"));
+
+export const secretRequestPrivacyLabel = (
+  item: Pick<SecretRequestItem, "delivery">,
+  resolve: M = mSource,
+) =>
+  item.delivery === "file"
+    ? resolve(msg("Agent access for 24h"))
+    : resolve(msg("Hidden from agent"));
 
 /** A `file` request lets the agent's commands read the value, so its card must not promise more. */
 export const secretRequestPrivacyNote = (
   item: Pick<SecretRequestItem, "delivery" | "fields">,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ) =>
   item.delivery !== "file"
     ? resolve(msg("Stored securely, never shown to the agent"))
@@ -84,11 +93,13 @@ export interface SecretRequestInput {
   readonly placeholder: string;
   /** Masked, with a toggle to show it. */
   readonly secret: boolean;
+  /** May be left empty. */
+  readonly optional: boolean;
 }
 
 export function secretRequestInputs(
   item: Pick<SecretRequestItem, "label" | "placeholder" | "fields">,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): ReadonlyArray<SecretRequestInput> {
   if (item.fields === undefined) {
     return [
@@ -97,20 +108,113 @@ export function secretRequestInputs(
         label: item.label,
         placeholder: item.placeholder ?? resolve(SECRET_REQUEST_DEFAULT_PLACEHOLDER),
         secret: true,
+        optional: false,
       },
     ];
   }
-  return item.fields.map((field) => ({
-    key: field.name,
-    label: field.label,
-    placeholder: field.placeholder ?? "",
-    secret: field.secret !== false,
-  }));
+  return item.fields.map((field) => {
+    const optional = field.optional === true;
+    return {
+      key: field.name,
+      label: optional ? resolve(msg`${{ label: field.label }} (optional)`) : field.label,
+      placeholder: field.placeholder ?? "",
+      secret: field.secret !== false,
+      optional,
+    };
+  });
+}
+
+// Backticks, <angle brackets> and markdown link targets (balanced parentheses allowed) keep their
+// exact text; a bare link drops trailing sentence punctuation.
+const REASON_LINK =
+  /`(https?:\/\/[^`\s]+)`|<(https?:\/\/[^>\s]+)>|\]\((https?:\/\/(?:[^()\s]|\([^()\s]*\))+)\)|(https?:\/\/(?:[^\s<>"'`[\]]|\[[^\s<>"'`[\]]*\])+)/giu;
+/** Drops trailing sentence punctuation; a `)` stays when the link opened a matching `(`. */
+function trimPunctuation(link: string): string {
+  let end = link.length;
+  let extraClosers = 0;
+  for (const char of link) {
+    if (char === "(") extraClosers -= 1;
+    if (char === ")") extraClosers += 1;
+  }
+  while (end > 0 && ".,;:!?)".includes(link[end - 1]!)) {
+    if (link[end - 1] === ")") {
+      if (extraClosers <= 0) break;
+      extraClosers -= 1;
+    }
+    end -= 1;
+  }
+  return link.slice(0, end);
+}
+
+/** Drops a closing `*` or `_` run only when the same run opened emphasis before the link and is still open. */
+function trimEmphasis(link: string, before: string) {
+  const run = /(\*{1,3}|_{1,3})$/u.exec(link)?.[1];
+  if (run === undefined) return link;
+  const escaped = run.replaceAll("*", "\\*");
+  // Nested emphasis (`**_url_**`) opens one run right after another.
+  const opener = [...before.matchAll(new RegExp(`(?:^|[\\s(*_])${escaped}(?=\\S|$)`, "gu"))].at(-1);
+  if (opener === undefined) return link;
+  const closed = new RegExp(`\\S${escaped}(?:[\\s.,;:!?)]|$)`, "u").test(
+    before.slice(opener.index + opener[0].length),
+  );
+  return closed ? link : trimPunctuation(link.slice(0, -run.length));
+}
+
+function reasonLinks(reason: string) {
+  return Array.from(reason.matchAll(REASON_LINK), (match) => {
+    const [, ticked, angled, target, bare] = match;
+    const start = match.index;
+    let link = ticked ?? angled ?? target ?? "";
+    if (bare !== undefined) {
+      const before = reason.slice(0, start);
+      link = trimPunctuation(bare);
+      for (
+        let next = trimEmphasis(link, before);
+        next !== link;
+        next = trimEmphasis(link, before)
+      ) {
+        link = next;
+      }
+    }
+    const end = start + (bare === undefined ? match[0].length : link.length);
+    return { start, end, href: secretRequestPageUrl(link)?.href ?? link, target };
+  });
+}
+
+function requestLink(url: string | undefined, links: ReturnType<typeof reasonLinks>) {
+  const first = links[0]?.href;
+  const raw = url ?? (links.every((link) => link.href === first) ? first : undefined);
+  const page = raw === undefined ? null : secretRequestPageUrl(raw);
+  return page === null ? null : { href: page.href, host: page.host };
 }
 
 export function secretRequestLink(item: Pick<SecretRequestItem, "url" | "reason">) {
-  const url = secretRequestPage(item);
-  return url == null ? null : { href: url.href, host: url.host };
+  return requestLink(item.url, item.url === undefined ? reasonLinks(item.reason) : []);
+}
+
+/** Match normalized destinations, but split at the original spelling in the reason. */
+export function secretRequestReasonParts(item: Pick<SecretRequestItem, "url" | "reason">) {
+  const reason = item.reason.trim();
+  const links = reasonLinks(reason);
+  const link = requestLink(item.url, links);
+  if (link === null) return { before: reason, link, after: "" };
+  const span = links.find(({ href, end }) => href === link.href && !reason.startsWith("](", end));
+  if (span === undefined) return { before: reason === "" ? "" : reason + " ", link, after: "" };
+  const after = reason.slice(span.end);
+  const before = reason.slice(0, span.start);
+  if (span.target !== undefined) {
+    const open = before.lastIndexOf("[");
+    if (open !== -1) {
+      const label = before.slice(open + 1);
+      const prefix = before.slice(0, open);
+      return label &&
+        label.toLowerCase() !== link.host &&
+        secretRequestPageUrl(label)?.href !== link.href
+        ? { before: prefix + label + " (", link, after: ")" + after }
+        : { before: prefix, link, after };
+    }
+  }
+  return { before, link, after };
 }
 
 export function canRememberSessionSecret(
@@ -143,7 +247,7 @@ const PENDING_DISPLAY: SecretRequestDisplay = { kind: "pending" };
 export function secretRequestDisplay(
   item: Pick<SecretRequestItem, "secretStatus">,
   visibility: "local" | "inherited" | "synthetic",
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): SecretRequestDisplay {
   switch (item.secretStatus) {
     case "pending":
@@ -186,7 +290,7 @@ const INVALID_REFERENCE_MESSAGES: ReadonlyMap<string, string | Msg> = new Map([
 ]);
 
 /** A secret provider's `invalidReferenceMessage` in the UI language when it is a known one. */
-export function invalidSecretReferenceText(message: string, resolve: M = mFallback): string {
+export function invalidSecretReferenceText(message: string, resolve: M = mSource): string {
   const translated = INVALID_REFERENCE_MESSAGES.get(message);
   return translated === undefined ? message : resolve(translated);
 }
@@ -201,7 +305,7 @@ const decodeConfigByKind = new Map(
 export function secretRequestSources(
   config: Pick<ServerConfig, "secretRequestReferences"> | null | undefined,
   providers: ServerSettings["secretProviders"],
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): ReadonlyArray<SecretRequestSource> {
   if (config?.secretRequestReferences !== true) return NO_SOURCES;
   return configuredSecretSources(providers, resolve);
@@ -209,7 +313,7 @@ export function secretRequestSources(
 
 export function configuredSecretSources(
   providers: ServerSettings["secretProviders"],
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): ReadonlyArray<SecretRequestSource> {
   return (Object.keys(providers) as Array<SecretProviderId>).flatMap((id) => {
     const provider = providers[id];
@@ -261,7 +365,7 @@ export type SecretRequestReply =
   | { readonly type: "reference"; readonly source: SecretRequestSource; readonly reference: string }
   | { readonly type: "decline" };
 
-/** Null until every input has a value, or while a reference is not `source`'s syntax. */
+/** Null until every required input (and at least one) has a value, or while a reference is not `source`'s syntax. */
 export function secretRequestAnswerInput(
   item: Pick<SecretRequestItem, "id" | "threadId" | "label" | "placeholder" | "fields">,
   answer: SecretRequestReply,
@@ -280,10 +384,13 @@ export function secretRequestAnswerInput(
         : undefined;
     return reference === undefined ? null : { ...base, answer: { type: "reference", reference } };
   }
-  const entries = secretRequestInputs(item).map(
-    (input) => [input.key, secretRequestValue(answer.values, input.key).trim()] as const,
-  );
-  if (entries.some(([, value]) => value.length === 0)) return null;
+  const entries: Array<readonly [string, string]> = [];
+  for (const input of secretRequestInputs(item)) {
+    const value = secretRequestValue(answer.values, input.key).trim();
+    if (value.length > 0) entries.push([input.key, value]);
+    else if (!input.optional) return null;
+  }
+  if (entries.length === 0) return null;
   if (item.fields === undefined) {
     return { ...base, answer: { type: "save", secret: entries[0]?.[1] ?? "" } };
   }
@@ -302,7 +409,7 @@ export const sessionSaveFailed = (failure: unknown) =>
  * Only known server errors pass their message through: anything else (transport or encoding
  * failures) gets the generic copy, so the typed value can never surface in the UI.
  */
-export function secretRequestFailureMessage(failure: unknown, resolve: M = mFallback): string {
+export function secretRequestFailureMessage(failure: unknown, resolve: M = mSource): string {
   if (sessionSaveFailed(failure)) {
     return resolve(msg("Used once. Could not save this secret for future requests."));
   }

@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- KDE authorizes a dedicated, installed native executable.
+// oxlint-disable effecttsgo/node-builtin-import -- KDE authorizes a dedicated, installed native executable.
 import * as NodeCrypto from "node:crypto";
 import * as NodeChildProcess from "node:child_process";
 import * as NodeFSP from "node:fs/promises";
@@ -159,9 +159,7 @@ export class KdeCaptureSetup {
     } else {
       const bundle = await regularFile(this.paths.bundle);
       if (!bundle)
-        throw new Error(
-          "The capture helper is missing from this build. Update or reinstall T4.",
-        );
+        throw new Error("The capture helper is missing from this build. Update or reinstall T4.");
       await NodeFSP.mkdir(directory, { recursive: true });
       await NodeFSP.mkdir(NodePath.dirname(desktop), { recursive: true });
       const staging = await NodeFSP.mkdtemp(NodePath.join(directory, ".install-"));

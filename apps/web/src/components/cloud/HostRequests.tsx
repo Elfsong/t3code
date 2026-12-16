@@ -45,7 +45,7 @@ export function T3ConnectHostRequests() {
       type: "error",
       title: decision === "approve" ? gt`Could not add machine` : gt`Could not reject machine`,
       description:
-        relayFailureReason(cause) ?? thrownErrorMessage(cause, m) ?? gt`Try again in a moment.`,
+        relayFailureReason(cause, m) ?? thrownErrorMessage(cause, m) ?? gt`Try again in a moment.`,
     });
   };
 
@@ -80,8 +80,7 @@ export function T3ConnectHostRequests() {
                   <h4 className="truncate text-sm font-medium text-foreground">{hostName}</h4>
                   <p className="mt-1">
                     <T>
-                      Reported: <Var>{platform}</Var> <Var>{arch}</Var>, T4{" "}
-                      <Var>{version}</Var>
+                      Reported: <Var>{platform}</Var> <Var>{arch}</Var>, T4 <Var>{version}</Var>
                     </T>
                   </p>
                   {observed ? (

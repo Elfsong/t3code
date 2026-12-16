@@ -1,5 +1,5 @@
-// @effect-diagnostics nodeBuiltinImport:off -- Stable shortcut IDs and unique portal request tokens.
-// @effect-diagnostics globalTimers:off -- Bounded D-Bus calls and user-consent requests at the native boundary.
+// oxlint-disable effecttsgo/node-builtin-import -- Stable shortcut IDs and unique portal request tokens.
+// oxlint-disable effecttsgo/global-timers -- Bounded D-Bus calls and user-consent requests at the native boundary.
 import * as NodeCrypto from "node:crypto";
 import {
   DBusError,
@@ -162,9 +162,7 @@ export class PortalCaptureShortcut {
     if (this.managedByHyprland)
       throw new Error("Change the capture binding in your Hyprland config, then save it.");
     if (!this.hasSession || this.version < 2)
-      throw new Error(
-        "Open your desktop's shortcut settings and allow T4's capture shortcut.",
-      );
+      throw new Error("Open your desktop's shortcut settings and allow T4's capture shortcut.");
     await this.call({
       destination: this.owner,
       path: PATH,

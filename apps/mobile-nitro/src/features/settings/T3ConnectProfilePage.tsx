@@ -76,7 +76,7 @@ function useManagedRelayEnvironments() {
   };
 }
 
-const accountSheetOpenAtom = Atom.make(false).pipe(
+export const accountSheetOpenAtom = Atom.make(false).pipe(
   Atom.keepAlive,
   Atom.withLabel("nitro:t3-connect:account-sheet-open"),
 );
@@ -171,9 +171,7 @@ function HostRequestRows() {
               </Text>
               {muted(
                 "reported",
-                m(
-                  msg`Reported: ${{ platform }} ${{ arch }}, ${{ product: "T4" }} ${{ version }}`,
-                ),
+                m(msg`Reported: ${{ platform }} ${{ arch }}, ${{ product: "T4" }} ${{ version }}`),
               )}
               {observed ? muted("observed", m(msg`Seen from ${{ observed }}`)) : null}
               {muted("age", m(msg`Requested ${{ time: relativeTime(request.createdAt, now, m) }}`))}

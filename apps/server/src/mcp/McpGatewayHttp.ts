@@ -211,14 +211,11 @@ const makeHandler = Effect.gen(function* () {
       );
     };
 
-    // A handshake that fails is the provider's startup failure, which its adapter shows with a
-    // Sign in card (asking the gateway); a later call fails mid-turn, where only T3 can ask.
+    // Startup failures live in Settings. Only a failed call mid-turn needs a chat prompt.
     const handshake = body === undefined || isHandshake(body);
     const signInRequired = Effect.sync(() => route.setSignInRequired(true)).pipe(
       Effect.andThen(handshake ? Effect.void : notices.announce(scope.thread.threadId, name)),
-      Effect.as(
-        refuse(401, "mcp_sign_in_required", `Sign in to ${name} in T4, then try again.`),
-      ),
+      Effect.as(refuse(401, "mcp_sign_in_required", `Sign in to ${name} in T4, then try again.`)),
     );
     /**
      * Authorization as of now, checked right before anything goes upstream: the credential still

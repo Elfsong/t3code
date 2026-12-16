@@ -222,10 +222,7 @@ describe("collectChannelSwitchTargets", () => {
       ],
       ["old-desktop", "change the update track on that machine"],
       ["behind-desktop", "update T4 on that machine"],
-      [
-        "no-nightly",
-        "Example Corp manages T4 updates. Only stable releases can be installed.",
-      ],
+      ["no-nightly", "Example Corp manages T4 updates. Only stable releases can be installed."],
     ]);
   });
 });
@@ -276,7 +273,7 @@ describe("runUpdateEverything", () => {
   it("still updates remote machines when the local download fails", async () => {
     const calls: string[] = [];
     const result = await runUpdateEverything({
-      downloadLocal: async () => false,
+      prepareLocal: async () => null,
       updateProviders: async () => {
         calls.push("providers");
       },
@@ -286,7 +283,7 @@ describe("runUpdateEverything", () => {
     });
 
     expect(calls).toEqual(["providers", "servers"]);
-    expect(result.localReady).toBe(false);
+    expect(result.localVersion).toBeNull();
   });
 });
 

@@ -217,23 +217,24 @@ export function make(resourcesPath: string) {
           }),
       ).pipe(Effect.asVoid),
     ),
-    checkForUpdates: Effect.tryPromise({
-      try: async () => {
-        const result = await Electron.net.fetch(
-          `https://api.github.com/repos/${repo}/releases/latest`,
-          {
-            headers: { Accept: "application/vnd.github+json" },
-            cache: "no-store",
-            signal: AbortSignal.timeout(15000),
-          },
-        );
-        if (!result.ok) throw new Error(`GitHub release check failed (HTTP ${result.status}).`);
-        offered = parseRelease(await result.json(), forkBuild.build);
-        events.emit(offered ? "update-available" : "update-not-available", offered);
-      },
-      catch: (cause) =>
-        new Updater.ElectronUpdaterCheckForUpdatesError({ channel: "latest", cause }),
-    }),
+    checkForUpdates: () =>
+      Effect.tryPromise({
+        try: async () => {
+          const result = await Electron.net.fetch(
+            `https://api.github.com/repos/${repo}/releases/latest`,
+            {
+              headers: { Accept: "application/vnd.github+json" },
+              cache: "no-store",
+              signal: AbortSignal.timeout(15000),
+            },
+          );
+          if (!result.ok) throw new Error(`GitHub release check failed (HTTP ${result.status}).`);
+          offered = parseRelease(await result.json(), forkBuild.build);
+          events.emit(offered ? "update-available" : "update-not-available", offered);
+        },
+        catch: (cause) =>
+          new Updater.ElectronUpdaterCheckForUpdatesError({ channel: "latest", cause }),
+      }),
     downloadUpdate: Effect.tryPromise({
       try: async () => {
         const offer = offered;
@@ -257,6 +258,8 @@ export function make(resourcesPath: string) {
       catch: (cause) =>
         new Updater.ElectronUpdaterDownloadUpdateError({ channel: "latest", cause }),
     }),
+    // The staged app is installed by replacing the bundle, so there is no Squirrel step to prepare.
+    prepareInstall: Effect.void,
     quitAndInstall: Effect.fn("T4MacUpdater.quitAndInstall")((options) =>
       Effect.tryPromise({
         try: async () => {
