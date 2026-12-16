@@ -137,7 +137,8 @@ export function useTimelineRewind(input: TimelineRewindInput) {
       );
       return;
     }
-    if (restoreFiles === undefined) {
+    // Outside its own worktree a thread can only rewind the chat, so there is nothing to ask.
+    if (restoreFiles === undefined && activeThread.worktreePath !== null) {
       openRevertConfirm(routeThreadKey, { turnCount, messageId });
       return;
     }
@@ -152,7 +153,7 @@ export function useTimelineRewind(input: TimelineRewindInput) {
       routeThreadRef,
       threadId: activeThread.id,
       turnCount,
-      restoreFiles,
+      restoreFiles: restoreFiles ?? false,
       // Keep the live checkpoint identity when command context refetches a bounded window.
       checkpoint: findRevertCheckpoint(serverProjection, turnCount),
       draftTarget: composerDraftTarget,
