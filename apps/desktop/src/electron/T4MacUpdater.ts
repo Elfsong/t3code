@@ -140,7 +140,8 @@ async function stageInstaller(dmg: string, directory: string, version: string, i
     "--verify",
     "--deep",
     "--strict",
-    ...(/^cdhash /.test(requirement) ? [] : ["-R", requirement]),
+    // codesign reads a bare -R argument as a file path; "=" marks it as requirement text.
+    ...(/^cdhash /.test(requirement) ? [] : ["-R", `=${requirement}`]),
     staged,
   ]);
   return staged;
@@ -165,6 +166,22 @@ export async function replaceApp(installed: string, staged: string, restart: () 
 
 export function make(resourcesPath: string) {
   const installed = NodePath.resolve(resourcesPath, "../..");
+  // Quitting to install can cut a cleanup short, so earlier runs leave half-deleted update
+  // folders beside the app. This one is running, so none of them is needed for a rollback.
+  void NodeFSP.readdir(NodePath.dirname(installed))
+    .then((names) =>
+      Promise.all(
+        names
+          .filter((name) => name.startsWith(".t4-update-"))
+          .map((name) =>
+            NodeFSP.rm(NodePath.join(NodePath.dirname(installed), name), {
+              recursive: true,
+              force: true,
+            }).catch(() => undefined),
+          ),
+      ),
+    )
+    .catch(() => undefined);
   const events = new NodeEvents.EventEmitter();
   let offered: Offer | null = null;
   let ready: string | undefined;
