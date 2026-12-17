@@ -18,8 +18,10 @@ const EXCLUDE = [
   /^fork\//,
   /\/ForkNotice\.ts$/,
   /\/ForkCatalogImport\.ts$/,
-  // Speech vocabulary fixture: its spoken input spells the upstream name out phonetically.
+  // Fixtures whose input spells the upstream name its own way: spoken, spaced out, or as "t3code".
   /^apps\/server\/src\/speech\/SpeechService\.test\.ts$/,
+  /^packages\/shared\/src\/speech\.test\.ts$/,
+  /^packages\/shared\/src\/paletteSearch\.test\.ts$/,
   /^TRADEMARK\.md$/,
   /^LICENSE$/,
   /^README\.md$/,
@@ -171,6 +173,10 @@ const TARGETED = {
   ],
   "apps/desktop/src/app/DesktopUserData.test.ts": [
     ['path.join(directory, "t3code-v2")', 'path.join(directory, "t4")'],
+  ],
+  // The renamed client label as the request body carries it.
+  "packages/client-runtime/src/authorization/remote.test.ts": [
+    ["client_label=T3+Code+Mobile", "client_label=T4+Mobile"],
   ],
 };
 
