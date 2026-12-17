@@ -53,13 +53,6 @@
     ["organization"],
     " no permite comandos de diseño de worktrees de proyectos."
   ],
-  "7aa1a3758f0cd0bf": [
-    "Prepara el contexto mientras el agente trabaja con ",
-    ["providers"],
-    ". En ",
-    ["openCode"],
-    ", los cambios se aplican la próxima vez que T4 inicia el servidor. En pruebas con Codex, las pausas pasaron de 7–8 segundos a unos 20 ms. Codex necesita compactación remota v2 y aplica los cambios en el siguiente turno."
-  ],
   "5d32a2f2dc3fa825": "Usar valor predeterminado",
   "9166fb07e13f1ba7": "Cuando vuelvas",
   "6df173423afc9e8e": "Antes de que caduque la caché (beta)",
@@ -214,12 +207,6 @@
   "883d489d2c10e9c0": ["Aceptado para ", ["machine"]],
   "9438f05ee269d191": "Rechazado",
   "d507ee6caf81d7fd": "Cerrado",
-  "1abff94df97c930f": "macOS puede incluir los agentes locales y sus herramientas en el consumo de memoria de T4.",
-  "dcf53c89cbf10176": [
-    "Los agentes locales y sus herramientas usan unos ",
-    ["usage"],
-    ". macOS puede incluirlos en el consumo de memoria de T4."
-  ],
   "cd1f04ec5213bc69": ["cerró esta issue como ", ["reason"]],
   "37e7b53aa3d58048": "cerró esta issue",
   "1dde5015333c008e": "reabrió esta issue",
@@ -2697,7 +2684,16 @@
   "fa8574804caba656": ["Durmiendo en ", ["step"]],
   "2f83677044ff3a39": ["En cola para ", ["pool"]],
   "9857884318f5d36c": ["Ejecuta ", ["run"]],
-  "b587ba15d20394a8": [["count"], " ejecuciones en curso"],
+  "9be4e622660e62f6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " ejecución en curso"],
+        "other": [["count"], " ejecuciones en curso"]
+      }
+    ]
+  ],
   "6826ad7049c1da32": "Esperando",
   "3f4c4394275ba960": ["Esperando a ", ["step"]],
   "96e261ec462ae465": "Finalizada",
@@ -3436,7 +3432,6 @@
     "."
   ],
   "bea831d808c58a30": "Falló la actualización del servidor:",
-  "a06a4bf11a1d6fe5": "Herramientas de T4",
   "4794fd5ae2302a97": ["Siempre permitidas: ", ["count"]],
   "7d58eea9b7b3617b": "No se pudieron sincronizar los datos del entorno.",
   "1f18ce565b54190e": [
@@ -3875,11 +3870,19 @@
   "9993eae2878cea04": "Compactando el contexto",
   "652d49a870f94e28": ["Contexto compactado de ", ["before"], " → ", ["after"], " tokens"],
   "16c02d4e869171fd": "Contexto compactado",
+  "5ef0f0c490befdec": ["Rechazado · ", ["label"]],
+  "dd7a0e610bf902ea": ["Detenido · ", ["label"]],
+  "9853fc48123a72bc": ["Error · ", ["label"]],
   "72161971be7a78f6": "Ejecutando comando",
   "0ab0a23e9ef2d537": "Comando fallido",
   "f1a5c9265c6696b0": "Comando rechazado",
   "0e2fac3a29f00795": "Comando detenido",
   "88a050751d858e0e": "Comando ejecutado",
+  "07376fb60aafbb40": ["Rechazado · ", ["path"]],
+  "fab434b13ad60559": ["Detenido · ", ["path"]],
+  "ab679a5ba95bf9b2": ["No se pudo crear ", ["label"]],
+  "ff98175d9ea0ed3b": ["No se pudo editar ", ["label"]],
+  "2c35be7a859941f0": ["Creando ", ["label"]],
   "c86bded629290a45": [
     [
       "count",
@@ -3962,7 +3965,6 @@
     ]
   ],
   "55be5bf2ac6ed38e": [["first"], " y ", ["second"]],
-  "b3b574a4fc90cc14": [["items"], " y ", ["last"]],
   "645318050ff9cf71": "Razonamiento",
   "fa44b4c161a9e427": ["Razonamiento (×", ["count"], ")"],
   "db156f54150910d9": [
@@ -8362,6 +8364,8 @@
   "455a49ba1fb24aef": "Nueva terminal",
   "cbbd08753f9cc234": ["Cerrar terminal (", ["shortcut"], ")"],
   "c058cbab7f260701": "Cerrar terminal",
+  "f438fadd0a448d3c": ["Ocultar terminal (", ["shortcut"], ")"],
+  "e78f574e0e98f656": "Ocultar terminal",
   "9b1326a11cfe3308": "Aún no hay sesiones de terminal en este hilo.",
   "f49a87f1d9610d58": "Se ejecuta cuando empieza un hilo en un worktree y cuando se restaura su carpeta",
   "98afc858aabb8604": "Se ejecuta cuando se elimina el worktree de un hilo",
@@ -9312,7 +9316,8 @@
   "d3287679a6193a80": "En ejecución",
   "2188eee8f81b0f51": "Abrir subagente",
   "b90e87f4b7125237": "Detalles",
-  "16dc67f5429d8bae": "Trabajo en segundo plano",
+  "d95c0ec500affcbd": "Ocultar",
+  "a3a757da09429992": "Trabajo en segundo plano",
   "cd4d7b3556bc9fdf": "La imagen pegada aún no ha terminado de copiarse. Vuelve a pegarla en un momento.",
   "3a630343c380cc91": "La salida de la terminal no se puede añadir a la respuesta de una pregunta.",
   "f18898795b277134": "Responde o descarta primero la pregunta y luego añádelo al chat.",
@@ -9952,10 +9957,8 @@
   "247271111f0b1553": ["Iniciar sesión en ", ["server"]],
   "44217ed844aab32e": ["No volver a pedir iniciar sesión en ", ["server"]],
   "7833bb766b06f6d4": "No volver a preguntar",
-  "4ffaf0dfcfbdd5cb": ["Desactivar ", ["server"], " para los agentes en T4"],
   "34866ffe6c166212": "Desactivar",
   "f43fa890850a3e27": "Desactivado",
-  "220b74ff0dbfc62b": ["Volver a activar ", ["server"], " para los agentes en T4"],
   "6e033e6754f40bdd": "Activar",
   "03266c0790a8be16": ["Sesión iniciada en ", ["server"]],
   "40444c5493b45927": "El agente necesita este inicio de sesión para usar el servidor. Lo terminarás en tu navegador.",
@@ -10036,9 +10039,6 @@
     " tokens"
   ],
   "5e304d3afa0b58f1": "Cortado por una redirección",
-  "4e3942af3dfcf2dc": "Sincronizar el minimapa con el audio del sistema",
-  "73b77a70fe8f8de2": "Cuando el minimapa esté visible, seguirá automáticamente todo el audio del dispositivo, incluidas llamadas y alertas. Para empezar se requiere acceso a la pantalla. El vídeo se detiene de inmediato. El audio permanece en el dispositivo y nunca se guarda.",
-  "823d3d690f50920d": "No se pudo iniciar la sincronización con el audio del sistema. Comprueba los permisos de acceso a la pantalla y al audio del sistema.",
   "a060187e70ab99ff": "Modelo nuevo",
   "9c02cb24883723b8": "Nuevo",
   "6be60e9733a1cef6": "Quitar de favoritos",
@@ -11236,6 +11236,8 @@
   "8adb8d5bf0dd8021": "Carga del equipo",
   "65ffeb57c792abf4": "Linaje y chats laterales",
   "be81ceabbb653b72": ["Editando ", ["label"]],
+  "0f8f5455c3cd666f": ["Se creó ", ["label"]],
+  "e33b2780c2056117": ["Se editó ", ["label"]],
   "42f51f3ddf0d05fa": ["Buscando ", ["label"], " en la web"],
   "d5e49858274cf431": ["Buscando ", ["label"]],
   "d68b45e475008816": [["text"], " Más en el hilo."],
@@ -12232,6 +12234,7 @@
   "56d3f4a265db57b9": "Actualizando…",
   "17b6d4a362afabc4": "Actualizar archivos",
   "3e7ac644de5ef747": "Buscar archivos",
+  "fa7de5b27d4622aa": "Abrir en una pestaña nueva",
   "c505637f45050dc1": "Abrir vista previa",
   "9b06e8601b5b3727": "Copiar mención",
   "b0e67819483ba238": "No se pudo copiar la mención",
@@ -16003,14 +16006,6 @@
   "e1fcc4b74faaae02": "Quitar atajo…",
   "efa55bbb1d3aa45e": "Revisar cambios",
   "3e02b74615e20d82": "Configuración manual",
-  "719567ce2e713f46": [
-    "Desactiva la captura en T4 para detenerla. Quita el atajo de ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " para liberar las teclas."
-  ],
   "4bf700ad94c0c486": "Ya he añadido el atajo",
   "cfbbe439fd61d6dd": "Cuenta de ChatGPT que conectar",
   "b0f535667fb1e651": "Volver a conectar ChatGPT",
@@ -17199,6 +17194,8 @@
   "7e162f5e585f704e": "Hilo: detener",
   "fc6b079f314157b8": "Hilo: anterior",
   "1c49865d3474a6fc": "Hilo: siguiente",
+  "b81f5fc9003057ee": "Hilo: turno anterior",
+  "173fd40dfa216f55": "Hilo: turno siguiente",
   "30d79ff11cedf981": "Hilo: Alternar entre leído y no leído",
   "f3d8f81de0f3f663": "Hilo: resolver",
   "81af34b9e2bb4ed7": "Hilo: fijar",
@@ -18033,7 +18030,6 @@
   "e466d65f3252de93": ["No se pudo actualizar ", ["provider"]],
   "f3d22b20bb1626fd": "No se pudo iniciar el comando de actualización del proveedor.",
   "bf8dc75bfb03ff52": "No se pudo actualizar la instancia del proveedor",
-  "de22d6b33d269a53": "Este ajuste ya no existe en la versión de T4 que ejecuta este entorno.",
   "169deb753849aaea": ["¿Quitar la instancia del proveedor ", ["provider"], "?"],
   "c7cbf68c5346e288": "No se pudo eliminar la instancia del proveedor",
   "e2b388715f77b641": "Proveedor eliminado, pero quedan archivos gestionados",
@@ -19592,7 +19588,6 @@
   "2cc1ee6977e4b43a": "Aprueba la app en GitHub para terminar de iniciar sesión.",
   "7979a498bb621ce5": "Un límite de solicitudes de la API de GitHub mucho mayor que con un token personal o gh login.",
   "f3884f4e29e50718": "Iniciar sesión con GitHub",
-  "26875fb0dac39d5e": "Te damos la bienvenida a T4",
   "f932a5c20cca3fa7": "Inicia sesión abajo para disfrutar de la mejor experiencia",
   "4ce0ed431793c08c": "Iniciar sesión con Google",
   "ac1c9d60f51adb0b": "Iniciar sesión con correo electrónico",
@@ -20385,8 +20380,6 @@
   ],
   "7acaee18e3a7470e": [["provider"], " requiere iniciar sesión"],
   "30a9a76e5bc07697": ["No se pudo iniciar en ", ["provider"]],
-  "8cb721f005593075": ["Quitar ", ["server"], " de T4"],
-  "c7a99a7f9ab42860": "Los agentes de T4 dejarán de cargar este servidor. Se conserva la configuración original. Puedes volver a activarlo en «Encontrados en tus agentes».",
   "ed16b7112186fcee": "Encontrados en tus agentes",
   "ac0e43322ffe0fa7": "Mostrar servidores de",
   "62f675cebd956a18": "Desactivado",
@@ -20417,7 +20410,6 @@
   "09699211838572a5": "Requiere inicio de sesión",
   "4cfc9c05b5b568d7": "Otros servidores",
   "ce3e67b64d87bb9c": "Cerrando sesión…",
-  "7d01fb38b3c704f4": "T4 cierra la sesión a menos que otra configuración la use.",
   "7d15dc75ec276b91": "Leyendo las configuraciones de tus agentes…",
   "14f96c8b70800339": "No se pudieron leer las configuraciones de tus agentes",
   "afa0931235ed3081": "No se encontraron servidores MCP",
@@ -21800,7 +21792,6 @@
     }
   ],
   "8bd6f07136317c8f": "Ningún proveedor de los entornos seleccionados informa de límites de suscripción.",
-  "7cf3539c43eaa14a": "T4 no puede mostrar los límites de las conexiones de ChatGPT. Consulta tu uso en ChatGPT o usa un inicio de sesión con suscripción de Codex CLI para ver los límites aquí.",
   "d57eef71f53204b9": "Coste",
   "794c799ae95f95cd": "Sin precio",
   "f22f04439026c7a9": "Tokens",
@@ -22660,23 +22651,6 @@
   "8b883c038d6b98a6": "No se pudo rechazar el equipo",
   "d87189f4efe88d9a": "Inténtalo de nuevo en un momento.",
   "cd54512f1e4f9f95": "Equipos que esperan unirse",
-  "d30cc8dc9fe31f99": [
-    "Informado: ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    ", T4 ",
-    {
-      "i": 3,
-      "v": "v"
-    }
-  ],
   "e68641b96cc3941d": [
     "Visto desde ",
     {
@@ -23078,8 +23052,6 @@
   "36f90da0385c22bf": ["Conectando con ", ["target"], "…"],
   "a225a064cdcfc41a": [["target"], " aún no ha aprobado este dispositivo."],
   "9a0dec0467a9d35e": ["No se pudo conectar con ", ["target"], "."],
-  "7cbae872f1b5344a": [["target"], " no está en línea en T4."],
-  "322ce74aa279e21b": "Inicia T4 allí y vuelve a conectar para vincular sin un código de emparejamiento.",
   "fa895ba7c209a3e5": [
     "Tu sesión en ",
     {
@@ -23143,7 +23115,6 @@
   "50423d47fe8e463f": "Esta copia no puede instalar actualizaciones. Ejecuta la AppImage directamente o instala el paquete .deb en Ubuntu o Debian.",
   "c38ec1ad5100c82e": "Se requiere una actualización manual",
   "bfd4ecb7c3b3287e": "Abrir descargas",
-  "738bf05c9c66fedb": ["Actualiza T4 a la versión ", ["version"], " manualmente en este equipo."],
   "280f5129804c69ed": [["label"], " (opcional)"],
   "025dcc42eb22e58a": "Abrir los hilos en tu último mensaje",
   "3b2d9ef9d4799c03": "Abrir hilos",
@@ -23296,7 +23267,6 @@
     ]
   ],
   "c9dfe145a351c5d0": "Widget de la pantalla de inicio",
-  "6460abd99db90e39": "Los widgets de la pantalla de inicio no son compatibles con esta plataforma. La próxima versión de la app de T4 para teléfonos podrá añadir este widget.",
   "a0a40e4f3b7652dd": ["Entradas del ", ["label"]],
   "6bfbb7478e35f0f6": "diccionario",
   "08af79b31299d04c": [
@@ -23316,6 +23286,60 @@
       ]
     }
   ],
+  "1d39176684bf17b3": "No se pudieron insertar las instrucciones de la habilidad. Elige un archivo de habilidad local completo y legible.",
+  "215ec8bfe5df602c": "Aún se están insertando las instrucciones de la habilidad en este mensaje.",
+  "3f03e263cdc77407": "Vuelve a enviar cuando aparezcan en el borrador.",
+  "7aa1a3758f0cd0bf": [
+    "Prepara el contexto mientras el agente trabaja con ",
+    ["providers"],
+    ". En ",
+    ["openCode"],
+    ", los cambios se aplican la próxima vez que T4 inicia el servidor. En pruebas con Codex, las pausas pasaron de 7–8 segundos a unos 20 ms. Codex necesita compactación remota v2 y aplica los cambios en el siguiente turno."
+  ],
+  "1abff94df97c930f": "macOS puede incluir los agentes locales y sus herramientas en el consumo de memoria de T4.",
+  "dcf53c89cbf10176": [
+    "Los agentes locales y sus herramientas usan unos ",
+    ["usage"],
+    ". macOS puede incluirlos en el consumo de memoria de T4."
+  ],
+  "a06a4bf11a1d6fe5": "Herramientas de T4",
+  "4ffaf0dfcfbdd5cb": ["Desactivar ", ["server"], " para los agentes en T4"],
+  "220b74ff0dbfc62b": ["Volver a activar ", ["server"], " para los agentes en T4"],
+  "719567ce2e713f46": [
+    "Desactiva la captura en T4 para detenerla. Quita el atajo de ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " para liberar las teclas."
+  ],
+  "de22d6b33d269a53": "Este ajuste ya no existe en la versión de T4 que ejecuta este entorno.",
+  "26875fb0dac39d5e": "Te damos la bienvenida a T4",
+  "8cb721f005593075": ["Quitar ", ["server"], " de T4"],
+  "c7a99a7f9ab42860": "Los agentes de T4 dejarán de cargar este servidor. Se conserva la configuración original. Puedes volver a activarlo en «Encontrados en tus agentes».",
+  "7d01fb38b3c704f4": "T4 cierra la sesión a menos que otra configuración la use.",
+  "7cf3539c43eaa14a": "T4 no puede mostrar los límites de las conexiones de ChatGPT. Consulta tu uso en ChatGPT o usa un inicio de sesión con suscripción de Codex CLI para ver los límites aquí.",
+  "d30cc8dc9fe31f99": [
+    "Informado: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    ", T4 ",
+    {
+      "i": 3,
+      "v": "v"
+    }
+  ],
+  "7cbae872f1b5344a": [["target"], " no está en línea en T4."],
+  "322ce74aa279e21b": "Inicia T4 allí y vuelve a conectar para vincular sin un código de emparejamiento.",
+  "738bf05c9c66fedb": ["Actualiza T4 a la versión ", ["version"], " manualmente en este equipo."],
+  "6460abd99db90e39": "Los widgets de la pantalla de inicio no son compatibles con esta plataforma. La próxima versión de la app de T4 para teléfonos podrá añadir este widget.",
   "0ccb420862147950": [["organization"], " gestiona las actualizaciones de T4."],
   "4c6a26b43dd52338": [
     ["organization"],

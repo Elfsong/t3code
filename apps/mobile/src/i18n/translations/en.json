@@ -189,7 +189,6 @@
   "f5d52ecc6e4e824d": ["Sign in to ", ["product"], " to see agents"],
   "48e19f09d546191b": ["Couldn't reach ", ["product"]],
   "46031a631d8ffd36": "Loading agents…",
-  "ee35c8b2ccde02fc": "Ask an agent in T4 to make a widget",
   "715f10c75e69c6df": "Account",
   "018f9e5edf0f7b0a": ["Open ", ["app"], " to refresh"],
   "b41df0905d0e909e": "No session limit reported",
@@ -763,7 +762,6 @@
   "a8fc51f0b2663813": "Snoozed thread",
   "01d4c303ea0528cd": "Unpinned thread",
   "c9d86f68f5e2e61f": "Undo",
-  "095201b9a243dfd5": "That took too long, so T4 didn't do it. Try again.",
   "dd633616606eb095": "Search labels",
   "fc859072a76ba3d6": "Search people",
   "07c70cd83e3aa30c": "Couldn't load labels",
@@ -2354,7 +2352,6 @@
   "8a8ff278f0e01f14": "Refresh cloud environments",
   "27c4ea0622dd8d08": "No environments connected yet.",
   "20fb17df3ae85930": "Tap + to add one.",
-  "fd132e5d561cd63c": "Ask an agent for a widget, such as “a widget with my open PRs”. Then add the T4 widget to your Home Screen and pick it.",
   "30744965b7824336": "Off",
   "a0027242afc82925": "Agents send no feedback to the T3 team.",
   "67b629d0f2dcabdb": "When I ask",
@@ -3630,8 +3627,6 @@
   "82da957e7e4f0b27": "Could not stop workflow",
   "00dc6c25d399e444": "Could not stop agent",
   "c0ba1ec68e4e3faf": "Command",
-  "56a4f42d7088ad75": "Monitor",
-  "51501c6c2d5a471e": "Background task",
   "d5fc26bc0e251a53": "Nothing running in the background.",
   "52dc93a40982a2a0": "Could not update thread",
   "2ac326714c36ea39": "Stop",
@@ -4419,13 +4414,6 @@
     ["organization"],
     "'s policy does not allow project worktree layout commands."
   ],
-  "7aa1a3758f0cd0bf": [
-    "Prepare context while the agent works with ",
-    ["providers"],
-    ". For ",
-    ["openCode"],
-    ", changes apply the next time T4 starts the server. In Codex tests, pauses fell from 7–8 seconds to about 20 ms. Codex requires remote compaction v2 and applies changes on the next turn."
-  ],
   "5d32a2f2dc3fa825": "Use default",
   "9166fb07e13f1ba7": "When you return",
   "6df173423afc9e8e": "Before the cache expires (beta)",
@@ -4578,12 +4566,6 @@
   "883d489d2c10e9c0": ["Accepted for ", ["machine"]],
   "9438f05ee269d191": "Declined",
   "d507ee6caf81d7fd": "Closed",
-  "1abff94df97c930f": "macOS can include local agents and their tools in T4’s memory total.",
-  "dcf53c89cbf10176": [
-    "Local agents and their tools use about ",
-    ["usage"],
-    ". macOS can include this in T4’s memory total."
-  ],
   "cd1f04ec5213bc69": ["closed this as ", ["reason"]],
   "37e7b53aa3d58048": "closed this",
   "1dde5015333c008e": "reopened this",
@@ -7019,7 +7001,16 @@
   "fa8574804caba656": ["Sleeping at ", ["step"]],
   "2f83677044ff3a39": ["Queued for ", ["pool"]],
   "9857884318f5d36c": ["Runs ", ["run"]],
-  "b587ba15d20394a8": [["count"], " runs under way"],
+  "9be4e622660e62f6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " run under way"],
+        "other": [["count"], " runs under way"]
+      }
+    ]
+  ],
   "6826ad7049c1da32": "Waiting",
   "3f4c4394275ba960": ["Waiting for ", ["step"]],
   "96e261ec462ae465": "Finished",
@@ -7714,7 +7705,6 @@
     "."
   ],
   "bea831d808c58a30": "Server update failed:",
-  "a06a4bf11a1d6fe5": "T4 tools",
   "4794fd5ae2302a97": [["count"], " always allowed"],
   "7d58eea9b7b3617b": "Could not synchronize environment data.",
   "1f18ce565b54190e": [
@@ -8113,11 +8103,22 @@
   "e6f8df86f9a695b1": "Context compaction stopped",
   "652d49a870f94e28": ["Context compacted ", ["before"], " → ", ["after"], " tokens"],
   "16c02d4e869171fd": "Context compacted",
+  "5ef0f0c490befdec": ["Declined · ", ["label"]],
+  "dd7a0e610bf902ea": ["Stopped · ", ["label"]],
+  "9853fc48123a72bc": ["Failed · ", ["label"]],
   "72161971be7a78f6": "Running command",
   "0ab0a23e9ef2d537": "Failed command",
   "f1a5c9265c6696b0": "Declined command",
   "0e2fac3a29f00795": "Stopped command",
   "88a050751d858e0e": "Ran command",
+  "07376fb60aafbb40": ["Declined · ", ["path"]],
+  "fab434b13ad60559": ["Stopped · ", ["path"]],
+  "ab679a5ba95bf9b2": ["Failed to create ", ["label"]],
+  "ff98175d9ea0ed3b": ["Failed to edit ", ["label"]],
+  "2c35be7a859941f0": ["Creating ", ["label"]],
+  "be81ceabbb653b72": ["Editing ", ["label"]],
+  "0f8f5455c3cd666f": ["Created ", ["label"]],
+  "e33b2780c2056117": ["Edited ", ["label"]],
   "c86bded629290a45": [
     [
       "count",
@@ -8200,7 +8201,6 @@
     ]
   ],
   "55be5bf2ac6ed38e": [["first"], " and ", ["second"]],
-  "b3b574a4fc90cc14": [["items"], ", and ", ["last"]],
   "645318050ff9cf71": "Thought",
   "fa44b4c161a9e427": ["Thought (×", ["count"], ")"],
   "db156f54150910d9": [
@@ -12257,7 +12257,6 @@
     " app"
   ],
   "22061afc7cad5f74": "Address of the page your browser opened",
-  "4ffaf0dfcfbdd5cb": ["Turn off ", ["server"], " for agents in T4"],
   "8aecbd38f1facf71": "Approve access in your browser. It then opens a page that may not load: copy that page's address and paste it here.",
   "4740c38b2edd194d": "Read only. These subagents cannot take messages.",
   "5a0125dd9241cdec": "Loading…",
@@ -13836,8 +13835,6 @@
   "36f90da0385c22bf": ["Connecting to ", ["target"], "…"],
   "a225a064cdcfc41a": [["target"], " has not approved this device yet."],
   "9a0dec0467a9d35e": ["Could not connect to ", ["target"], "."],
-  "7cbae872f1b5344a": [["target"], " is not online in T4."],
-  "322ce74aa279e21b": "Start T4 there, then reconnect to link without a pairing code.",
   "652e3e4292197762": "Only when a thread needs you",
   "c484a6192b725afd": "Approvals, questions and failures. Finished turns stay quiet.",
   "733b1f24386eec96": "Couldn't update notifications",
@@ -14033,7 +14030,6 @@
   "25bccb6a4e3571f5": "That thread didn't load. Check that its environment is connected.",
   "159da61a487ae4d0": ["Sent to ", ["title"], "."],
   "200b4b8a0e780bff": "That project didn't load. Check that its environment is connected.",
-  "6a06ab49175b9f3f": "T4 couldn't read the project's branches. Try again.",
   "bde35a67a94a3e42": [
     "Saved a chat in ",
     ["project"],
@@ -14041,13 +14037,37 @@
   ],
   "6310de4b0aa9e385": ["Started a chat in ", ["project"], "."],
   "af14d98ea14638ce": ["Started ", ["title"], "."],
-  "5f76b9b60011b2c8": "T4 couldn't do that.",
   "f4b11cba3f95acdb": "Home Screen widget",
   "3de27c47288a73e8": "Loading widget…",
   "79660b93d914e497": "This widget was deleted.",
   "c9dfe145a351c5d0": "Home Screen widget",
   "2c8c9a369371dbc7": "Home Screen widgets aren't supported in this app.",
   "6759f4c70136add9": "Add to Home Screen",
+  "4db0f99622091c2c": "This widget couldn't load. Check that its environment is connected.",
+  "1d39176684bf17b3": "Couldn't insert skill instructions. Choose a complete, readable local skill file.",
+  "184a922d82984a2b": "These skill instructions would make the message too long to send. Shorten the draft or choose a shorter skill.",
+  "ee35c8b2ccde02fc": "Ask an agent in T4 to make a widget",
+  "095201b9a243dfd5": "That took too long, so T4 didn't do it. Try again.",
+  "fd132e5d561cd63c": "Ask an agent for a widget, such as “a widget with my open PRs”. Then add the T4 widget to your Home Screen and pick it.",
+  "7aa1a3758f0cd0bf": [
+    "Prepare context while the agent works with ",
+    ["providers"],
+    ". For ",
+    ["openCode"],
+    ", changes apply the next time T4 starts the server. In Codex tests, pauses fell from 7–8 seconds to about 20 ms. Codex requires remote compaction v2 and applies changes on the next turn."
+  ],
+  "1abff94df97c930f": "macOS can include local agents and their tools in T4’s memory total.",
+  "dcf53c89cbf10176": [
+    "Local agents and their tools use about ",
+    ["usage"],
+    ". macOS can include this in T4’s memory total."
+  ],
+  "a06a4bf11a1d6fe5": "T4 tools",
+  "4ffaf0dfcfbdd5cb": ["Turn off ", ["server"], " for agents in T4"],
+  "7cbae872f1b5344a": [["target"], " is not online in T4."],
+  "322ce74aa279e21b": "Start T4 there, then reconnect to link without a pairing code.",
+  "6a06ab49175b9f3f": "T4 couldn't read the project's branches. Try again.",
+  "5f76b9b60011b2c8": "T4 couldn't do that.",
   "38ebbda6a709b2a7": [
     "Touch and hold an empty spot on your Home Screen, tap Widgets, and add Custom Widget from T4. Then choose “",
     ["title"],
@@ -14058,7 +14078,6 @@
     ["title"],
     "”."
   ],
-  "4db0f99622091c2c": "This widget couldn't load. Check that its environment is connected.",
   "066076b84bb84247": "Allow T4 to add photos in Settings.",
   "4b382c3c5fca62e3": ["Update T4 on ", ["environment"]],
   "b01e50ac203d090a": [

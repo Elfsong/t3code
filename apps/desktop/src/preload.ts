@@ -57,9 +57,6 @@ const clientDeviceName = (() => {
     return "";
   }
 })();
-ipcRenderer.on(IpcChannels.MUSIC_PLAYBACK_CHANNEL, (_, playing: boolean) => {
-  document.documentElement?.toggleAttribute("data-music-playing", playing);
-});
 
 if (clientPlatform === "darwin") {
   // Native buttons ignore Chromium zoom; reserve native points even after reload.
