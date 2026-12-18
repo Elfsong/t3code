@@ -625,6 +625,8 @@ export interface UpdateCapsuleView {
   readonly label: string;
   readonly slow?: { readonly status: string; readonly elapsed: string };
   readonly action: "later" | "retry" | "dismiss" | null;
+  /** A provider update has no time limit, so a slow one must not hold the run open for good. */
+  readonly stoppable?: true;
 }
 
 const isActive = (status: UpdateRunMachineStatus) => status !== "done" && status !== "failed";
@@ -658,6 +660,7 @@ export function describeUpdateCapsule(
         elapsed: formatUpdateElapsed(now - slowest.machine.startedAt, resolve),
       },
       action: null,
+      ...(run.phase === "providers" ? { stoppable: true as const } : {}),
     };
   }
   const done = machines.filter(({ status }) => status === "done").length;

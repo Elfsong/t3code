@@ -37,6 +37,7 @@ import {
 } from "./updateEverything.logic";
 import {
   clearSavedUpdateEverythingResult,
+  followUpdateEverythingRun,
   saveUpdateEverythingResult,
   setUpdateEverythingRun,
   settleUpdateRunMachine,
@@ -192,6 +193,7 @@ export function useUpdateEverything(
         });
       }
       const localVersion = installLocal ? localUpdateVersion : null;
+      const stopped = followUpdateEverythingRun();
       setUpdateEverythingRun(() => ({
         ...(channelSwitch ? { trackSwitch: true } : {}),
         localVersion,
@@ -205,7 +207,7 @@ export function useUpdateEverything(
       >();
       const finishedServers: Array<{ label: string; outcome: ServerUpdateOutcome }> = [];
       try {
-        const outcome = await runUpdateEverything({
+        const running = runUpdateEverything({
           prepareLocal: () =>
             downloadLocal ? downloadLocal(reportLocalError) : Promise.resolve(localVersion),
           updateProviders: async () => {
@@ -214,6 +216,8 @@ export function useUpdateEverything(
                 quiet: true,
                 ...(selection ? { selection } : {}),
                 onMachineFinished(environmentId, completed) {
+                  // A stopped run's late results must not land on a run started since.
+                  if (stopped.aborted) return;
                   const batch = completed.map((run) => getProviderUpdateRunOutcome(run, resolve));
                   const failure = machineProviderFailure(batch, resolve);
                   providerResults.set(environmentId, { outcomes: batch, failure });
@@ -231,6 +235,7 @@ export function useUpdateEverything(
                 },
               });
             }
+            if (stopped.aborted) return [];
             const serversStartedAt = Date.now();
             setUpdateEverythingRun(
               (run) =>
@@ -267,6 +272,8 @@ export function useUpdateEverything(
               }
             : {}),
           updateServers: async (staged) => {
+            // The provider updates can end hours after the run was stopped; restart nothing then.
+            if (stopped.aborted) return [];
             const runs = servers.map(async (server) => {
               await staged.get(server.environmentId);
               const serverOutcome = await updateServer(server, { quiet: true });
@@ -291,6 +298,13 @@ export function useUpdateEverything(
             return runs;
           },
         });
+        const outcome = await Promise.race([
+          running,
+          new Promise<null>((resolve) =>
+            stopped.addEventListener("abort", () => resolve(null), { once: true }),
+          ),
+        ]);
+        if (outcome === null) return;
         const result = (finished: ReadonlyArray<{ label: string; outcome: ServerUpdateOutcome }>) =>
           collectUpdateEverythingResult(
             {

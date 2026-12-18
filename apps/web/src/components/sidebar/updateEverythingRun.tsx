@@ -47,6 +47,25 @@ export function setUpdateEverythingRun(
   appAtomRegistry.update(updateEverythingRunAtom, update);
 }
 
+let followedRun: AbortController | null = null;
+
+/** Aborts when the user stops following the run that starts now. */
+export function followUpdateEverythingRun(): AbortSignal {
+  followedRun = new AbortController();
+  return followedRun.signal;
+}
+
+/**
+ * Ends a run whose provider updates may never finish, before any server or this app restarts.
+ * The updates already asked for go on with their servers, which no client can cancel.
+ */
+export function stopFollowingUpdateEverythingRun(): void {
+  if (appAtomRegistry.get(updateEverythingRunAtom)?.phase !== "providers") return;
+  followedRun?.abort();
+  followedRun = null;
+  setUpdateEverythingRun(() => null);
+}
+
 function updateRunMachines(update: (machine: UpdateRunMachine) => UpdateRunMachine): void {
   setUpdateEverythingRun(
     (run) => run && closeFinishedUpdateRun({ ...run, machines: run.machines.map(update) }),

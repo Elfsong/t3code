@@ -27,6 +27,7 @@ import {
   dismissSettledUpdateRunMachines,
   postponeUpdateRestart,
   retryFailedUpdateRunServers,
+  stopFollowingUpdateEverythingRun,
 } from "./updateEverythingRun";
 
 function useNow(intervalMs: number | null): number {
@@ -266,6 +267,13 @@ export function SidebarUpdateCapsule({
                   <T>Dismiss</T>
                 </Button>
               ) : null}
+            </div>
+          ) : null}
+          {view.stoppable ? (
+            <div className="mt-1 flex justify-end">
+              <Button size="xs" variant="outline" onClick={stopFollowingUpdateEverythingRun}>
+                <T>Dismiss</T>
+              </Button>
             </div>
           ) : null}
         </div>

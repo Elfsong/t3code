@@ -9,6 +9,7 @@ The desktop app and servers running as a T4 background service download updates 
 Click the **Update** button at the bottom of the sidebar (web or desktop) to update outdated providers, behind servers, and the desktop app in one step.
 
 - Hover to preview what will update; click while running to view per-machine progress or retry failures.
+- A Codex update waits until Codex is idle on that machine, however long that takes. The progress view says what an update is waiting for; **Dismiss** there stops following the run without cancelling that update, and nothing else in the run restarts afterwards.
 - Confirmation dialogs show which machines are skipped (offline or manual-only) and how many active threads will pause/resume.
 - Choose **Later** on the desktop restart countdown to restart when ready.
 
