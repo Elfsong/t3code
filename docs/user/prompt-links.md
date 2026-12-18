@@ -29,7 +29,7 @@ https://app.t3.codes/new?pr=owner/name/123&prompt=Fix%20the%20failing%20check
 Opening a link on `app.t3.codes` asks whether to use the desktop/mobile app, the current browser, or the download page (**Remember my choice** skips this next time).
 
 - **No `repo`**: Opens a no-project draft on your last-used machine.
-- **`repo`**: Opens in your most recent project for that repo (or offers **Clone** / **Use without project**).
+- **`repo`**: Opens in your most recent project for that repo (or offers **Clone** / **Use in a temporary thread**).
 - **`provider` / `model`**: Applied if configured; otherwise falls back to your default with a notice.
 - **`pr`**: Opens the thread linked to that PR, or prepares a new worktree draft on the PR branch after you confirm checkout.
 - **Thread prompt link** (`https://app.t3.codes/<environment>/<thread>?prompt=…`): Prefills that thread's composer (asks before overwriting an existing draft).

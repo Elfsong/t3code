@@ -79,7 +79,7 @@ export function MissingWorkspaceWarning({
                   variant="outline"
                   onClick={() => openThreadWorkspaceDialog(thread, "scratch")}
                 >
-                  <T>Continue without project</T>
+                  <T>Continue as temporary thread</T>
                 </Button>
               </>
             ) : null}
@@ -178,7 +178,11 @@ function ThreadWorkspaceDialog({ request }: { readonly request: ThreadWorkspaceD
       >
         <DialogHeader className="shrink-0">
           <DialogTitle>
-            {mode === "scratch" ? <T>Continue without project</T> : <T>Move thread to project</T>}
+            {mode === "scratch" ? (
+              <T>Continue as temporary thread</T>
+            ) : (
+              <T>Move thread to project</T>
+            )}
           </DialogTitle>
           <DialogDescription>
             {mode === "scratch" ? (
@@ -264,7 +268,7 @@ function ThreadWorkspaceDialog({ request }: { readonly request: ThreadWorkspaceD
                   <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-border p-3">
                     <Radio value="scratch" />
                     <span className="text-sm font-medium">
-                      <T>No project</T>
+                      <T>Temporary</T>
                     </span>
                   </label>
                 ) : null}

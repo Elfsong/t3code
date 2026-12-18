@@ -65,8 +65,8 @@ export function SidebarThreadHeader({
     ? gt`New thread (${{ shortcut: newThreadShortcutLabel }})`
     : gt`New thread`;
   const newScratchThreadLabel = newScratchThreadShortcutLabel
-    ? gt`New thread without a project (${{ shortcut: newScratchThreadShortcutLabel }})`
-    : gt`New thread without a project`;
+    ? gt`New temporary thread (${{ shortcut: newScratchThreadShortcutLabel }})`
+    : gt`New temporary thread`;
 
   return (
     <div className="isolate flex items-center gap-1">
@@ -135,7 +135,7 @@ export function SidebarThreadHeader({
         </SidebarHeaderIconButton>
         {onNewScratchThread ? (
           <SidebarHeaderIconButton
-            label={gt`New thread without a project`}
+            label={gt`New temporary thread`}
             tooltip={newScratchThreadLabel}
             onClick={onNewScratchThread}
           >

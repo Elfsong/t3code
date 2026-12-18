@@ -101,7 +101,7 @@ export const ChatHeader = memo(function ChatHeader({
   const iconFallbacks = useProjectIconFallbacks(activeProject, projectGroupingSettings);
   const activeProjectName = activeProject
     ? activeProject.isScratch
-      ? gt`No project`
+      ? gt`Temporary`
       : resolveProjectDisplayTitle(activeProject, projects, projectGroupingSettings)
     : undefined;
   const activeProjectCwd = activeProject?.workspaceRoot ?? null;

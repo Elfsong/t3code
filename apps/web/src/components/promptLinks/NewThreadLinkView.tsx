@@ -388,13 +388,13 @@ export function NewThreadLinkView({ link }: { readonly link: NewThreadLink }) {
       return (
         <LinkPage
           title={gt`You don't have ${{ repository: name }}`}
-          description={gt`Clone it to work on it here, or start without a project.`}
+          description={gt`Clone it to work on it here, or start a temporary thread.`}
         >
           <Button size="sm" onClick={() => void cloneRepository(state.repository)}>
             {gt`Clone ${{ repository: name }}`}
           </Button>
           <Button size="sm" variant="outline" onClick={openWithoutProject}>
-            <T>Use without project</T>
+            <T>Use in a temporary thread</T>
           </Button>
         </LinkPage>
       );
