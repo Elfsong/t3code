@@ -1,11 +1,14 @@
 import { useAtomValue } from "@effect/atom-react";
+import { type EnvironmentId, PROVIDER_DISPLAY_NAMES } from "@t3tools/contracts";
 import { msg, T, useGT, useMessages } from "gt-react";
 import { type ReactNode, useSyncExternalStore } from "react";
 
 import type { MessageResolver } from "~/i18n/messages";
 import { cn } from "~/lib/utils";
 import { environmentIdsKey } from "~/state/environmentAtomList";
+import { useEnvironmentProviders } from "~/state/environments";
 import { environmentUpdateStatesAtom } from "~/state/server";
+import { isProviderUpdateActive } from "../ProviderUpdateLaunchNotification.logic";
 import { useServerUpdate } from "../ServerUpdateAction";
 import { Button } from "../ui/button";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
@@ -74,6 +77,31 @@ function localStatusLabel(
       : resolve(msg`downloading ${{ percent: Math.floor(local.percent) }}%`);
   }
   return resolve(msg("restarts after the servers"));
+}
+
+/**
+ * What the server says each provider still updating on a machine is doing. An update waits, with
+ * no limit, for that provider's running sessions to end; the elapsed time alone reads as a hang.
+ */
+function ProviderUpdateProgress({ environmentId }: { readonly environmentId: EnvironmentId }) {
+  const providers = useEnvironmentProviders().get(environmentId) ?? [];
+  // Instances sharing an installation mirror one update's state, so equal lines collapse.
+  const lines = new Set(
+    providers.filter(isProviderUpdateActive).map((provider) => {
+      const name = PROVIDER_DISPLAY_NAMES[provider.driver] ?? provider.driver;
+      const message = provider.updateState?.message;
+      return message ? `${name}: ${message}` : name;
+    }),
+  );
+  return (
+    <>
+      {Array.from(lines, (line) => (
+        <span key={line} className="break-words text-muted-foreground">
+          {line}
+        </span>
+      ))}
+    </>
+  );
 }
 
 export function SidebarUpdateCapsule({
@@ -222,6 +250,9 @@ export function SidebarUpdateCapsule({
               </div>
               {machine.failure !== null ? (
                 <span className="break-words text-muted-foreground">{machine.failure}</span>
+              ) : null}
+              {status === "providers" ? (
+                <ProviderUpdateProgress environmentId={machine.environmentId} />
               ) : null}
             </div>
           ))}
