@@ -23942,5 +23942,6 @@
   ],
   "beb7070fd4ab7742": "T4 lee esto de cada agente en todo el sistema. Elige qué agentes permitir.",
   "8a27585375984c21": "Consulta a Grok Build el uso de tu cuenta con la clave de API que diste a T4.",
-  "086dfffb88592ea3": "Entorno"
+  "086dfffb88592ea3": "Entorno",
+  "e4f6188ef00fc2db": ["Nuevo hilo sin proyecto (", ["shortcut"], ")"]
 }

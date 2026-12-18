@@ -20936,6 +20936,7 @@
   "fff4e0dabbb7668d": "New thread in group",
   "3054a3b9fe618eeb": ["In group ", ["name"]],
   "689aaab6a2ebc383": ["New thread (", ["shortcut"], ")"],
+  "e4f6188ef00fc2db": ["New thread without a project (", ["shortcut"], ")"],
   "ec7b0cdfbad3781b": "Recent searches",
   "864ca44018ff0359": "Clear search history",
   "fb3e47fd490abb12": "Clear thread search",

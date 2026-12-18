@@ -23779,5 +23779,6 @@
   ],
   "beb7070fd4ab7742": "T4 läser det här från varje agent, i hela systemet. Välj vilka agenter du tillåter.",
   "8a27585375984c21": "Frågar Grok Build om kontots användning med API-nyckeln du gav T4.",
-  "086dfffb88592ea3": "Miljö"
+  "086dfffb88592ea3": "Miljö",
+  "e4f6188ef00fc2db": ["Ny tråd utan projekt (", ["shortcut"], ")"]
 }

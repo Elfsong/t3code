@@ -1,5 +1,5 @@
 import { useGT } from "gt-react";
-import { SearchIcon, SquarePenIcon, XIcon } from "lucide-react";
+import { MessageSquareDashedIcon, SearchIcon, SquarePenIcon, XIcon } from "lucide-react";
 import {
   type ComponentProps,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -22,6 +22,9 @@ export interface SidebarThreadHeaderProps {
   newThreadShortcutLabel: string | null | undefined;
   newThreadInProjectShortcutLabel: string | null | undefined;
   showNewThreadInProjectHint: boolean;
+  /** T4: starts a thread in a fresh scratch folder; null when no machine offers one. */
+  onNewScratchThread: (() => void) | null;
+  newScratchThreadShortcutLabel: string | null | undefined;
   searchInputRef: RefObject<HTMLInputElement | null>;
   searchQuery: string;
   onSearchQueryChange: (value: string) => void;
@@ -41,6 +44,8 @@ export function SidebarThreadHeader({
   newThreadShortcutLabel,
   newThreadInProjectShortcutLabel,
   showNewThreadInProjectHint,
+  onNewScratchThread,
+  newScratchThreadShortcutLabel,
   searchInputRef,
   searchQuery,
   onSearchQueryChange,
@@ -59,6 +64,9 @@ export function SidebarThreadHeader({
   const newThreadLabel = newThreadShortcutLabel
     ? gt`New thread (${{ shortcut: newThreadShortcutLabel }})`
     : gt`New thread`;
+  const newScratchThreadLabel = newScratchThreadShortcutLabel
+    ? gt`New thread without a project (${{ shortcut: newScratchThreadShortcutLabel }})`
+    : gt`New thread without a project`;
 
   return (
     <div className="isolate flex items-center gap-1">
@@ -125,6 +133,15 @@ export function SidebarThreadHeader({
         >
           <SquarePenIcon />
         </SidebarHeaderIconButton>
+        {onNewScratchThread ? (
+          <SidebarHeaderIconButton
+            label={gt`New thread without a project`}
+            tooltip={newScratchThreadLabel}
+            onClick={onNewScratchThread}
+          >
+            <MessageSquareDashedIcon />
+          </SidebarHeaderIconButton>
+        ) : null}
       </div>
     </div>
   );

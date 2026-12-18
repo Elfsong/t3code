@@ -25642,5 +25642,6 @@
   ],
   "beb7070fd4ab7742": "T4 odczytuje te dane z każdego agenta w całym systemie. Wybierz, którym agentom na to pozwolić.",
   "8a27585375984c21": "Pyta Grok Build o użycie Twojego konta przy użyciu klucza API podanego w T4.",
-  "086dfffb88592ea3": "Środowisko"
+  "086dfffb88592ea3": "Środowisko",
+  "e4f6188ef00fc2db": ["Nowy wątek bez projektu (", ["shortcut"], ")"]
 }
