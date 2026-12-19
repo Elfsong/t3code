@@ -19,6 +19,7 @@ import {
 } from "@t3tools/contracts";
 import { extractToolActivityPresentation } from "@t3tools/client-runtime/work-log/tool-presentation";
 import { classifyToolActivity, collectToolFilePaths } from "@t3tools/shared/toolActivity";
+import { assistantMessageDisplayText } from "@t3tools/shared/assistantMessageText";
 import { formatReadToolLabel, formatSearchToolLabel } from "@t3tools/shared/toolActivityCopy";
 import type { HtmlRenderReference } from "@t3tools/shared/htmlRender";
 import { turnItemDetailRevision } from "@t3tools/client-runtime/work-log/item-detail";
@@ -701,7 +702,10 @@ export function deriveTimelineEntriesFromVisibleTurnItems(
       const message: ChatMessage = {
         id: item.messageId,
         role: item.type === "user_message" ? "user" : "assistant",
-        text: item.text,
+        text:
+          item.type === "assistant_message"
+            ? assistantMessageDisplayText(item.text, item.streaming)
+            : item.text,
         ...(item.type === "user_message" && item.context ? { context: item.context } : {}),
         ...((item.attachments?.length ?? 0) > 0
           ? {
@@ -1149,7 +1153,7 @@ function reuseTimelineEntries(
       projectedItem: row,
       message: {
         ...entry.message,
-        text: row.item.text,
+        text: assistantMessageDisplayText(row.item.text, row.item.streaming),
         updatedAt: DateTime.formatIso(row.item.updatedAt),
       },
     };

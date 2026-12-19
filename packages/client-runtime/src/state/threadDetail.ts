@@ -3,6 +3,7 @@ import type {
   OrchestrationV2ThreadProjection,
   ScopedThreadRef,
 } from "@t3tools/contracts";
+import { assistantMessageDisplayText } from "@t3tools/shared/assistantMessageText";
 import * as Option from "effect/Option";
 import { AsyncResult, Atom } from "effect/reactivity";
 import { sameDataIgnoring } from "./sameData.ts";
@@ -208,11 +209,17 @@ const THREAD_STRUCTURE_IGNORED_KEYS: ReadonlySet<string> = new Set([
   "opens",
 ]);
 
-function isBlankText(text: string): boolean {
+function isBlankText(text: string, hideVisualizeFrame = false): boolean {
   for (let index = 0; index < text.length; index += 1) {
     const code = text.charCodeAt(index);
     if (code === 32 || (code >= 9 && code <= 13)) continue;
-    if (code < 128 || !/\s/.test(text[index]!)) return false;
+    if (code < 128 || !/\s/.test(text[index]!)) {
+      return (
+        hideVisualizeFrame &&
+        code === 0xe200 &&
+        isBlankText(assistantMessageDisplayText(text, true))
+      );
+    }
   }
   return true;
 }
@@ -280,7 +287,7 @@ function sameApartFromStreamedAssistantText(
         after.item.type === "assistant_message" &&
         after.item.streaming &&
         // An empty message can be absent from the feed until its first visible text.
-        isBlankText(before.item.text) === isBlankText(after.item.text) &&
+        isBlankText(before.item.text, true) === isBlankText(after.item.text, true) &&
         sameVisibleTurnItemStructure(before, after)),
   );
 }
@@ -303,7 +310,8 @@ function sameApartFromStreamedTurnText(
         after.item.type === before.item.type &&
         after.item.streaming &&
         // An empty item stays absent or non-expandable until its first visible text.
-        isBlankText(before.item.text) === isBlankText(after.item.text) &&
+        isBlankText(before.item.text, before.item.type === "assistant_message") ===
+          isBlankText(after.item.text, after.item.type === "assistant_message") &&
         sameVisibleTurnItemStructure(before, after)),
   );
 }
@@ -803,7 +811,10 @@ export function createEnvironmentThreadDetailAtoms<E>(
           index = rows.findIndex((visibleItem) => visibleItem.item.id === itemId);
         }
         const item = rows[index]?.item;
-        return item?.type === type ? item.text : null;
+        if (item?.type !== type) return null;
+        return item.type === "assistant_message"
+          ? assistantMessageDisplayText(item.text, item.streaming)
+          : item.text;
       }).pipe(Atom.setIdleTTL(0), Atom.withLabel(`${labelPrefix}:${key}`));
     });
 

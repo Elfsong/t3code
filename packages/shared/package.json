@@ -775,6 +775,10 @@
       "types": "./src/assistantInsights.ts",
       "import": "./src/assistantInsights.ts"
     },
+    "./assistantMessageText": {
+      "types": "./src/assistantMessageText.ts",
+      "import": "./src/assistantMessageText.ts"
+    },
     "./hostRequest": {
       "types": "./src/hostRequest.ts",
       "import": "./src/hostRequest.ts"

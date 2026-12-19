@@ -251,8 +251,12 @@ describe("timelineVisibleTurnItemsAtom", () => {
     );
     const details = createEnvironmentThreadDetailAtoms(() => stateAtom);
     const timelineAtom = details.timelineVisibleTurnItemsAtom(ref);
+    const isolatedTimelineAtom = details.isolatedTimelineVisibleTurnItemsAtom(ref);
+    const textAtom = details.assistantMessageTextAtom(ref, assistant.id);
     const registry = AtomRegistry.make();
     registry.mount(timelineAtom);
+    registry.mount(isolatedTimelineAtom);
+    registry.mount(textAtom);
     const push = (text: string) =>
       registry.set(
         stateAtom,
@@ -269,8 +273,22 @@ describe("timelineVisibleTurnItemsAtom", () => {
     push("\u00a0\ufeff");
     expect(registry.get(timelineAtom)).toBe(blank);
 
-    push("\nHi");
-    expect(registry.get(timelineAtom)[0]?.item).toMatchObject({ text: "\nHi" });
+    push("\uE200vis");
+    expect(registry.get(textAtom)).toBe("");
+    expect(registry.get(timelineAtom)).toBe(blank);
+    expect(registry.get(isolatedTimelineAtom)).toBe(blank);
+
+    const frame = '\uE200visualize\uE202{"path":"/tmp/report.html"}\uE201';
+    push(frame);
+    expect(registry.get(textAtom)).toBe("");
+    expect(registry.get(timelineAtom)).toBe(blank);
+    expect(registry.get(isolatedTimelineAtom)).toBe(blank);
+
+    const reply = `${frame}\n\nHi`;
+    push(reply);
+    expect(registry.get(textAtom)).toBe("Hi");
+    expect(registry.get(timelineAtom)[0]?.item).toMatchObject({ text: reply });
+    expect(registry.get(isolatedTimelineAtom)[0]?.item).toMatchObject({ text: reply });
     registry.dispose();
   });
 
