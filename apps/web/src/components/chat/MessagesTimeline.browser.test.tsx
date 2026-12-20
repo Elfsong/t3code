@@ -57,7 +57,6 @@ import { wordsHast } from "~/markdown/wordsHast";
 import { TimelineRowCtx } from "./timelineRowContext";
 import { collectThreadFindRanges } from "./threadFindHighlights";
 import { __setClientSettingsForTests } from "../../hooks/useSettings";
-import { rememberTimelinePosition } from "./timelineScrollAnchoring";
 import { formatComposerContextReference } from "@t3tools/shared/composerContextReferences";
 
 const environmentQuery = vi.hoisted(() => ({
@@ -1474,7 +1473,6 @@ describe("MessagesTimeline citations", () => {
     const follow = useTimelineFollow({
       legendListRef: listRef,
       composerTimelineInset: 0,
-      routeThreadKey,
       activeThreadKey: routeThreadKey,
       isServerThread: false,
       serverProjection: null,
@@ -1498,52 +1496,73 @@ describe("MessagesTimeline citations", () => {
           liveFollowEnabled={follow.timelineLiveFollowEnabled}
           onIsAtEndChange={follow.onIsAtEndChangeStable}
           onViewportAttach={follow.attachTimelineViewport}
+          renderScrollButtons={(prompt) => (
+            <TimelineScrollButtons
+              summary={null}
+              bottom={4}
+              prompt={prompt}
+              showEnd={follow.showScrollToBottom}
+              onScrollToEnd={() => follow.scrollToEnd(true)}
+            />
+          )}
         />
-        {follow.showScrollToBottom ? (
-          <TimelineScrollButtons
-            summary={null}
-            bottom={4}
-            onScrollToEnd={() => follow.scrollToEnd(true)}
-          />
-        ) : null}
       </div>
     );
   }
 
-  it("shows Scroll to end when opening a remembered scrolled-up thread", async () => {
+  it("returns to the end on a thread switch and jumps to the latest prompt on click", async () => {
     setup();
-    const routeThreadKey = `environment-local:thread-remount-${Math.random().toString(36).slice(2)}`;
+    const routeThreadKey = "environment-local:thread-latest-prompt";
     const entries = Array.from({ length: 16 }, (_, index) => [
       message(`Question ${index}`, {}, `remount-user-${index}`),
-      message(`Answer ${index}`, { role: "assistant" }, `remount-assistant-${index}`),
+      message(
+        `Answer ${index}.\n\n`.repeat(22),
+        { role: "assistant" },
+        `remount-assistant-${index}`,
+      ),
     ]).flat();
-    rememberTimelinePosition(
-      routeThreadKey,
-      { rowId: "entry-remount-user-4", offsetWithinRow: 0, scrollOffset: 0, atEnd: false },
-      false,
+    const thread = (
+      <CitationFollowTimeline
+        entries={entries}
+        routeThreadKey={routeThreadKey}
+        citationRequest={null}
+      />
     );
-    await using screen = await renderElement(
+    await using screen = await renderElement(thread);
+    const viewport = screen.container.querySelector<HTMLElement>(".messages-timeline-scroll")!;
+    const atEnd = () => viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop;
+    const prompt = screen.getByRole("button", { name: "Jump to last prompt" });
+    const end = screen.getByRole("button", { name: "Scroll to end" });
+    await expect.element(prompt).toBeVisible();
+    expect(atEnd()).toBeLessThanOrEqual(1);
+    await prompt.click();
+    await expect.element(end).toBeVisible();
+    const question = screen.getByText("Question 15", { exact: true });
+    await vi.waitFor(() => {
+      const offset =
+        question.element().getBoundingClientRect().top - viewport.getBoundingClientRect().top;
+      expect(offset).toBeGreaterThanOrEqual(0);
+      expect(offset).toBeLessThan(80);
+      expect(atEnd()).toBeGreaterThan(1);
+    });
+
+    await screen.rerender(
+      <CitationFollowTimeline
+        entries={[message("Different thread")]}
+        routeThreadKey="environment-local:thread-other-prompt"
+        citationRequest={null}
+      />,
+    );
+    await screen.rerender(
       <CitationFollowTimeline
         entries={entries}
         routeThreadKey={routeThreadKey}
         citationRequest={null}
       />,
     );
-    const viewport = screen.container.querySelector<HTMLElement>(".messages-timeline-scroll")!;
-    await vi.waitFor(() => {
-      const row = screen.container.querySelector('[data-timeline-row-id="entry-remount-user-4"]');
-      expect(row).not.toBeNull();
-      expect(
-        Math.abs(row!.getBoundingClientRect().top - viewport.getBoundingClientRect().top),
-      ).toBeLessThanOrEqual(2);
-      expect(screen.button("Next turn")).not.toBeDisabled();
-    });
-    await expect.element(screen.getByRole("button", { name: "Scroll to end" })).toBeVisible();
-
-    viewport.scrollTop = viewport.scrollHeight;
-    await expect
-      .element(screen.getByRole("button", { name: "Scroll to end" }))
-      .not.toBeInTheDocument();
+    await expect.element(prompt).toBeVisible();
+    expect(atEnd()).toBeLessThanOrEqual(1);
+    await expect.element(end).not.toBeInTheDocument();
   });
 
   it("shows Scroll to end after a text selection drag scrolls the timeline up", async () => {
@@ -2189,39 +2208,44 @@ describe("MessagesTimeline thread find", () => {
       optimisticMessages: [],
     });
     const threadKey = "environment-local:thread-auto-gap-down";
-    const rememberedRowId = timelineEntries[2]!.id;
+    const earlierRowId = timelineEntries[2]!.id;
     const gapRowId = timelineEntries[12]!.id;
-    rememberTimelinePosition(
-      threadKey,
-      { rowId: rememberedRowId, offsetWithinRow: 0, scrollOffset: 0, atEnd: false },
-      false,
-    );
     const onLoadGap = vi.fn(async () => {});
     const onIsAtEndChange = vi.fn();
     const listRef = createRef<LegendListRef | null>();
-    await using screen = await renderElement(
+    const props = baseProps();
+    const timeline = (withGap: boolean) => (
       <div style={{ height: 480, width: 720 }}>
         <MessagesTimeline
-          {...baseProps()}
+          {...props}
           listRef={listRef}
           routeThreadKey={threadKey}
           liveFollowEnabled={false}
           onIsAtEndChange={onIsAtEndChange}
           timelineEntries={timelineEntries}
-          historyControls={{
-            hasMoreHistory: false,
-            loading: false,
-            error: null,
-            onLoadEarlier: () => {},
-            gaps: [{ seamItemId: "gap-scroll-12", ordinal: 112 }],
-            onLoadGap,
-          }}
+          historyControls={
+            withGap
+              ? {
+                  hasMoreHistory: false,
+                  loading: false,
+                  error: null,
+                  onLoadEarlier: () => {},
+                  gaps: [{ seamItemId: "gap-scroll-12", ordinal: 112 }],
+                  onLoadGap,
+                }
+              : undefined
+          }
         />
-      </div>,
+      </div>
     );
+    await using screen = await renderElement(timeline(false));
+    await act(async () => {
+      await listRef.current!.scrollToIndex({ index: 2, animated: false, viewPosition: 0 });
+    });
+    await screen.rerender(timeline(true));
     const { scroller, gapOffset } = await vi.waitFor(() => {
       const node = screen.container.querySelector<HTMLElement>(".messages-timeline-scroll");
-      const row = screen.container.querySelector(`[data-timeline-row-id="${rememberedRowId}"]`);
+      const row = screen.container.querySelector(`[data-timeline-row-id="${earlierRowId}"]`);
       const measuredGapOffset = listRef.current?.getState().positionByKey(gapRowId);
       expect(node).not.toBeNull();
       expect(row).not.toBeNull();
@@ -2245,7 +2269,7 @@ describe("MessagesTimeline thread find", () => {
       expect(onLoadGap).toHaveBeenCalledWith("gap-scroll-12");
     });
   });
-  it("reveals find's match, not the remembered row, on a thread it switches to", async () => {
+  it("reveals find's match on a thread it switches to", async () => {
     setup();
     const base = baseProps();
     const other = "environment-local:thread-find-open-match";
@@ -2255,11 +2279,6 @@ describe("MessagesTimeline thread find", () => {
         { role: "assistant" },
         `r-${index}`,
       ),
-    );
-    rememberTimelinePosition(
-      other,
-      { rowId: "entry-r-20", offsetWithinRow: 0, scrollOffset: 0, atEnd: false },
-      false,
     );
     await using screen = await renderElement(
       <MessagesTimeline {...base} timelineEntries={[message("Short thread")]} />,

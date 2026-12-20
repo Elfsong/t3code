@@ -4,7 +4,7 @@ import { expect } from "e2e";
 import { test, WEB } from "./t3.ts";
 
 test(
-  "Scroll to end in one conversation keeps the next conversation's reading position",
+  "A conversation opens at its end and jumps to its last prompt on request",
   WEB,
   async ({ t3, app, browser, screen }) => {
     const project = await t3.project("demo");
@@ -18,7 +18,7 @@ test(
     const outgoing = await seed("Other notes");
 
     await browser.emulateMedia({ reducedMotion: "reduce" });
-    await browser.setViewport({ width: 1280, height: 600 });
+    await browser.setViewport({ width: 1280, height: 480 });
     await t3.open(incoming);
     const end = screen.getByRole("button", /^Scroll to end/);
     const scroller = ".messages-timeline-scroll";
@@ -73,15 +73,17 @@ test(
       return null;
     });
     await open(incoming.threadId, "Reading notes");
-    await screen.getByText("Reading notes note 1", { exact: true }).first().waitFor();
-    await end.waitFor();
     const distanceFromEnd = () =>
       browser.evaluate((selector) => {
         const element = document.querySelector(selector)!;
         return element.scrollHeight - element.clientHeight - element.scrollTop;
       }, scroller);
-    const restored = await distanceFromEnd();
-    if (restored < 100) throw new Error("The reading position was not restored");
+    const prompt = screen.getByRole("button", "Jump to last prompt");
+    await expect.poll(distanceFromEnd).toBeLessThanOrEqual(1);
+    await app.screenshot("opened-at-end");
+    await scrollUp();
+    const reading = await distanceFromEnd();
+    expect(reading).toBeGreaterThan(100);
     await browser.evaluate(() => {
       document.dispatchEvent(new Event("release-scroll-to-end"));
       return new Promise<null>((resolve) => {
@@ -91,9 +93,12 @@ test(
       });
     });
 
-    await app.screenshot("reading-position-after-outgoing-scroll");
     const distance = await distanceFromEnd();
-    expect(distance).toBeGreaterThan(100);
-    expect(Math.abs(distance - restored)).toBeLessThan(4);
+    expect(Math.abs(distance - reading)).toBeLessThan(4);
+    await prompt.waitFor();
+    await app.screenshot("last-prompt-pill");
+    await prompt.tap();
+    await screen.getByText("Reading notes note 8", { exact: true }).first().waitFor();
+    await app.screenshot("jumped-to-last-prompt");
   },
 );

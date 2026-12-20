@@ -79,7 +79,6 @@ export function ReadOnlyThreadTimeline(props: {
   const follow = useTimelineFollow({
     legendListRef: listRef,
     composerTimelineInset: 0,
-    routeThreadKey: threadKey,
     activeThreadKey: threadKey,
     // Not a server thread: new turns follow the end instead of anchoring near the top.
     isServerThread: false,
@@ -125,6 +124,15 @@ export function ReadOnlyThreadTimeline(props: {
             onAnchorSizeChanged={ignore}
             contentInsetEndAdjustment={0}
             emptyPlaceholderInset={0}
+            renderScrollButtons={(prompt) => (
+              <TimelineScrollButtons
+                bottom={4}
+                summary={null}
+                prompt={prompt}
+                showEnd={follow.showScrollToBottom}
+                onScrollToEnd={() => follow.scrollToEnd(true)}
+              />
+            )}
             liveFollowEnabled={follow.timelineLiveFollowEnabled}
             onIsAtEndChange={follow.onIsAtEndChangeStable}
             onViewportAttach={follow.attachTimelineViewport}
@@ -132,13 +140,6 @@ export function ReadOnlyThreadTimeline(props: {
             footer={props.renderFooter?.(items) ?? null}
           />
         </SideThreadsOpenContext>
-        {follow.showScrollToBottom ? (
-          <TimelineScrollButtons
-            summary={null}
-            bottom={4}
-            onScrollToEnd={() => follow.scrollToEnd(true)}
-          />
-        ) : null}
       </div>
       {props.children({ scrollToEnd: () => follow.scrollToEnd(true) })}
     </>

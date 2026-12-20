@@ -57,9 +57,6 @@ export interface TimelineViewport {
    * upward scroll it causes is not read as the user's. Returns the release.
    */
   readonly holdProgrammaticScroll: () => () => void;
-  /** Follow announces letting go, so the list can remember it is reading history. */
-  readonly followReleased: () => void;
-  readonly onFollowReleased: (listener: () => void) => () => void;
 }
 
 const UP_KEYS = new Set(["PageUp", "Home", "ArrowUp"]);
@@ -96,7 +93,6 @@ export function attachTimelineViewport(
   const doc = scrollNode.ownerDocument;
   const view = doc.defaultView ?? window;
   const listeners = new Set<(navigation: TimelineNavigation) => void>();
-  const followReleasedListeners = new Set<() => void>();
   let programmaticHolds = 0;
   const emit = (navigation: TimelineNavigation) => {
     for (const listener of listeners) listener(navigation);
@@ -232,17 +228,9 @@ export function attachTimelineViewport(
         programmaticHolds -= 1;
       };
     },
-    followReleased: () => {
-      for (const listener of followReleasedListeners) listener();
-    },
-    onFollowReleased: (listener) => {
-      followReleasedListeners.add(listener);
-      return () => followReleasedListeners.delete(listener);
-    },
     dispose: () => {
       view.removeEventListener("message", handleFrameResize, true);
       listeners.clear();
-      followReleasedListeners.clear();
       scrollNode.removeEventListener("scroll", handleScroll);
       scrollNode.removeEventListener("wheel", handleWheel);
       scrollNode.removeEventListener("touchmove", handleTouchMove);
@@ -299,10 +287,6 @@ export type TimelineFollowEvent =
   | { readonly type: "leftEnd" };
 
 export const FOLLOWING: TimelineFollow = { mode: "following" };
-
-export function initialTimelineFollow(followEnd: boolean): TimelineFollow {
-  return followEnd ? FOLLOWING : { mode: "released", atEnd: false };
-}
 
 export function transitionTimelineFollow(
   state: TimelineFollow,

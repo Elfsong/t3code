@@ -91,40 +91,30 @@ export function timelineContentOverflowsViewport(
   return lastBottom > visibleScrollLength;
 }
 
-export interface RememberedTimelinePosition {
-  readonly rowId: string;
-  readonly offsetWithinRow: number;
-  readonly scrollOffset: number;
-  readonly atEnd: boolean;
-  readonly disclosures?: {
-    readonly runs: ReadonlySet<RunId>;
-    readonly workGroups: ReadonlySet<string>;
-    readonly attempts: ReadonlySet<RunAttemptId>;
-    readonly workGroupState: {
-      scrollPositions: Map<string, { readonly entryId: string; readonly offset: number }>;
-      expandedEntries: Set<string>;
-    };
+export interface RememberedTimelineDisclosures {
+  readonly runs: ReadonlySet<RunId>;
+  readonly workGroups: ReadonlySet<string>;
+  readonly attempts: ReadonlySet<RunAttemptId>;
+  readonly workGroupState: {
+    scrollPositions: Map<string, { readonly entryId: string; readonly offset: number }>;
+    expandedEntries: Set<string>;
   };
 }
 
-const rememberedTimelinePositions = new Map<string, RememberedTimelinePosition>();
+const rememberedTimelineDisclosures = new Map<string, RememberedTimelineDisclosures>();
 
-export function readTimelinePosition(threadKey: string) {
-  return rememberedTimelinePositions.get(threadKey);
+export function readTimelineDisclosures(threadKey: string) {
+  return rememberedTimelineDisclosures.get(threadKey);
 }
 
-export function rememberTimelinePosition(
+export function rememberTimelineDisclosures(
   threadKey: string,
-  position: RememberedTimelinePosition,
-  liveFollowEnabled: boolean,
+  disclosures: RememberedTimelineDisclosures,
 ) {
-  rememberedTimelinePositions.delete(threadKey);
-  rememberedTimelinePositions.set(threadKey, {
-    ...position,
-    atEnd: liveFollowEnabled || position.atEnd,
-  });
-  if (rememberedTimelinePositions.size > 100) {
-    const oldest = rememberedTimelinePositions.keys().next().value;
-    if (oldest !== undefined) rememberedTimelinePositions.delete(oldest);
+  rememberedTimelineDisclosures.delete(threadKey);
+  rememberedTimelineDisclosures.set(threadKey, disclosures);
+  if (rememberedTimelineDisclosures.size > 100) {
+    const oldest = rememberedTimelineDisclosures.keys().next().value;
+    if (oldest !== undefined) rememberedTimelineDisclosures.delete(oldest);
   }
 }

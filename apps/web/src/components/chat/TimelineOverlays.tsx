@@ -2,7 +2,7 @@ import { T } from "gt-react";
 import { ChevronDownIcon, ChevronsDownIcon, ChevronUpIcon, PaperclipIcon } from "lucide-react";
 
 import { Button } from "../ui/button";
-import type { ReplyJump } from "./useReplyJump";
+import type { LastPromptJump } from "./useLastPromptJump";
 
 export function WorkspaceFileDropOverlay() {
   return (
@@ -30,34 +30,33 @@ export function TimelineScrollButtons(props: {
   readonly summary: string | null;
   readonly onScrollToEnd: () => void;
   readonly showEnd?: boolean;
-  readonly reply?: ReplyJump | null;
+  readonly prompt?: LastPromptJump | null;
 }) {
-  const { showEnd = true, reply } = props;
-  const showReply = reply && (reply.unread || !showEnd);
-  const compactEnd = showReply && props.summary === null;
-  if (!showEnd && !showReply) return null;
+  const { showEnd = true, prompt } = props;
+  const compactEnd = prompt && props.summary === null;
+  if (!showEnd && !prompt) return null;
   return (
     <div
       className="chat-scroll-to-bottom pointer-events-none absolute z-30 flex flex-wrap items-center justify-center gap-2 py-1.5"
       style={{ bottom: props.bottom }}
     >
-      {showReply && (
+      {prompt && (
         <Button
-          data-reply-jump={reply.direction}
-          disabled={reply.loading}
-          aria-busy={reply.loading || undefined}
+          data-last-prompt-jump={prompt.direction}
+          disabled={prompt.loading}
+          aria-busy={prompt.loading || undefined}
           onPointerDown={(event) => event.preventDefault()}
-          onClick={reply.jump}
+          onClick={prompt.jump}
           className="pointer-events-auto"
           size="xs"
           variant="glass"
         >
-          {reply.direction === "up" ? (
+          {prompt.direction === "up" ? (
             <ChevronUpIcon className="size-3.5" />
           ) : (
             <ChevronDownIcon className="size-3.5" />
           )}
-          {reply.unread ? <T>First unread reply</T> : <T>Start of reply</T>}
+          <T>Jump to last prompt</T>
         </Button>
       )}
       {showEnd && (

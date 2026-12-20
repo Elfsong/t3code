@@ -2,7 +2,6 @@ import type { LegendListRef } from "@legendapp/list/react";
 import { CHAT_LIST_ANCHOR_OFFSET } from "@t3tools/shared/chatList";
 import { observeResize } from "~/lib/observeResize";
 import type { MessagesTimelineRow } from "./MessagesTimeline.logic";
-import type { RememberedTimelinePosition } from "./timelineScrollAnchoring";
 import type { TimelineViewport } from "./timelineViewport";
 
 // A streaming reply moves the end every frame, so the target may never hold
@@ -77,29 +76,20 @@ export const lastUserMessageRowIndex = (rows: ReadonlyArray<MessagesTimelineRow>
   rows.findLastIndex((row) => row.kind === "message" && row.message.role === "user");
 
 /**
- * Where a thread opens: the remembered reading position, else (when enabled)
- * the last user message at the top, else the end.
+ * Where a thread opens: the last user message when requested, otherwise the end.
  */
 export function resolveTimelineOpeningTarget(
   rows: ReadonlyArray<MessagesTimelineRow>,
-  position: RememberedTimelinePosition | undefined,
   anchorLastUserMessage: boolean,
 ): { readonly index: number; readonly rowId: string; readonly offsetWithinRow: number } | null {
-  if (position?.atEnd === false) {
-    return {
-      index: rows.findIndex((row) => row.id === position.rowId),
-      rowId: position.rowId,
-      offsetWithinRow: position.offsetWithinRow,
-    };
-  }
   const index = anchorLastUserMessage ? lastUserMessageRowIndex(rows) : -1;
   const row = rows[index];
   return row ? { index, rowId: row.id, offsetWithinRow: -CHAT_LIST_ANCHOR_OFFSET } : null;
 }
 
 /**
- * Scrolls a newly shown thread back to where the user left it, to its last
- * user message, or to its end, and reports the thread positioned once the
+ * Scrolls a newly shown thread to its end or its last user message,
+ * and reports the thread positioned once the
  * target row settles. Any navigation on the viewport cancels it where it is.
  * Returns the cancel for the operation's owner.
  */
@@ -108,7 +98,6 @@ export function startTimelinePositionRestore({
   viewport,
   listIdentityKey,
   listOpenedOn,
-  rememberedPosition: position,
   anchorLastUserMessage,
   citationPending,
   releaseForFind,
@@ -122,7 +111,6 @@ export function startTimelinePositionRestore({
   readonly listIdentityKey: string;
   /** The identity the mounted list opened on, until it shows another; see nextListOpening. */
   readonly listOpenedOn: string | null;
-  readonly rememberedPosition: RememberedTimelinePosition | undefined;
   /**
    * Open at the last user message instead of the end. Follow lets go: content
    * that grows later (an image loading, a stream) must not carry it off the top.
@@ -136,7 +124,7 @@ export function startTimelinePositionRestore({
   readonly citationPending: boolean;
   /**
    * Find was open when the list started showing the thread. Opening find is
-   * navigation, so follow lets go; the thread still opens where it was left,
+   * navigation, so follow lets go; the thread still opens at its initial target,
    * and MessagesTimeline holds find's reveal until this reports it positioned.
    */
   readonly releaseForFind: boolean;
@@ -149,11 +137,8 @@ export function startTimelinePositionRestore({
   }
   let cancelled = false;
   const rows = list.getState().data as ReadonlyArray<MessagesTimelineRow>;
-  const target = resolveTimelineOpeningTarget(rows, position, anchorLastUserMessage);
-  const anchorsUserMessage = target !== null && position?.atEnd !== false;
-  const index = target?.index ?? -1;
-  // Reading history or finding: follow lets go before the restore claims the viewport.
-  if (position?.atEnd === false || releaseForFind) viewport.navigate({ releasesFollow: true });
+  const target = resolveTimelineOpeningTarget(rows, anchorLastUserMessage);
+  if (releaseForFind) viewport.navigate({ releasesFollow: true });
   const releaseScrollHold = viewport.holdProgrammaticScroll();
   const stop = () => {
     cancelled = true;
@@ -170,7 +155,7 @@ export function startTimelinePositionRestore({
     stop();
     onAligned();
     const element = list.getScrollableNode();
-    if (anchorsUserMessage && target && element) {
+    if (target && element) {
       viewport.navigate({ releasesFollow: true });
       if (Math.abs(element.scrollTop - measuredEndOffset(element)) > 1) onLeftEnd();
       // Find moves to its result next; holding the message would pull the view back.
@@ -180,14 +165,12 @@ export function startTimelinePositionRestore({
   };
   const scrolling =
     target !== null
-      ? index >= 0
-        ? list.scrollToIndex({
-            index,
-            animated: false,
-            viewPosition: 0,
-            viewOffset: -target.offsetWithinRow,
-          })
-        : list.scrollToOffset({ offset: position?.scrollOffset ?? 0, animated: false })
+      ? list.scrollToIndex({
+          index: target.index,
+          animated: false,
+          viewPosition: 0,
+          viewOffset: -target.offsetWithinRow,
+        })
       : // initialScrollAtEnd measured this target; scrollToEnd would replace it with an estimate.
         listOpenedOn === listIdentityKey && !anchorLastUserMessage
         ? undefined
@@ -196,8 +179,8 @@ export function startTimelinePositionRestore({
   void Promise.resolve(scrolling).then(async () => {
     if (cancelled) return;
     if (settlesAtEnd) {
-      await settleListScroll(list, measuredEndOffset, () => cancelled);
-    } else if (target !== null && index >= 0) {
+      await settleListScroll(list, measuredEndOffset, () => cancelled, onAligned);
+    } else if (target !== null) {
       // Keep the target row mounted until its measured position and the DOM agree.
       await settleListScroll(
         list,

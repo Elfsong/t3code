@@ -13,7 +13,6 @@ import { type LegendListRef } from "@legendapp/list/react";
 import {
   CHAT_TIMELINE_ANCHOR_OFFSET,
   timelineContentOverflowsViewport,
-  readTimelinePosition,
   observeTimelineRun,
   type TimelineRunObservation,
 } from "./timelineScrollAnchoring";
@@ -26,7 +25,6 @@ import {
 } from "./pageScrollController";
 import {
   FOLLOWING,
-  initialTimelineFollow,
   navigationReleasesFollow,
   transitionTimelineFollow,
   type TimelineFollow,
@@ -51,10 +49,9 @@ interface TimelineAnchor {
   readonly messageId: MessageId | null;
 }
 
-/** One visit to a thread; a switch starts a new one from the remembered position. */
+/** A switch starts a new visit following the end. */
 interface TimelineFollowVisit {
   readonly threadKey: string | null;
-  readonly followEnd: boolean;
 }
 
 /**
@@ -111,7 +108,7 @@ function createTimelineFollowStore() {
   // Page keys read the overlay at keypress time; it changes no rendered state.
   let composerOverlay: HTMLElement | null = null;
   const read = (visit: TimelineFollowVisit) =>
-    snapshot.visit === visit ? snapshot.follow : initialTimelineFollow(visit.followEnd);
+    snapshot.visit === visit ? snapshot.follow : FOLLOWING;
   return {
     subscribe: (listener: () => void) => {
       listeners.add(listener);
@@ -151,7 +148,6 @@ interface TimelineFollowInput {
   readonly legendListRef: RefObject<LegendListRef | null>;
   readonly loadOldestHistory?: ((signal: AbortSignal) => Promise<unknown> | undefined) | undefined;
   readonly composerTimelineInset: number;
-  readonly routeThreadKey: string;
   readonly activeThreadKey: string | null;
   readonly isServerThread: boolean;
   readonly serverProjection: ThreadStructure | null;
@@ -211,7 +207,6 @@ export function useTimelineFollow(input: TimelineFollowInput) {
     legendListRef,
     loadOldestHistory,
     composerTimelineInset,
-    routeThreadKey,
     activeThreadKey,
     isServerThread,
     serverProjection,
@@ -224,22 +219,20 @@ export function useTimelineFollow(input: TimelineFollowInput) {
   } = input;
   const [visitState, setVisit] = useState<TimelineFollowVisit>(() => ({
     threadKey: activeThreadKey,
-    followEnd: readTimelinePosition(routeThreadKey)?.atEnd !== false,
   }));
   let visit = visitState;
   if (visit.threadKey !== activeThreadKey) {
     visit = {
       threadKey: activeThreadKey,
-      followEnd: readTimelinePosition(routeThreadKey)?.atEnd !== false,
     };
     setVisit(visit);
   }
   // Keyed by visit, so a pill decision from the previous thread (a pending
   // debounce) never shows here.
   const [pill, setPill] = useState<{ readonly visit: TimelineFollowVisit; readonly show: boolean }>(
-    () => ({ visit, show: !visit.followEnd }),
+    () => ({ visit, show: false }),
   );
-  const showScrollToBottom = pill.visit === visit ? pill.show : !visit.followEnd;
+  const showScrollToBottom = pill.visit === visit && pill.show;
   // Called on every streamed chunk while following; an unchanged pill must
   // bail out instead of re-rendering ChatView.
   const setShowScrollToBottom = (show: boolean) =>
@@ -283,7 +276,6 @@ export function useTimelineFollow(input: TimelineFollowInput) {
   const viewportRef = useRef<TimelineViewport | null>(null);
   const releaseFollowForNavigation = () => {
     const { before } = followStore.dispatch(visit, { type: "navigated" });
-    if (before.mode === "following") viewportRef.current?.followReleased();
     const scroll = visitScroll();
     stopAnchorPositioning(scroll);
     scroll.pendingAnchorScrollRestore = null;

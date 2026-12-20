@@ -461,8 +461,6 @@ import { useOrchestrationCommand } from "../state/use-orchestration-command";
 import { useAtomQueryRunner } from "../state/use-atom-query-runner";
 import { observeResize } from "~/lib/observeResize";
 import { ThreadVisitWatermark } from "./chat/ThreadVisitWatermark";
-import { useUiStateStore } from "../uiStateStore";
-import { resolveThreadLastVisitedAt } from "./Sidebar.logic";
 import { ChatTerminalDrawers } from "./chat/ChatTerminalDrawers";
 import { RightPanelTerminalReconciler } from "./PersistentThreadTerminals";
 import { ChatRightPanel } from "./chat/ChatRightPanel";
@@ -698,11 +696,6 @@ export default function ChatView(props: ChatViewProps) {
           updatedAt: fallbackUpdatedAt,
           lastVisitedAt: fallbackLastVisitedAt,
         });
-  const localLastVisitedAt = useUiStateStore((state) =>
-    serverThread && serverThread.lastVisitedAt === undefined
-      ? state.threadLastVisitedAtById[routeThreadKey]
-      : undefined,
-  );
   const promptRef = useRef("");
   const localComposerRef = useRef<ChatComposerHandle | null>(null);
   const composerRef = useComposerHandleContext() ?? localComposerRef;
@@ -2666,7 +2659,6 @@ export default function ChatView(props: ChatViewProps) {
     legendListRef,
     loadOldestHistory: serverThreadHistory.hasMoreHistory ? loadOldestTimelineHistory : undefined,
     composerTimelineInset,
-    routeThreadKey,
     activeThreadKey,
     isServerThread,
     serverProjection,
@@ -4427,19 +4419,11 @@ export default function ChatView(props: ChatViewProps) {
                   onAnchorReady={onTimelineAnchorReadyStable}
                   onAnchorSizeChanged={onTimelineAnchorSizeChangedStable}
                   contentInsetEndAdjustment={composerTimelineInset}
-                  lastVisitedAt={
-                    serverThread
-                      ? (resolveThreadLastVisitedAt(
-                          serverThread.lastVisitedAt,
-                          localLastVisitedAt,
-                        ) ?? null)
-                      : undefined
-                  }
-                  renderScrollButtons={(reply) =>
+                  renderScrollButtons={(prompt) =>
                     isThreadFindActive ? null : (
                       <TimelineScrollButtons
-                        bottom={(reply ? composerTimelineInset : scrollToEndClearance) + 4}
-                        reply={reply}
+                        bottom={(prompt ? composerTimelineInset : scrollToEndClearance) + 4}
+                        prompt={prompt}
                         showEnd={showScrollToBottom}
                         summary={scrollToEndSummary}
                         onScrollToEnd={() => scrollToEnd(true)}
