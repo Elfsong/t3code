@@ -15,7 +15,7 @@ import {
   type FleetGraph,
   type FleetLinkEdge,
   type FleetRouteEdge,
-} from "./environmentsMap.logic";
+} from "@t3tools/client-runtime/environments-map";
 import { useForgetAnyPeerLink } from "./LinkedEnvironmentsSettings";
 
 /** T4 fork: what removing a saved environment from the map needs from the page around it. */

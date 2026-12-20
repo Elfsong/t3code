@@ -23,6 +23,7 @@ import { resolveVersionMismatch } from "~/versionSkew";
 import type { ServerUpdateOutcome, ServerUpdateTarget } from "../ServerUpdateAction";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import {
+  canStopFollowingUpdateEverything,
   closeFinishedUpdateRun,
   getUpdateEverythingToastView,
   isServerUpdateHandedOff,
@@ -56,11 +57,10 @@ export function followUpdateEverythingRun(): AbortSignal {
 }
 
 /**
- * Ends a run whose provider updates may never finish, before any server or this app restarts.
- * The updates already asked for go on with their servers, which no client can cancel.
+ * Stops following a run whose provider updates may never finish. Updates already requested continue.
  */
 export function stopFollowingUpdateEverythingRun(): void {
-  if (appAtomRegistry.get(updateEverythingRunAtom)?.phase !== "providers") return;
+  if (!canStopFollowingUpdateEverything(appAtomRegistry.get(updateEverythingRunAtom))) return;
   followedRun?.abort();
   followedRun = null;
   setUpdateEverythingRun(() => null);
@@ -335,7 +335,7 @@ function followHandedOffServers(
   setUpdateEverythingRun(() => ({
     ...(trackSwitch ? { trackSwitch: true } : {}),
     localVersion: null,
-    phase: "servers",
+    phase: "updating",
     restartAt: null,
     machines: servers.map((server) => ({
       environmentId: server.environmentId,

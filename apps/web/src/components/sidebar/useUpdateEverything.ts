@@ -197,10 +197,18 @@ export function useUpdateEverything(
       setUpdateEverythingRun(() => ({
         ...(channelSwitch ? { trackSwitch: true } : {}),
         localVersion,
-        phase: "providers",
+        phase: "updating",
         restartAt: null,
         machines: Array.from(machinesById.values()),
       }));
+      const providerMachineIds = selectedProviders.map(({ environmentId }) => environmentId);
+      const providerMachineIdSet = new Set(providerMachineIds);
+      const stageableServers = servers.filter(
+        (server) =>
+          providerMachineIdSet.has(server.environmentId) &&
+          machines.find((machine) => machine.environmentId === server.environmentId)?.serverConfig
+            ?.environment.capabilities.serverUpdateStaging === true,
+      );
       const providerResults = new Map<
         UpdateRunMachine["environmentId"],
         { outcomes: ProviderUpdateRunOutcome[]; failure: string | null }
@@ -210,13 +218,14 @@ export function useUpdateEverything(
         const running = runUpdateEverything({
           prepareLocal: () =>
             downloadLocal ? downloadLocal(reportLocalError) : Promise.resolve(localVersion),
-          updateProviders: async () => {
+          providerMachineIds,
+          signal: stopped,
+          updateProviders: async (notifyMachineFinished) => {
             if (selectedProviders.length > 0) {
               await providerUpdates.updateAll({
                 quiet: true,
                 ...(selection ? { selection } : {}),
                 onMachineFinished(environmentId, completed) {
-                  // A stopped run's late results must not land on a run started since.
                   if (stopped.aborted) return;
                   const batch = completed.map((run) => getProviderUpdateRunOutcome(run, resolve));
                   const failure = machineProviderFailure(batch, resolve);
@@ -232,52 +241,45 @@ export function useUpdateEverything(
                         ),
                       },
                   );
+                  notifyMachineFinished(environmentId);
                 },
               });
             }
-            if (stopped.aborted) return [];
-            const serversStartedAt = Date.now();
-            setUpdateEverythingRun(
-              (run) =>
-                run && {
-                  ...run,
-                  phase: "servers",
-                  machines: run.machines.map((machine) =>
-                    machine.server === null ? machine : { ...machine, startedAt: serversStartedAt },
-                  ),
-                },
-            );
             return selectedProviders.flatMap(
               ({ environmentId }) => providerResults.get(environmentId)?.outcomes ?? [],
             );
           },
-          ...(selectedProviders.length > 0
+          ...(stageableServers.length > 0
             ? {
                 stageServers: () =>
                   new Map(
-                    servers
-                      .filter(
-                        (server) =>
-                          machines.find((machine) => machine.environmentId === server.environmentId)
-                            ?.serverConfig?.environment.capabilities.serverUpdateStaging === true,
-                      )
-                      .map((server) => [
-                        server.environmentId,
-                        stageServerUpdate({
-                          environmentId: server.environmentId,
-                          input: { targetVersion: server.targetVersion, stageOnly: true },
-                        }),
-                      ]),
+                    stageableServers.map((server) => [
+                      server.environmentId,
+                      stageServerUpdate({
+                        environmentId: server.environmentId,
+                        input: { targetVersion: server.targetVersion, stageOnly: true },
+                      }),
+                    ]),
                   ),
               }
             : {}),
-          updateServers: async (staged) => {
-            // The provider updates can end hours after the run was stopped; restart nothing then.
-            if (stopped.aborted) return [];
-            const runs = servers.map(async (server) => {
-              await staged.get(server.environmentId);
-              const serverOutcome = await updateServer(server, { quiet: true });
-              const providerFailure = providerResults.get(server.environmentId)?.failure ?? null;
+          servers,
+          updateServer: async (server) => {
+            const serverStartedAt = Date.now();
+            setUpdateEverythingRun(
+              (run) =>
+                run && {
+                  ...run,
+                  machines: run.machines.map((machine) =>
+                    machine.environmentId === server.environmentId
+                      ? { ...machine, startedAt: serverStartedAt }
+                      : machine,
+                  ),
+                },
+            );
+            const serverOutcome = await updateServer(server, { quiet: true });
+            const providerFailure = providerResults.get(server.environmentId)?.failure ?? null;
+            if (!stopped.aborted)
               settleUpdateRunMachine(
                 server.environmentId,
                 serverOutcome.status === "failed" ? serverOutcome.message : providerFailure,
@@ -286,17 +288,12 @@ export function useUpdateEverything(
                   providerFailure,
                 },
               );
-              const finished = { label: server.serverLabel, outcome: serverOutcome };
-              finishedServers.push(finished);
-              return finished;
-            });
-            await Promise.all(
-              servers.map((server, index) =>
-                waitForServerUpdateHandoff(server.environmentId, runs[index]!),
-              ),
-            );
-            return runs;
+            const finished = { label: server.serverLabel, outcome: serverOutcome };
+            finishedServers.push(finished);
+            return finished;
           },
+          waitForServerHandoff: (server, finished) =>
+            waitForServerUpdateHandoff(server.environmentId, finished),
         });
         const outcome = await Promise.race([
           running,
@@ -304,7 +301,7 @@ export function useUpdateEverything(
             stopped.addEventListener("abort", () => resolve(null), { once: true }),
           ),
         ]);
-        if (outcome === null) return;
+        if (outcome === null || stopped.aborted) return;
         const result = (finished: ReadonlyArray<{ label: string; outcome: ServerUpdateOutcome }>) =>
           collectUpdateEverythingResult(
             {
@@ -335,14 +332,14 @@ export function useUpdateEverything(
             run &&
             closeFinishedUpdateRun({
               ...run,
-              phase: "servers",
+              phase: "updating",
               restartAt: null,
               localVersion: null,
             }),
         );
         showUpdateEverythingResult(result(await Promise.all(outcome.servers)), await getMessages());
       } catch (error) {
-        setUpdateEverythingRun(() => null);
+        if (!stopped.aborted) setUpdateEverythingRun(() => null);
         throw error;
       }
     },

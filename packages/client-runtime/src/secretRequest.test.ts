@@ -19,7 +19,7 @@ import {
   secretRequestLink,
   secretRequestPrivacyNote,
   secretRequestReasonParts,
-  secretRequestSources,
+  configuredSecretSources,
 } from "./secretRequest.ts";
 
 it("requires a completed hold and release before remembering a secret", () => {
@@ -250,7 +250,7 @@ describe("secretRequestFailureMessage", () => {
   });
 });
 
-describe("secretRequestSources", () => {
+describe("configuredSecretSources", () => {
   const onePassword = SecretProviderId.make("1password");
   const providers = {
     [onePassword]: {
@@ -266,7 +266,7 @@ describe("secretRequestSources", () => {
   };
 
   it("answers with a reference only in the provider's syntax", () => {
-    const [source] = secretRequestSources({ secretRequestReferences: true }, providers);
+    const [source] = configuredSecretSources(providers);
     if (source === undefined) throw new Error("expected a source");
     const item = {
       id: TurnItemId.make("item-1"),

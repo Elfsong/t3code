@@ -279,13 +279,8 @@
   "82bcca755b3375da": "El túnel de vista previa está desactivado allí, así que sus servidores locales solo se abren en el navegador transmitido.",
   "02149a5e94cf92b9": "Este dispositivo no puede abrir páginas de localhost",
   "01e9eeba94f16e47": [["reason"], " Aún puedes usar el navegador transmitido para esta pestaña."],
-  "4b382c3c5fca62e3": ["Actualiza T4 en ", ["environment"]],
   "75468727bc97f171": ["Sin conexión con ", ["environment"]],
   "ef0966762e0bc8a2": ["No se puede acceder a ", ["host"]],
-  "b01e50ac203d090a": [
-    ["environment"],
-    " ejecuta una versión de T4 que no puede abrir sus páginas de localhost en este dispositivo. Actualízala allí y vuelve a intentarlo."
-  ],
   "e0024a2eaf9b5531": [
     "Las páginas del localhost de ",
     ["environment"],
@@ -340,44 +335,6 @@
         "other": [["count"], " entornos"]
       }
     ]
-  ],
-  "796a1fc790a3353d": [
-    ["device"],
-    " se conectó a través de ",
-    ["product"],
-    ". Si no fuiste tú, quítalo en Ajustes → Acceso en T4 en ese ordenador."
-  ],
-  "62451d9b78ad03d4": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " dispositivo se conectó"],
-        "other": [["count"], " dispositivos se conectaron"]
-      }
-    ],
-    " a través de ",
-    ["product"],
-    ". Si no fuiste tú, quítalos en Ajustes → Acceso en T4 en ese ordenador."
-  ],
-  "e50b06daa2c0687d": [
-    ["device"],
-    " se conectó a través de ",
-    ["product"],
-    ". Si no fuiste tú, quítalo en Ajustes → Acceso en T4 en cada ordenador."
-  ],
-  "b166cfcd4a3b2173": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " dispositivo se conectó"],
-        "other": [["count"], " dispositivos se conectaron"]
-      }
-    ],
-    " a través de ",
-    ["product"],
-    ". Si no fuiste tú, quítalos en Ajustes → Acceso en T4 en cada ordenador."
   ],
   "1b724aa461039271": "Denegar",
   "24cb27df6ff1c9fc": "Aprobar",
@@ -638,11 +595,6 @@
   "20de429f218cecde": [["name"], " está sobrecargado"],
   "cc68f10e6c5a1150": "Los agentes esperan una y otra vez mientras el sistema libera memoria, así que pueden dejar de responder. Detener el agente más grande ayuda al resto.",
   "86bfd4007360f1b2": "Los agentes fallan cuando el disco se llena. Elimina los worktrees que ya no necesites.",
-  "94366887ca853d6c": [
-    "Quedan ",
-    ["free"],
-    " donde T4 guarda sus datos y worktrees. Los agentes fallan cuando se llena. Elimina los worktrees que ya no necesites."
-  ],
   "a2ef71d438eccb33": "Algunas tareas esperan a que se libere una CPU.",
   "17fa2f20e4ca5c3f": "Algunas tareas esperan a que finalicen las lecturas o escrituras en disco.",
   "8331636ba4228be0": [["agent"], " (compartido)"],
@@ -900,7 +852,6 @@
   "06f372b474ad4cc7": "Entorno sin conexión",
   "d499607681259951": "Vuelve a conectarte para cargar issues.",
   "9d4dd7d1d3c2c1bf": "Issues no disponibles",
-  "d301883b4591b27f": "Actualiza el servidor de T4 del entorno para explorar issues.",
   "a20baba0c6f9c47f": "Conectar un entorno",
   "6302509a41c43566": "Añade un entorno en Ajustes para explorar sus issues.",
   "ee07a37a7d4fa36f": "No se pudo cargar la página siguiente.",
@@ -2441,15 +2392,14 @@
   "67b629d0f2dcabdb": "Cuando lo pida",
   "0c642bfe7530bfda": "Cuando lo pides, ves un breve informe y lo envías si lo apruebas.",
   "7649181bd2173f19": "Automático",
-  "618edf8267590f25": "Los agentes también informan por su cuenta de los problemas que encuentran en T4.",
+  "81db114dcfa23e26": "Comentarios de agentes",
+  "84629ebbe25ce4a5": ["Comentarios de agentes · ", ["label"]],
   "7f4410b72f4ab572": ["Beta: ", ["feature"]],
   "eaa192350a5a77de": "Checkout rápido de worktrees",
   "852caba091be79ab": "En un Mac, clona los nuevos worktrees desde un checkout en caché en la carpeta de inicio de T3 en lugar de escribir cada archivo. Usa el checkout normal de Git cuando no puede. Al desactivarlo se elimina la caché.",
   "bfe8496c33b2169d": "Compactación en segundo plano",
   "6bcab932555ed08c": "Los informes se envían al equipo de T3. Los que solicitas se te muestran primero en una tarjeta, con un resumen de los turnos recientes. Activa «Incluir la conversación» ahí para añadir los mensajes de los turnos de los que trata el informe.",
   "e16a9dad2a2b646f": "Conecta un entorno para probar sus betas.",
-  "115808deb6cce3ae": "Beta: Comentarios de agentes",
-  "0679c5c182b11ff5": ["Beta: Comentarios de agentes · ", ["label"]],
   "2e9a0d339c3466d9": "La barra inferior muestra las tres primeras secciones activadas junto con Ajustes. Las secciones restantes aparecen en la parte superior de Ajustes. Las secciones ocultas solo aparecen aquí. Ajustes siempre permanece al final. Guardado en este dispositivo.",
   "55e1dbf06069a49a": "Orden de las pestañas",
   "2d1af586539c9b77": "Oculta",
@@ -3554,6 +3504,7 @@
   "4dd0ee6dfdf759be": "Cambiar de modelo",
   "7622fc5f36567f48": "Hacer una pregunta aparte en un chat lateral nuevo",
   "fc03ea4f0b8998b7": "Igual que /side",
+  "18617c48ad63b6fb": "Bifurcar desde la última respuesta",
   "1569c234ac53787a": "Iniciar una sesión nueva",
   "a1959ad320a84f28": "Comandos",
   "3625049ca3119da9": "Skills",
@@ -3672,7 +3623,6 @@
   "08ace06c89b1257e": "Terminar de iniciar sesión",
   "702686f194689cec": "No volver a preguntar",
   "688280f8a1e75025": "Desactivar",
-  "4ffaf0dfcfbdd5cb": ["Desactivar ", ["server"], " para los agentes en T4"],
   "2f534072153fe558": "Desactivado",
   "a10f79215faceff5": [["preview"], ", desactivado"],
   "9fe86c1eda93d28b": ["Imagen no disponible. ", ["detail"]],
@@ -3693,7 +3643,6 @@
   "6d49600afc9dede2": "No hay mensajes esperando en esta cola.",
   "509a461bc24d0107": "Adjuntos",
   "7ac271fd763812bc": "Mensaje en cola",
-  "0340eb4fa2f23081": "Enviado por T4",
   "79dc8f0e03d92a29": "Editando",
   "a4a5a4c55a65e00d": ["Acciones del mensaje en cola ", ["number"]],
   "30acc752519ca54c": "Enviar ahora",
@@ -3977,6 +3926,7 @@
   "9993eae2878cea04": "Compactando el contexto",
   "c00fece8b9e39d92": "Cargando actividad anterior…",
   "98445e1881643eb7": "Cargar actividad anterior",
+  "f583165987358d39": "Esperando para volver a intentarlo.",
   "d78f456d2f703d4b": ["Se reanuda ", ["date"], "."],
   "d9bd02973d2041d5": ["Se restableció ", ["date"], "."],
   "08dda9f2f412fd4b": ["Se restablece ", ["date"], "."],
@@ -3987,6 +3937,7 @@
   "7d916906b652735a": "Solicitud copiada. Envíala al administrador de tu espacio de trabajo.",
   "f67e08a6379e5113": "Has alcanzado el límite de tu espacio de trabajo para usar tu plan de ChatGPT en otras apps. Copia una solicitud para pedir al administrador de tu espacio de trabajo más límite de uso.",
   "b152a7ea4ea18e5b": "Revisa tus ajustes de uso en ChatGPT.",
+  "248c22f54b1a8665": "Se alcanzó el límite de uso. Esperando para volver a intentarlo.",
   "b67b773912cc66c3": ["Se alcanzó el límite de uso. Se reanuda ", ["date"], "."],
   "848872c6a6fcce86": ["Se alcanzó el límite de uso. Se restableció ", ["date"], "."],
   "e071a7d8652e5d25": ["Se alcanzó el límite de uso. Se restablece ", ["date"], "."],
@@ -4525,11 +4476,6 @@
   "ece7c59acc26a52f": "Resolviendo deltas",
   "72ff7998c0bc5796": "Haciendo checkout de archivos",
   "f999afca00c8768e": "Detenido",
-  "0ccb420862147950": [["organization"], " gestiona las actualizaciones de T4."],
-  "4c6a26b43dd52338": [
-    ["organization"],
-    " gestiona las actualizaciones de T4. Solo se pueden instalar versiones estables."
-  ],
   "78f24f0bffc911e5": [["organization"], " limita los hilos a Supervisado."],
   "3d01047596ba4f86": [["organization"], " limita los hilos a Aceptar ediciones automáticamente."],
   "82c17aed007413e9": [["organization"], " limita los hilos a Automático."],
@@ -4560,13 +4506,6 @@
     ["organization"],
     " no permite comandos de diseño de worktrees de proyectos."
   ],
-  "7aa1a3758f0cd0bf": [
-    "Prepara el contexto mientras el agente trabaja con ",
-    ["providers"],
-    ". En ",
-    ["openCode"],
-    ", los cambios se aplican la próxima vez que T4 inicia el servidor. En pruebas con Codex, las pausas pasaron de 7–8 segundos a unos 20 ms. Codex necesita compactación remota v2 y aplica los cambios en el siguiente turno."
-  ],
   "5d32a2f2dc3fa825": "Usar valor predeterminado",
   "9166fb07e13f1ba7": "Cuando vuelvas",
   "6df173423afc9e8e": "Antes de que caduque la caché (beta)",
@@ -4574,7 +4513,6 @@
   "173fdc5b4643db9d": "No está instalado en esta máquina.",
   "844111bf06abda7b": "Necesita acceso al Llavero para leer sus cookies.",
   "5200d1e06ba2b6af": "No hay clave de cifrado en tu Llavero. Inicia sesión una vez en ese navegador y vuelve a intentarlo.",
-  "7f50433a79710a8e": "Concede a T4 acceso total al disco en Ajustes del Sistema → Privacidad y seguridad y vuelve a intentarlo.",
   "0014fd338f658c7e": "Cierra primero el navegador para poder leer su base de datos de cookies.",
   "a9c9b92f663fa340": "No se puede importar desde este navegador en esta plataforma.",
   "d8429a8868b599d8": "No se pudo acceder al llavero del sistema. Asegúrate de que el llavero de tu escritorio está en ejecución y desbloqueado y vuelve a intentarlo.",
@@ -4720,12 +4658,6 @@
   "883d489d2c10e9c0": ["Aceptado para ", ["machine"]],
   "9438f05ee269d191": "Rechazado",
   "d507ee6caf81d7fd": "Cerrado",
-  "1abff94df97c930f": "macOS puede incluir los agentes locales y sus herramientas en el consumo de memoria de T4.",
-  "dcf53c89cbf10176": [
-    "Los agentes locales y sus herramientas usan unos ",
-    ["usage"],
-    ". macOS puede incluirlos en el consumo de memoria de T4."
-  ],
   "cd1f04ec5213bc69": ["cerró esta issue como ", ["reason"]],
   "37e7b53aa3d58048": "cerró esta issue",
   "1dde5015333c008e": "reabrió esta issue",
@@ -4980,13 +4912,6 @@
   "8e204ff0a93b163a": "Fuera del chat, en un archivo privado que los comandos de este agente pueden leer durante 24 horas",
   "a378af4be3c2c500": "Fuera del chat, en archivos privados que los comandos de este agente pueden leer durante 24 horas",
   "a5d0450a81e31cfa": "Pega el secreto",
-  "a524077cc6838fef": "Recordar para esta sesión",
-  "ee307affaf722152": "Se responderá automáticamente a las solicitudes que coincidan hasta que elimines este secreto en Ajustes → Secretos.",
-  "ae3cf81cc7f002d1": "Mantén pulsado para guardar para esta sesión",
-  "4966292728b01fd3": "Guardar y usar",
-  "d470b5f1363d3e0e": "Usar una vez",
-  "e644d268e9bfc43f": "Enviado en privado",
-  "8f66dbe9321ff0c6": "Se usó una vez. No se pudo guardar este secreto para futuras solicitudes.",
   "383ec0d25615ca90": ["Usa una referencia de 1Password como ", ["example"], "."],
   "6e0ac92f285866e9": ["No disponible en este servidor: ", ["hint"]],
   "a033a865a7861bfe": ["Autenticado como ", ["account"], " · ", ["detail"]],
@@ -7186,6 +7111,9 @@
   "b069ded57ef01684": "Revisar los textos de bienvenida",
   "01f591cca48d38b4": "Actualizar el editor a la nueva API",
   "10205cfa484b5416": "Averiguar por qué la barra lateral salta al cambiar el tamaño de la ventana en vista dividida",
+  "d6064ab3de2ceb9b": "¿Olvidar este intento de envío?",
+  "95f6e6eb39eb739a": "No se ha confirmado la entrega. El mensaje original aún podría llegar.",
+  "5862b59a59f2ffb3": "Tu borrador se conservará aquí. Si olvidas este intento, al volver a enviar se iniciará un chat lateral aparte.",
   "df4fdf30955a7955": "Compactando antes de que caduque la caché…",
   "01072a167f10eb08": "Compactando…",
   "cd7b04b6cf312a8e": "Compactado automáticamente antes de que caducara la caché",
@@ -7246,23 +7174,15 @@
     ["host"],
     "."
   ],
-  "5ee92c31a573285c": [
-    "Este cliente necesita un servidor más reciente. Actualiza T4 en ",
-    ["host"],
-    " para conectarte."
-  ],
   "061db4286660c980": "Este dispositivo no tiene conexión",
   "7ada273df5553bca": "Este dispositivo aún está cargando su inicio de sesión de T3 Connect",
   "bc1e9f13486ec3a5": [["host"], " está esperando a que alguien apruebe este dispositivo"],
-  "674c5521aafe5ec2": [["host"], " ejecuta una versión antigua de T4"],
   "1264a8595d7f54c0": "El reloj de este dispositivo no está en hora",
   "7f1fbbeca06af652": [["host"], " no está vinculado a tu cuenta de T3 Connect"],
   "a74cb03733de05dd": "T3 Connect devolvió un error",
   "9cb566bb725d2984": ["El túnel de ", ["host"], " aún se está configurando"],
   "57dea97fc7fb406f": ["T3 Connect no está activado en ", ["host"]],
   "ec84381209552a7a": ["El túnel de ", ["host"], " no tiene conexión"],
-  "7c01df08555bccd3": ["El túnel funciona, pero T4 en ", ["host"], " no respondió"],
-  "3e84493c36aa82d7": ["T4 en ", ["host"], " envió una respuesta inesperada"],
   "1eaee247ae41504e": ["No se pudo resolver la dirección del túnel de ", ["host"]],
   "e10f24b8aaffb6cc": ["Falló la conexión segura con el túnel de ", ["host"]],
   "89afd6fd3f7e1da0": ["El túnel de ", ["host"], " rechazó la conexión"],
@@ -7272,16 +7192,11 @@
   "c987a6d0235cc6c4": "Este dispositivo no puede acceder a T3 Connect",
   "8f820ec6dbabefd2": ["Este dispositivo no puede acceder al túnel de ", ["host"]],
   "5ec39810fe974f5c": ["T3 Connect no pudo acceder al túnel de ", ["host"]],
-  "54f31543c2029e2b": ["T4 en ", ["host"], " no aceptó este dispositivo"],
-  "d66de4e86af752af": ["T4 en ", ["host"], " no respondió"],
   "bb54c41bcdcd711b": [
     "En ",
     ["host"],
     ", revisa Ajustes > Compartir y acceso o ejecuta `t3 connect status`."
   ],
-  "e6c6f05c9b3d2219": "Conecta este dispositivo a internet. T4 se vuelve a conectar solo.",
-  "34572e1494122b7d": "Espera un momento. T4 lo reintenta solo.",
-  "441e8b640e476756": "Si sigue esperando, recarga o reinicia T4 en este dispositivo.",
   "d8acbd125d2486c5": [
     "En un dispositivo ya conectado a ",
     ["host"],
@@ -7301,7 +7216,6 @@
     ["host"],
     "."
   ],
-  "026f2b61538a411b": ["Actualiza T4 en ", ["host"], "."],
   "1bac9f2b328d0f1a": [
     "Activa la fecha y hora automáticas en este dispositivo y en ",
     ["host"],
@@ -7309,22 +7223,13 @@
   ],
   "959db46811a67482": "Comprueba que este dispositivo ha iniciado sesión en la misma cuenta de T3 Connect que el host.",
   "08623649139481e8": ["En ", ["host"], ", abre Ajustes > Compartir y acceso y activa T3 Connect."],
-  "8ef661515ad0f6dd": "Espera un minuto. T4 lo reintenta solo.",
-  "602e07d9e9e376c6": "Espera unos minutos. T4 lo reintenta solo.",
   "e3f82d69d5f4af68": "Si sigue fallando, copia el diagnóstico e infórmalo.",
-  "01befaf237e869d3": [
-    "Asegúrate de que ",
-    ["host"],
-    " está activo y de que T4 se está ejecutando en él."
-  ],
   "39eb7a38b5f05efa": [
     "Una VPN o un nodo de salida de Tailscale en ",
     ["host"],
     " puede bloquear el túnel (puerto 7844). Desactívalo o permite el túnel."
   ],
-  "c514fe6168d15b10": ["Abre o reinicia T4 en ", ["host"], "."],
   "9bf7e48e6694d2cf": ["Asegúrate de que ", ["host"], " está activo y conectado."],
-  "70c9273a90a86e5c": "Reinicia T4 en este dispositivo.",
   "a06bdd94d9a766d7": [
     "Si sigue fallando, quita ",
     ["host"],
@@ -7342,10 +7247,8 @@
     ["host"],
     "."
   ],
-  "37a1a2a3cafb16f3": ["Asegúrate de que T4 se está ejecutando en ", ["host"], "."],
   "908211dc25baaa25": "Vuelve a intentarlo. Si sigue fallando, copia el diagnóstico.",
   "febd60fc49e52e52": ["Túnel de ", ["host"]],
-  "0739f1fd2249c75b": ["T4 en ", ["host"]],
   "19525502f7f9d83d": "Causa",
   "142615b813f083e3": "Estado HTTP",
   "5097e97ca9105f0b": "Intentos",
@@ -7359,13 +7262,6 @@
   "1a0b465bc6ae14a6": [["host"], " no respondió en ninguna de las rutas guardadas."],
   "f5ab5f07f6647836": ["El perfil de conexión ", ["connectionId"], " no está disponible."],
   "1b71a62f4551088c": ["La credencial de conexión ", ["connectionId"], " no está disponible."],
-  "eb686058b317efea": [
-    "Esta dirección ahora ejecuta otra instalación de T4 (",
-    ["actual"],
-    ", no ",
-    ["expected"],
-    "). Elimina esta conexión y vuelve a añadirla."
-  ],
   "6a7eefcdebd51956": "La credencial del entorno no es válida.",
   "0a923bdf389555ac": "La credencial del entorno no concede el acceso necesario.",
   "b554ce38015db36b": "El entorno rechazó la solicitud de autenticación.",
@@ -7387,7 +7283,6 @@
     ],
     ")."
   ],
-  "bc7972da6055f056": ["T4 en ", ["host"], " estaba demasiado ocupado para responder."],
   "8abbb805af80b2a5": "Los datos de emparejamiento no son válidos.",
   "f0d1a3ad1f6a872f": [
     "Esa dirección lleva a ",
@@ -7397,8 +7292,6 @@
   "9e0bfb0117e752dd": "La URL del entorno no es válida.",
   "78b74c9039fcde9a": "Solo se pueden editar los entornos bearer guardados.",
   "3aebd53b885b54da": "La credencial bearer guardada no está disponible.",
-  "60c10b38b8f743aa": ["Actualiza T4 en ", ["host"], " manualmente; no puede actualizarse solo."],
-  "29a0452367396a9c": [["host"], " no volvió con una versión compatible de T4."],
   "967e098b5f1cd486": "Disponible",
   "e5178e2feb17b236": "Conectando...",
   "fc6c336587b4276a": "Esperando aprobación en el host",
@@ -7540,7 +7433,6 @@
   "95690dfe04bff138": ["El relay encontró un error interno (", ["reason"], ")."],
   "451052f59781a678": "Se agotó el tiempo de espera del relay antes de terminar la solicitud (HTTP 504). Vuelve a intentarlo en unos minutos. Si sigue fallando, copia el ID de traza cuando lo informes.",
   "cd1b7f7fe4209f60": ["El relay devolvió un HTTP ", ["status"], " inesperado."],
-  "cfdf0f1b0d70c7f8": "Estuvo sin conexión un tiempo, así que se eliminó su túnel de T3 Connect. Inicia T4 en ese equipo y actualízalo a la última versión para volver a conectar.",
   "2047a3b7ca77f365": "No se pudo cargar la clave de prueba DPoP del relay.",
   "9516251633488486": "Se agotó el tiempo del intercambio del token de acceso DPoP del relay.",
   "1860144bdea16f13": "Se agotó el tiempo al listar los entornos del relay.",
@@ -7653,6 +7545,7 @@
     ]
   ],
   "5906e2d9c2a37c35": ["'", ["name"], "' supera el límite de adjuntos de ", ["size"], "."],
+  "b4761d662bed1fc9": "No se puede bifurcar desde la última respuesta.",
   "7a852a806bf97a90": "No se pudo llegar a ese entorno a través de T3 Connect con esta cuenta.",
   "2cab5cc58b8bf952": "No se han comprobado las versiones de las herramientas del dispositivo.",
   "faf9a54c3da0cfa0": "Centro de dispositivos",
@@ -7926,12 +7819,9 @@
   "94e485621988ab44": ["Ruta: ", ["path"]],
   "ff56417bdb195448": ["Entorno: ", ["environment"]],
   "d4c2ae84e841347e": ["Esto quita ", ["count"], " entradas de proyecto agrupadas."],
-  "32d40c365a46de3b": "Esos hilos y los hilos archivados se eliminan de T4. Las sesiones del proveedor se conservan.",
-  "af888aad9d8ff2e0": "Los hilos archivados se eliminan de T4. Las sesiones del proveedor se conservan.",
   "bebcd316dae945d9": "Esto solo quita las entradas del proyecto, no los archivos del disco.",
   "35dbd4fa0d95b57e": "Las demás entradas de este proyecto agrupado no se ven afectadas.",
   "0e54bead1984a4c7": "Esta acción no se puede deshacer.",
-  "77aef6720f461280": "Esta sesión del entorno ya no es válida (invalid_credential). Actualiza la página o cierra y vuelve a abrir T4.",
   "f35ed412353e4761": "El entorno no respondió a la solicitud de la PR.",
   "fbd8f6c6e68baa18": "Se eliminó el entorno.",
   "d08ccb18ce9f350f": "La conexión HTTP del entorno no está lista.",
@@ -7993,7 +7883,6 @@
     "."
   ],
   "bea831d808c58a30": "Falló la actualización del servidor:",
-  "a06a4bf11a1d6fe5": "Herramientas de T4",
   "4794fd5ae2302a97": ["Siempre permitidas: ", ["count"]],
   "7d58eea9b7b3617b": "No se pudieron sincronizar los datos del entorno.",
   "1f18ce565b54190e": [
@@ -8175,7 +8064,6 @@
   "86fd5e56fce46f08": "Hook configurado",
   "983f531acc51c3c2": "¿Por qué se me pregunta esto?",
   "2f74dfe54d8347e3": "El acceso completo omite las aprobaciones, pero una regla de preguntar en los ajustes del propio agente coincide con esta acción, así que sigue preguntando. Quita o restringe esa regla para dejar de ver estas solicitudes.",
-  "9cd048e3acda176a": "El acceso completo omite las aprobaciones, pero el agente sigue deteniéndose en algunas comprobaciones de seguridad propias que ningún ajuste puede omitir, como una eliminación cuya ruta no puede verificar. T4 no puede desactivarlas, así que revisa la solicitud y apruébala si es lo que esperas.",
   "1c7d050a23500052": [
     [
       "count",
@@ -10210,6 +10098,48 @@
   "099eef32a2cf82a1": "Plantilla de imagen",
   "26916b8f5cd2d44b": "Plantilla de correo electrónico",
   "06b52c7c27f85367": "Plantilla de Slack",
+  "1fa5fc7da32a345d": "Open VSX devolvió detalles del tema con formato incorrecto.",
+  "c2e3c3c3b63ea680": "Open VSX tardó demasiado en responder.",
+  "027f403ccd41459f": "La búsqueda de Open VSX no está disponible ahora mismo.",
+  "4d61476f04edf4a9": "Open VSX devolvió una respuesta inesperadamente grande.",
+  "2e694fc04d46f45a": "Open VSX devolvió una respuesta ilegible.",
+  "84f1da06fe6a969e": "Open VSX devolvió una respuesta de búsqueda ilegible.",
+  "ec69f8d97868d1c4": "Los detalles del tema de Open VSX no están disponibles.",
+  "6319cbefc79efd83": "Open VSX devolvió una respuesta de detalles inesperadamente grande.",
+  "ebae9b409a1fa046": "Open VSX devolvió un manifiesto inesperadamente grande.",
+  "2d4b659296aa63ad": "Manifiesto de la extensión",
+  "f6984f01415c7949": "Open VSX devolvió detalles del tema ilegibles.",
+  "97bc0c1adce990b6": "Los detalles del tema de Open VSX no están disponibles ahora mismo.",
+  "b1af34ecfb358375": [["description"], " no es un JSON válido."],
+  "d7c1bbca6cd628f4": "La ruta del tema no es una ruta relativa segura del paquete.",
+  "ce1beeedeb1b46a6": "La ruta del tema sale del paquete de la extensión.",
+  "9c16b6c4dda2ddbd": "Ese paquete de extensión no tiene directorio ZIP.",
+  "8960d0b3fbb841c4": "Ese paquete de extensión tiene un directorio ZIP no válido.",
+  "037fb626ffb2a749": "Ese paquete de extensión tiene demasiados archivos.",
+  "71a445a24349db4f": "Ese paquete de extensión tiene metadatos ZIP64 no compatibles.",
+  "470973131e369710": "Ese paquete de extensión supera el límite seguro de importación al descomprimirse.",
+  "d433b9cbdfdd059a": "Ese paquete de extensión tiene una tasa de compresión insegura.",
+  "1c56b4b9364b22d4": ["Falta ", ["description"], " en el paquete de la extensión."],
+  "95745db4630ee73f": [["description"], " tiene metadatos de tamaño ilegibles."],
+  "9d8ceefbe758be27": [["description"], " es demasiado grande."],
+  "331d927b0401fd43": "Los includes del tema están anidados demasiado profundamente.",
+  "a9fea5530c531a91": "Los includes del tema contienen un ciclo.",
+  "fecee82bdd64ccc9": "Esa extensión hace referencia a demasiados archivos de tema.",
+  "91c6c1ad2a9d6a9c": "No se pudo descargar ese tema de Open VSX.",
+  "4af9ddcb8e34d86e": "Esa extensión de tema es demasiado grande para importarla de forma segura.",
+  "a70a730797ff0829": "Esa extensión de Open VSX no tiene un manifiesto legible.",
+  "1c63acc81dd47294": "El manifiesto de esa extensión de Open VSX es demasiado grande.",
+  "7f5db54c4b687546": "Esa extensión no contiene temas de color.",
+  "89d828d37f0323e9": "Esa extensión contiene demasiados temas de color para importarlos de forma segura.",
+  "75c450c2fa57ab13": "Ese tema de Open VSX no tiene una suma de comprobación legible.",
+  "0e3160abf579fbe3": "La respuesta de suma de comprobación de Open VSX no es válida.",
+  "d714ff16813afa89": "Ese tema de Open VSX tiene una suma de comprobación no válida.",
+  "5567f39cde88160b": "Ese tema de Open VSX no superó la comprobación de integridad.",
+  "4d514e1225a5edba": "No se pudo abrir ese paquete de extensión de Open VSX.",
+  "fa5e7cd6b78fa81f": "Ese paquete de extensión no coincide con el tema de Open VSX seleccionado.",
+  "db8f903a7fe7f4bc": "Ese paquete de extensión no coincide con la licencia que anuncia.",
+  "1e04834c2ea257b5": "Uno o más temas de color de esa extensión no se pudieron importar de forma segura.",
+  "c6b2ce032370ce8d": "Esa extensión no tiene temas de color compatibles.",
   "a9fc75232c0c5868": [["ms"], " ms"],
   "e52d745db2bfc09c": [["minutes"], " min ", ["seconds"], " s"],
   "69643c4709fff61e": [["hours"], " h ", ["minutes"], " min ", ["seconds"], " s"],
@@ -10220,15 +10150,7 @@
   "b6696b946a92478c": [["name"], " (configuración, al resolver)"],
   "28876a1af0f91aaf": [["name"], " (configuración)"],
   "88cabe9d3d76aa3c": [["name"], " (al resolver)"],
-  "e8df9e4ca5d76315": [
-    "Este prompt tiene más de ",
-    ["maxLength"],
-    " caracteres, así que T4 no lo abrió."
-  ],
-  "ccab2e4130edd03b": "Este prompt solo tenía caracteres ocultos, así que puede ser malicioso. T4 no lo abrió.",
-  "a3e0f78f3ab5cd85": "Este enlace apunta a una pull request que T4 no puede leer.",
   "7e2a2a42f64ae9aa": "Este enlace no tiene prompt.",
-  "6a6b022a1887f530": "Este enlace apunta a un repositorio que T4 no puede leer.",
   "f6dd82054d2c8b75": [
     "Cuando te detengas, ",
     ["environment"],
@@ -10360,6 +10282,35 @@
   "adc1435d48c7bf60": "Renderizar una página HTML",
   "badd5d18a9ce67c5": "Enviar un mensaje",
   "0a88f7770070aeed": ["Terminal ", ["number"]],
+  "ad2f325760285323": [
+    "El color de \"",
+    ["role"],
+    "\" debe ser un color CSS literal, como oklch(0.62 0.2 280)."
+  ],
+  "d5dfb268e502f3b3": "Los colores del tema deben ser objetos.",
+  "dd60a46ac888eaea": ["\"", ["role"], "\" no es un rol de color de tema compatible."],
+  "8a864eb35972718e": "Añade al menos un rol de color al archivo del tema.",
+  "e2d0451ba6d5d4b9": ["El \"", ["name"], "\" del tema debe ser un color CSS literal."],
+  "3dd8c94d9649c4fd": "Los archivos de tema deben contener un objeto JSON.",
+  "707881616f159f66": [
+    "Este archivo de tema usa una versión no compatible. Se esperaba ",
+    ["version"],
+    "."
+  ],
+  "5b6419104919e4c6": "Los archivos de tema necesitan un nombre (48 caracteres o menos).",
+  "fca3d4d32e9d71cf": "Los archivos de tema necesitan una apariencia \"light\" o \"dark\".",
+  "5333882d6c788a59": "Los archivos de tema necesitan un objeto colors.",
+  "0e8dde6012141c76": "Los id de tema solo pueden contener letras minúsculas, números y guiones.",
+  "3d51a008799623ef": ["El id de tema \"", ["id"], "\" está reservado."],
+  "1b5616c4e07395de": "Las colecciones de temas necesitan un id y una etiqueta válidos.",
+  "ba7d611583efec3f": ["El CSS del tema debe ser texto de ", ["max"], " caracteres o menos."],
+  "2824b01c94cdc642": "Las variantes del tema deben ser un objeto.",
+  "cae547f9f04e2b93": "Las variantes del tema solo pueden llamarse \"light\" o \"dark\".",
+  "52655ea85f8fb5ab": [
+    "Las variantes del tema no deben repetir la apariencia base \"",
+    ["appearance"],
+    "\"."
+  ],
   "c6fd2848c9e031cd": ["La entrada de licencia ", ["number"], " no es un objeto."],
   "2b05c9878fcc5d2a": ["La entrada de licencia ", ["number"], " tiene una forma no válida."],
   "16cb762620e33d30": "El manifiesto de licencias de código abierto tiene un formato no compatible.",
@@ -10386,6 +10337,8 @@
   "68a6002c522ab033": ["Leyó un archivo y ", ["count"], " más"],
   "27b24e3e8eaada60": ["Leyó ", ["path"], " y ", ["count"], " más"],
   "1eda8f0046341481": ["Leyó ", ["path"]],
+  "15166c1be00d83be": "No disponible",
+  "9934be8a15d616f3": [["amount"], " (parcial)"],
   "730cbd27813906fc": [
     [
       "count",
@@ -10474,6 +10427,9 @@
   "83f1507db48c66df": "se restablece ahora",
   "39adbae8d6cc5a6e": ["en ", ["duration"]],
   "ef8e07afd76da1f0": ["↻ ", ["duration"]],
+  "5a9071da109c45cb": "Ese archivo de tema no es un JSON válido.",
+  "891e0ec4c7b45484": "Tema de VS Code",
+  "a7bcc4ed3e4e3383": "Ese tema de VS Code no tiene el color \"editor.background\", así que no hay nada a partir de lo que crear una paleta.",
   "816a5b426cba009e": "Archivados",
   "16da8b4d8924a6a2": "Chat",
   "e16a5f04ad34bea6": "Editar tarea programada",
@@ -10488,7 +10444,6 @@
   "359a378d204fef31": "Dev",
   "5d4dcc8a1fbee6bf": "Vista previa",
   "72204cfcf2944f48": "Superficie de control móvil para tus entornos de código en vivo",
-  "fdcea661313fef51": "T4, Hilos",
   "fef8fba3d31d6e90": ["Reintentar la subida de ", ["name"]],
   "c487d01b5d9e8bf4": ["Subiendo ", ["name"], ", ", ["percent"], "%"],
   "b7fc3c8b11777d62": ["Abrir ", ["name"]],
@@ -11182,7 +11137,6 @@
       "t": "s"
     }
   },
-  "150e539958603437": "Ayuda al equipo de T4 a solucionar problemas de conexión. Las trazas incluyen tiempos, tipos de error, un ID de esta sesión de la app y la versión de la app, nunca tus hilos, prompts ni código. Puedes cambiarlo en Ajustes > Acerca de T4 > Diagnóstico.",
   "303f9e0e53a6ce33": ["Acciones de ", ["environment"]],
   "380ac33a4ff9f22e": "Cargando entornos",
   "5db99c0d6e154509": "Las conexiones de este dispositivo se gestionan en Ajustes.",
@@ -11346,14 +11300,8 @@
   "7464b878a45eda77": "Los registros de fallos al iniciar solo se guardan en las compilaciones de la tienda y de TestFlight.",
   "b769ecfb64585798": "Informes de fallos",
   "dc7bb245682702c3": "Enviar informes de fallos",
-  "bc649f960d011a68": [
-    "Cuando la app se conecta a un ordenador mediante ",
-    ["product"],
-    ", envía al equipo de T4 cuánto tardó cada paso, el tipo de error, un ID de esta sesión de la app y la versión de la app. Las trazas nunca incluyen tus hilos, prompts ni código."
-  ],
   "93eb8ae0bf209025": "Leyendo el registro de fallos…",
   "4429ccae147b2b2f": "Pega el informe en una incidencia de GitHub. Contiene la versión de la app, el mensaje de error de JavaScript y la pila de componentes. Los mensajes de error pueden citar valores de la app, así que revísalo antes de compartirlo.",
-  "73eb22d46e4e942e": "Cuando la app falla o encuentra un error, envía al equipo de T4 el mensaje de error, la traza de la pila, la versión de la app y el modelo y la versión del sistema del dispositivo. Cada inicio también envía tiempos de arranque. Los informes llevan un ID aleatorio para esta instalación.",
   "1dd993097b000338": "No se pudo mostrar el diff",
   "9f5803fbf9c4c9f2": "Prueba a cargar de nuevo la vista del diff.",
   "6303d25312581389": "Reintentar diff",
@@ -13205,7 +13153,6 @@
   ],
   "1f8486f9b5a75976": "No se pudo guardar el acceso al uso",
   "411d9136c9e0dae3": "¿Mostrar el uso de los agentes?",
-  "d3e3ea9088cc884e": "T4 lee esto de cada agente en todo el sistema. Elige qué agentes permitir.",
   "16d1331d666983ae": "Puedes cambiarlo para cada agente en Configuración → Proveedores en la web o el escritorio.",
   "20b2af0ee024aed5": [["environment"], " · ", ["detail"]],
   "a4620bf76d66be52": "Permitir",
@@ -13366,7 +13313,6 @@
   "7b24d6356be51736": "Iniciar dictado",
   "6cd19936ba9f9f89": "Reintentar dictado",
   "136e886dfbe5951a": "La grabadora de voz no está lista. Inténtalo de nuevo.",
-  "4402f6c397c5bf82": "Actualiza T4 para transcribir en un entorno.",
   "60fbd9ca94b40a70": ["Motivo de ", ["title"]],
   "5609160185fd6322": [
     "preguntó",
@@ -13716,13 +13662,7 @@
   "d026e4c5624bd14c": ["Fijar ", ["title"]],
   "4b3c32488aeb6888": ["La sesión de este dispositivo en ", ["host"], " caducó"],
   "4f999b756625e3c9": ["El acceso de este dispositivo a ", ["host"], " fue revocado"],
-  "a274c49976327e1d": ["T4 en ", ["host"], " no recibió el inicio de sesión de este dispositivo"],
   "96b19540d3b0d48b": "T3 Connect rechazó la prueba de inicio de sesión de este dispositivo",
-  "36e89eaec0c006d3": [
-    "T4 en ",
-    ["host"],
-    " rechazó la prueba de inicio de sesión de este dispositivo"
-  ],
   "99764ff16fb386f2": ["Este dispositivo no tiene permiso para acceder a ", ["host"]],
   "f121312ffb55e385": [
     "La sesión de este dispositivo en ",
@@ -13774,11 +13714,6 @@
     " no concede el acceso necesario. Emparéjalo de nuevo con un enlace de emparejamiento de ",
     ["host"],
     " que incluya los permisos necesarios."
-  ],
-  "b3e7a5500411d9d2": [
-    "T4 en ",
-    ["host"],
-    " no aceptó el inicio de sesión de este dispositivo. Reintenta o cierra sesión en T3 Connect y vuelve a iniciar sesión."
   ],
   "57b997ea239b01eb": "El entorno no recibió credenciales para esta solicitud.",
   "4e35f20768655e8d": "La sesión del entorno ha caducado.",
@@ -13854,7 +13789,6 @@
   "06159fe223ae0433": "Omitir bloques de código",
   "95be9183d2878d55": "Detener la vista previa",
   "92d17671e6a4dff8": "Reproducir vista previa",
-  "7feee39c2bda840e": "Esto es T4. La respuesta de tu agente está lista para leerse en voz alta.",
   "8ed56457c94b3078": "Se ejecuta en el entorno seleccionado, así que las respuestas se leen sin salir de él.",
   "635dac88b4f0e978": ["Cancelar la descarga de ", ["name"]],
   "f3df412f1662e110": [["percent"], "% descargado"],
@@ -14092,12 +14026,10 @@
   "3191668c53a48a74": "Detener la grabación de vídeo",
   "b3e9819921187846": "No se pudo abrir la cámara.",
   "ee904ce2d9eb12e8": "No se pudo cargar esta imagen.",
-  "066076b84bb84247": "Permite que T4 añada fotos en Ajustes.",
   "9cbfb8fc9be6b579": ["Siguiendo las solicitudes de incorporación ", ["references"]],
   "8aa9ad39cfb09049": "El relay está limitando las actualizaciones de actividad del agente de este entorno.",
   "a00650204a67f954": "Solo se puede emparejar directamente una dirección que haya encontrado T3 Connect.",
   "3706b4712aa54731": "Conéctate a este entorno antes de emparejar directamente.",
-  "764ada668d74eb97": "Actualiza T4 en este entorno para emparejar directamente.",
   "2f27f3ecb9bf8c15": ["El entorno no pudo emitir un código de emparejamiento: ", ["cause"]],
   "fdf05ae83a79abfe": "Este entorno ya no está guardado.",
   "515cd49a93147b17": "Este dispositivo no pudo firmar la solicitud de emparejamiento.",
@@ -14234,8 +14166,6 @@
   "36f90da0385c22bf": ["Conectando con ", ["target"], "…"],
   "a225a064cdcfc41a": [["target"], " aún no ha aprobado este dispositivo."],
   "9a0dec0467a9d35e": ["No se pudo conectar con ", ["target"], "."],
-  "7cbae872f1b5344a": [["target"], " no está en línea en T4."],
-  "322ce74aa279e21b": "Inicia T4 allí y vuelve a conectar para vincular sin un código de emparejamiento.",
   "652e3e4292197762": "Solo cuando un hilo te necesita",
   "c484a6192b725afd": "Aprobaciones, preguntas y fallos. Los turnos terminados no avisan.",
   "733b1f24386eec96": "No se pudieron actualizar las notificaciones",
@@ -14358,11 +14288,9 @@
       }
     ]
   ],
-  "ee35c8b2ccde02fc": "Pide a un agente en T4 que cree un widget",
   "16c8e9fab922a117": "Este widget se eliminó",
   "78ec8705c8d14b46": "Actualizado {time}",
   "90edb9eecfedfd91": "Widgets de la pantalla de inicio",
-  "fd132e5d561cd63c": "Pide un widget a un agente, como «un widget con mis PR abiertas». Luego añade el widget de T4 a tu pantalla de inicio y selecciónalo.",
   "c543325e531ea56f": "La conexión se perdió antes de que se cargaran los widgets.",
   "4d7489f5c0d58939": "El servidor de este entorno aún no admite widgets de la pantalla de inicio.",
   "1a6d5148c6afc7b2": "Cargando widgets…",
@@ -14441,31 +14369,186 @@
   ],
   "6310de4b0aa9e385": ["Chat iniciado en ", ["project"], "."],
   "af14d98ea14638ce": ["Se inició ", ["title"], "."],
-  "5f76b9b60011b2c8": "T4 no pudo hacerlo.",
-  "095201b9a243dfd5": "Tardó demasiado, así que T4 no lo hizo. Inténtalo de nuevo.",
-  "6a06ab49175b9f3f": "T4 no pudo leer las ramas del proyecto. Inténtalo de nuevo.",
   "f4b11cba3f95acdb": "Widget de la pantalla de inicio",
   "3de27c47288a73e8": "Cargando widget…",
   "79660b93d914e497": "Este widget se eliminó.",
   "c9dfe145a351c5d0": "Widget de la pantalla de inicio",
   "2c8c9a369371dbc7": "Los widgets de la pantalla de inicio no son compatibles con esta app.",
   "6759f4c70136add9": "Añadir a la pantalla de inicio",
-  "11648b4459a8bd0d": [
-    "Mantén pulsado un espacio vacío de la pantalla de inicio, toca Editar y luego Añadir widget. Busca T4 y añade Custom Widget. Después mantenlo pulsado, toca Editar widget y elige «",
-    ["title"],
-    "»."
-  ],
   "4db0f99622091c2c": "No se pudo cargar este widget. Comprueba que su entorno esté conectado.",
-  "38ebbda6a709b2a7": [
-    "Mantén pulsado un espacio vacío de la pantalla de inicio, toca Widgets y añade Custom Widget de T4. Después elige «",
-    ["title"],
-    "»."
-  ],
   "1d39176684bf17b3": "No se pudieron insertar las instrucciones de la habilidad. Elige un archivo de habilidad local completo y legible.",
   "184a922d82984a2b": "Estas instrucciones de la habilidad harían que el mensaje fuera demasiado largo para enviarlo. Acorta el borrador o elige una habilidad más corta.",
   "0a0aefcbfebac904": [["hop"], " · Falló"],
   "1200e62a6d540c14": [["hop"], " · Sin comprobar"],
   "35191466396e93e0": ["+", ["percent"], " % ahora"],
   "eb1790e015a8b351": ["+", ["percent"], " % Se restablece en un momento"],
-  "8e371011c030c973": ["+", ["percent"], " % en ", ["duration"]]
+  "8e371011c030c973": ["+", ["percent"], " % en ", ["duration"]],
+  "4b382c3c5fca62e3": ["Actualiza T4 en ", ["environment"]],
+  "b01e50ac203d090a": [
+    ["environment"],
+    " ejecuta una versión de T4 que no puede abrir sus páginas de localhost en este dispositivo. Actualízala allí y vuelve a intentarlo."
+  ],
+  "796a1fc790a3353d": [
+    ["device"],
+    " se conectó a través de ",
+    ["product"],
+    ". Si no fuiste tú, quítalo en Ajustes → Acceso en T4 en ese ordenador."
+  ],
+  "62451d9b78ad03d4": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " dispositivo se conectó"],
+        "other": [["count"], " dispositivos se conectaron"]
+      }
+    ],
+    " a través de ",
+    ["product"],
+    ". Si no fuiste tú, quítalos en Ajustes → Acceso en T4 en ese ordenador."
+  ],
+  "e50b06daa2c0687d": [
+    ["device"],
+    " se conectó a través de ",
+    ["product"],
+    ". Si no fuiste tú, quítalo en Ajustes → Acceso en T4 en cada ordenador."
+  ],
+  "b166cfcd4a3b2173": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " dispositivo se conectó"],
+        "other": [["count"], " dispositivos se conectaron"]
+      }
+    ],
+    " a través de ",
+    ["product"],
+    ". Si no fuiste tú, quítalos en Ajustes → Acceso en T4 en cada ordenador."
+  ],
+  "94366887ca853d6c": [
+    "Quedan ",
+    ["free"],
+    " donde T4 guarda sus datos y worktrees. Los agentes fallan cuando se llena. Elimina los worktrees que ya no necesites."
+  ],
+  "d301883b4591b27f": "Actualiza el servidor de T4 del entorno para explorar issues.",
+  "618edf8267590f25": "Los agentes también informan por su cuenta de los problemas que encuentran en T4.",
+  "4ffaf0dfcfbdd5cb": ["Desactivar ", ["server"], " para los agentes en T4"],
+  "0340eb4fa2f23081": "Enviado por T4",
+  "0ccb420862147950": [["organization"], " gestiona las actualizaciones de T4."],
+  "4c6a26b43dd52338": [
+    ["organization"],
+    " gestiona las actualizaciones de T4. Solo se pueden instalar versiones estables."
+  ],
+  "7aa1a3758f0cd0bf": [
+    "Prepara el contexto mientras el agente trabaja con ",
+    ["providers"],
+    ". En ",
+    ["openCode"],
+    ", los cambios se aplican la próxima vez que T4 inicia el servidor. En pruebas con Codex, las pausas pasaron de 7–8 segundos a unos 20 ms. Codex necesita compactación remota v2 y aplica los cambios en el siguiente turno."
+  ],
+  "7f50433a79710a8e": "Concede a T4 acceso total al disco en Ajustes del Sistema → Privacidad y seguridad y vuelve a intentarlo.",
+  "1abff94df97c930f": "macOS puede incluir los agentes locales y sus herramientas en el consumo de memoria de T4.",
+  "dcf53c89cbf10176": [
+    "Los agentes locales y sus herramientas usan unos ",
+    ["usage"],
+    ". macOS puede incluirlos en el consumo de memoria de T4."
+  ],
+  "a524077cc6838fef": "Recordar para esta sesión",
+  "ee307affaf722152": "Se responderá automáticamente a las solicitudes que coincidan hasta que elimines este secreto en Ajustes → Secretos.",
+  "ae3cf81cc7f002d1": "Mantén pulsado para guardar para esta sesión",
+  "4966292728b01fd3": "Guardar y usar",
+  "d470b5f1363d3e0e": "Usar una vez",
+  "e644d268e9bfc43f": "Enviado en privado",
+  "8f66dbe9321ff0c6": "Se usó una vez. No se pudo guardar este secreto para futuras solicitudes.",
+  "5ee92c31a573285c": [
+    "Este cliente necesita un servidor más reciente. Actualiza T4 en ",
+    ["host"],
+    " para conectarte."
+  ],
+  "674c5521aafe5ec2": [["host"], " ejecuta una versión antigua de T4"],
+  "7c01df08555bccd3": ["El túnel funciona, pero T4 en ", ["host"], " no respondió"],
+  "3e84493c36aa82d7": ["T4 en ", ["host"], " envió una respuesta inesperada"],
+  "54f31543c2029e2b": ["T4 en ", ["host"], " no aceptó este dispositivo"],
+  "d66de4e86af752af": ["T4 en ", ["host"], " no respondió"],
+  "e6c6f05c9b3d2219": "Conecta este dispositivo a internet. T4 se vuelve a conectar solo.",
+  "34572e1494122b7d": "Espera un momento. T4 lo reintenta solo.",
+  "441e8b640e476756": "Si sigue esperando, recarga o reinicia T4 en este dispositivo.",
+  "026f2b61538a411b": ["Actualiza T4 en ", ["host"], "."],
+  "8ef661515ad0f6dd": "Espera un minuto. T4 lo reintenta solo.",
+  "602e07d9e9e376c6": "Espera unos minutos. T4 lo reintenta solo.",
+  "01befaf237e869d3": [
+    "Asegúrate de que ",
+    ["host"],
+    " está activo y de que T4 se está ejecutando en él."
+  ],
+  "c514fe6168d15b10": ["Abre o reinicia T4 en ", ["host"], "."],
+  "70c9273a90a86e5c": "Reinicia T4 en este dispositivo.",
+  "37a1a2a3cafb16f3": ["Asegúrate de que T4 se está ejecutando en ", ["host"], "."],
+  "0739f1fd2249c75b": ["T4 en ", ["host"]],
+  "eb686058b317efea": [
+    "Esta dirección ahora ejecuta otra instalación de T4 (",
+    ["actual"],
+    ", no ",
+    ["expected"],
+    "). Elimina esta conexión y vuelve a añadirla."
+  ],
+  "bc7972da6055f056": ["T4 en ", ["host"], " estaba demasiado ocupado para responder."],
+  "60c10b38b8f743aa": ["Actualiza T4 en ", ["host"], " manualmente; no puede actualizarse solo."],
+  "29a0452367396a9c": [["host"], " no volvió con una versión compatible de T4."],
+  "cfdf0f1b0d70c7f8": "Estuvo sin conexión un tiempo, así que se eliminó su túnel de T3 Connect. Inicia T4 en ese equipo y actualízalo a la última versión para volver a conectar.",
+  "32d40c365a46de3b": "Esos hilos y los hilos archivados se eliminan de T4. Las sesiones del proveedor se conservan.",
+  "af888aad9d8ff2e0": "Los hilos archivados se eliminan de T4. Las sesiones del proveedor se conservan.",
+  "77aef6720f461280": "Esta sesión del entorno ya no es válida (invalid_credential). Actualiza la página o cierra y vuelve a abrir T4.",
+  "a06a4bf11a1d6fe5": "Herramientas de T4",
+  "9cd048e3acda176a": "El acceso completo omite las aprobaciones, pero el agente sigue deteniéndose en algunas comprobaciones de seguridad propias que ningún ajuste puede omitir, como una eliminación cuya ruta no puede verificar. T4 no puede desactivarlas, así que revisa la solicitud y apruébala si es lo que esperas.",
+  "e8df9e4ca5d76315": [
+    "Este prompt tiene más de ",
+    ["maxLength"],
+    " caracteres, así que T4 no lo abrió."
+  ],
+  "ccab2e4130edd03b": "Este prompt solo tenía caracteres ocultos, así que puede ser malicioso. T4 no lo abrió.",
+  "a3e0f78f3ab5cd85": "Este enlace apunta a una pull request que T4 no puede leer.",
+  "6a6b022a1887f530": "Este enlace apunta a un repositorio que T4 no puede leer.",
+  "fdcea661313fef51": "T4, Hilos",
+  "150e539958603437": "Ayuda al equipo de T4 a solucionar problemas de conexión. Las trazas incluyen tiempos, tipos de error, un ID de esta sesión de la app y la versión de la app, nunca tus hilos, prompts ni código. Puedes cambiarlo en Ajustes > Acerca de T4 > Diagnóstico.",
+  "bc649f960d011a68": [
+    "Cuando la app se conecta a un ordenador mediante ",
+    ["product"],
+    ", envía al equipo de T4 cuánto tardó cada paso, el tipo de error, un ID de esta sesión de la app y la versión de la app. Las trazas nunca incluyen tus hilos, prompts ni código."
+  ],
+  "73eb22d46e4e942e": "Cuando la app falla o encuentra un error, envía al equipo de T4 el mensaje de error, la traza de la pila, la versión de la app y el modelo y la versión del sistema del dispositivo. Cada inicio también envía tiempos de arranque. Los informes llevan un ID aleatorio para esta instalación.",
+  "d3e3ea9088cc884e": "T4 lee esto de cada agente en todo el sistema. Elige qué agentes permitir.",
+  "4402f6c397c5bf82": "Actualiza T4 para transcribir en un entorno.",
+  "a274c49976327e1d": ["T4 en ", ["host"], " no recibió el inicio de sesión de este dispositivo"],
+  "36e89eaec0c006d3": [
+    "T4 en ",
+    ["host"],
+    " rechazó la prueba de inicio de sesión de este dispositivo"
+  ],
+  "b3e7a5500411d9d2": [
+    "T4 en ",
+    ["host"],
+    " no aceptó el inicio de sesión de este dispositivo. Reintenta o cierra sesión en T3 Connect y vuelve a iniciar sesión."
+  ],
+  "7feee39c2bda840e": "Esto es T4. La respuesta de tu agente está lista para leerse en voz alta.",
+  "066076b84bb84247": "Permite que T4 añada fotos en Ajustes.",
+  "764ada668d74eb97": "Actualiza T4 en este entorno para emparejar directamente.",
+  "7cbae872f1b5344a": [["target"], " no está en línea en T4."],
+  "322ce74aa279e21b": "Inicia T4 allí y vuelve a conectar para vincular sin un código de emparejamiento.",
+  "ee35c8b2ccde02fc": "Pide a un agente en T4 que cree un widget",
+  "fd132e5d561cd63c": "Pide un widget a un agente, como «un widget con mis PR abiertas». Luego añade el widget de T4 a tu pantalla de inicio y selecciónalo.",
+  "5f76b9b60011b2c8": "T4 no pudo hacerlo.",
+  "095201b9a243dfd5": "Tardó demasiado, así que T4 no lo hizo. Inténtalo de nuevo.",
+  "6a06ab49175b9f3f": "T4 no pudo leer las ramas del proyecto. Inténtalo de nuevo.",
+  "11648b4459a8bd0d": [
+    "Mantén pulsado un espacio vacío de la pantalla de inicio, toca Editar y luego Añadir widget. Busca T4 y añade Custom Widget. Después mantenlo pulsado, toca Editar widget y elige «",
+    ["title"],
+    "»."
+  ],
+  "38ebbda6a709b2a7": [
+    "Mantén pulsado un espacio vacío de la pantalla de inicio, toca Widgets y añade Custom Widget de T4. Después elige «",
+    ["title"],
+    "»."
+  ]
 }

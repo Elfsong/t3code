@@ -1,6 +1,9 @@
 import { expect, it } from "vite-plus/test";
 
-import { formatInlineContextReference, splitPromptWords } from "./composerContextReferences";
+import {
+  formatInlineContextReference,
+  splitPromptWords,
+} from "@t3tools/client-runtime/composer-editor/inline-context-references";
 
 const pdf = formatInlineContextReference({ kind: "file", contextId: "file_pdf", label: "a.pdf" });
 const png = formatInlineContextReference({ kind: "image", contextId: "image_png", label: "b.png" });
