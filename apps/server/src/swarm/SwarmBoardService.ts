@@ -13,7 +13,7 @@ import * as Stream from "effect/Stream";
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
 import * as SwarmBoardStore from "./SwarmBoardStore.ts";
 
-export const SWARM_COORDINATOR_NAME = "coordinator";
+const SWARM_COORDINATOR_NAME = "coordinator";
 
 /** A member named more often than this in the window still gets the post on the board, unwoken. */
 export const SWARM_WAKES_PER_WINDOW = 12;
@@ -25,20 +25,20 @@ export interface SwarmMember {
 }
 
 /** A member's name is its thread title, as the coordinator set it: lowercase, no spaces. */
-export const swarmMemberName = (title: string): string =>
+const swarmMemberName = (title: string): string =>
   title.trim().toLowerCase().replaceAll(/\s+/g, "-");
 
 const MENTION = /(?<![\p{L}\p{N}_@])@([\p{L}\p{N}_][\p{L}\p{N}_.-]*)/gu;
 
 /** The names a post addresses with `@name`, lowercase, each once, without trailing punctuation. */
-export const swarmMentions = (text: string): ReadonlyArray<string> => [
+const swarmMentions = (text: string): ReadonlyArray<string> => [
   ...new Set(
     [...text.matchAll(MENTION)].map((match) => match[1]!.toLowerCase().replace(/[.-]+$/, "")),
   ),
 ];
 
 /** What a mentioned member receives: the post itself and how to answer. */
-export const swarmMentionMessage = (post: SwarmBoardPost): string =>
+const swarmMentionMessage = (post: SwarmBoardPost): string =>
   `[Swarm board #${post.seq}] ${post.authorThreadId === null ? "The user" : `\`${post.authorName}\``} mentioned you:\n\n${post.text}\n\nAnswer on the board with \`swarm_board\` (\`action:"post"\`). Earlier posts: \`action:"read"\`.`;
 
 export class SwarmBoardService extends Context.Service<

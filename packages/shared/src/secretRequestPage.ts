@@ -49,7 +49,7 @@ function reasonLink(reason: string): string | null | undefined {
 type RequestPage = { readonly url?: string | undefined; readonly reason: string };
 
 /** No page is its own scope. Invalid or ambiguous links must not fall back to that scope. */
-export function secretRequestPage(item: RequestPage): URL | null | undefined {
+function secretRequestPage(item: RequestPage): URL | null | undefined {
   const raw = item.url ?? reasonLink(item.reason);
   return raw == null ? raw : secretRequestPageUrl(raw);
 }

@@ -16,7 +16,7 @@ export interface UsageLines {
 }
 
 // A day of readings, one every five seconds.
-export const GPU_USAGE_KEPT_SAMPLES = 17_280;
+const GPU_USAGE_KEPT_SAMPLES = 17_280;
 export const GPU_USAGE_RANGES_MINUTES = [10, 240, 1_440] as const;
 export type GpuUsageRangeMinutes = (typeof GPU_USAGE_RANGES_MINUTES)[number];
 

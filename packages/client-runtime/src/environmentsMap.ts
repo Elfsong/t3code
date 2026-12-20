@@ -188,7 +188,7 @@ export interface FleetGraph {
 }
 
 export const fleetEnvironmentNodeId = (environmentId: EnvironmentId) => `env:${environmentId}`;
-export const fleetDeviceNodeId = (key: string) => `device:${key}`;
+const fleetDeviceNodeId = (key: string) => `device:${key}`;
 /** This app or another device: where routes and sessions start, never a machine to link. */
 export const isFleetClientNodeId = (id: string) =>
   id === FLEET_CLIENT_NODE_ID || id.startsWith("device:");

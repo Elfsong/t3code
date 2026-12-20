@@ -13,9 +13,9 @@ import type { ChildProcessSpawner } from "effect/process";
 
 import { runSshCommand, shellSingleQuote, targetConnectionKey } from "./command.ts";
 
-export const GPU_USAGE_INTERVAL_SECONDS = 5;
+const GPU_USAGE_INTERVAL_SECONDS = 5;
 /** A day of samples per machine. */
-export const GPU_USAGE_KEPT_SAMPLES = 17_280;
+const GPU_USAGE_KEPT_SAMPLES = 17_280;
 // A session's output is held until it ends, so a session is kept short enough to stay small.
 const SESSION_SECONDS = 1_800;
 // A machine nobody looked at for this long is no longer read.

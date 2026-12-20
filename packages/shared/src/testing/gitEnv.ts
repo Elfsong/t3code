@@ -1,4 +1,10 @@
+import * as NodeOS from "node:os";
+
 import { unsetInheritedGitRepositoryEnv } from "./gitRepositoryEnv.ts";
+
+// Keep machine configuration and its hooks out of fixture repositories.
+process.env.GIT_CONFIG_GLOBAL ??= NodeOS.devNull;
+process.env.GIT_CONFIG_NOSYSTEM ??= "1";
 
 // A test run started from `git bisect run`, `git rebase --exec` or a hook inherits GIT_DIR. Every git
 // command a test or the code under test starts would then write into that repository.

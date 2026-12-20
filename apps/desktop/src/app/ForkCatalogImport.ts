@@ -10,7 +10,7 @@ import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 
-export const IMPORT_FILE_NAME = "connection-catalog.import-from-t3.json";
+const IMPORT_FILE_NAME = "connection-catalog.import-from-t3.json";
 
 /** Reads the pending import, if any. Failures leave the file for the next start. */
 export const readPendingImport = (
@@ -30,7 +30,7 @@ export const removePendingImport = (fileSystem: FileSystem.FileSystem, importPat
   fileSystem.remove(importPath).pipe(Effect.ignore);
 
 /** Chromium OSCrypt on macOS: "v10", then AES-128-CBC under a key derived from the keychain password. */
-export function decryptOsCrypt(data: Uint8Array, password: string): string {
+function decryptOsCrypt(data: Uint8Array, password: string): string {
   const bytes = Buffer.from(data);
   if (bytes.subarray(0, 3).toString() !== "v10") throw new Error("Not an OSCrypt v10 value.");
   const key = NodeCrypto.pbkdf2Sync(password, "saltysalt", 1003, 16, "sha1");

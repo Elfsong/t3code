@@ -493,6 +493,12 @@ it.effect("the agent asks without waiting, and the user links the box after its 
   withBoth((a, b) =>
     Effect.gen(function* () {
       yield* seedThread(a);
+      yield* a.orchestrator.dispatch({
+        type: "thread.auto-settle.set",
+        commandId: CommandId.make("command:enable-auto-settle"),
+        threadId,
+        enabled: true,
+      });
       const asked = yield* a.call({
         url: b.url,
         reason: "Run the suite on the box.",

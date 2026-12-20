@@ -104,7 +104,7 @@ export function buildSwarmMessage(task: string): string {
 }
 
 /** The task of a message `buildSwarmMessage` made, or null for any other message. */
-export function parseSwarmMessage(text: string): { task: string } | null {
+function parseSwarmMessage(text: string): { task: string } | null {
   const index = text.indexOf(SWARM_SEPARATOR);
   return index <= 0 ? null : { task: text.slice(0, index) };
 }

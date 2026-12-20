@@ -109,6 +109,7 @@ const RULES = [
 // Remote SSH hosts keep upstream's ~/.t3 layout. Import T3 data with fork/import-t3-config.mjs.
 const BUNDLE_ID = "io.github.elfsong.t4";
 const TARGETED = {
+  ".github/triage/PLAYBOOK.md": [[NAME_FROM, NAME_TO]],
   "apps/desktop/src/app/DesktopStatePaths.ts": [
     ['input.joinPath(input.homeDirectory, ".t3")', 'input.joinPath(input.homeDirectory, ".t4")'],
   ],
@@ -146,6 +147,10 @@ const TARGETED = {
       '"T3-Code-Nightly-${arch}.${ext}" : "T3-Code-${arch}.${ext}"',
       '"T4-Nightly-${arch}.${ext}" : "T4-${arch}.${ext}"',
     ],
+  ],
+  "scripts/build-desktop-artifact.test.ts": [
+    ['      appId: "com.t3tools.t3code",', `      appId: "${BUNDLE_ID}",`],
+    ["<string>ABC1234567.com.t3tools.t3code</string>", `<string>ABC1234567.${BUNDLE_ID}</string>`],
   ],
   "apps/desktop/scripts/electron-launcher.mjs": [
     ["`com.t3tools.t3code.dev.${", `\`${BUNDLE_ID}.dev.\${`],
