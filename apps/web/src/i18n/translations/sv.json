@@ -6,7 +6,7 @@
   "50b334d6f70f8d11": "Originalljud",
   "58340a699c9ec941": "Sidochatt",
   "80b5e637e4e2b99b": "Kommentarer måste förankras på en rad i diffen.",
-  "ee478f4526b4ca8f": "Tråd",
+  "daec6f1c83fc7cba": "Tråd",
   "e059497cb4d3306a": ["Tråd på ", ["machine"]],
   "921d084f1108785b": "Dator",
   "d168aa43f84324d6": "Kontrollera projekt och basgren",
@@ -23,6 +23,11 @@
   "ece7c59acc26a52f": "Löser deltan",
   "72ff7998c0bc5796": "Checkar ut filer",
   "f999afca00c8768e": "Har stannat",
+  "0ccb420862147950": [["organization"], " hanterar uppdateringar av T4."],
+  "4c6a26b43dd52338": [
+    ["organization"],
+    " hanterar uppdateringar av T4. Bara stabila versioner kan installeras."
+  ],
   "78f24f0bffc911e5": [["organization"], " begränsar trådar till Övervakat."],
   "3d01047596ba4f86": [["organization"], " begränsar trådar till Godkänn ändringar automatiskt."],
   "82c17aed007413e9": [["organization"], " begränsar trådar till Auto."],
@@ -52,6 +57,13 @@
     ["organization"],
     " tillåter inte projekts layoutkommandon för worktrees."
   ],
+  "7aa1a3758f0cd0bf": [
+    "Förbered kontexten medan agenten arbetar med ",
+    ["providers"],
+    ". För ",
+    ["openCode"],
+    " börjar ändringarna gälla nästa gång T4 startar servern. I Codex-tester minskade pauserna från 7–8 sekunder till cirka 20 ms. Codex kräver fjärrkomprimering v2 och tillämpar ändringar nästa tur."
+  ],
   "5d32a2f2dc3fa825": "Använd standard",
   "9166fb07e13f1ba7": "När du kommer tillbaka",
   "6df173423afc9e8e": "Innan cachen går ut (beta)",
@@ -59,6 +71,7 @@
   "173fdc5b4643db9d": "Inte installerad på den här datorn.",
   "844111bf06abda7b": "Behöver åtkomst till nyckelringen för att läsa sina cookies.",
   "5200d1e06ba2b6af": "Ingen krypteringsnyckel i nyckelringen. Logga in i webbläsaren en gång och försök sedan igen.",
+  "7f50433a79710a8e": "Ge T4 Full skivåtkomst i Systeminställningar → Integritet och säkerhet och försök sedan igen.",
   "0014fd338f658c7e": "Avsluta webbläsaren först så att dess cookie-databas kan läsas.",
   "a9c9b92f663fa340": "Import från den här webbläsaren går inte på den här plattformen.",
   "d8429a8868b599d8": "Systemets nyckelring kunde inte nås. Kontrollera att skrivbordets nyckelring körs och är upplåst och försök sedan igen.",
@@ -160,8 +173,8 @@
       }
     ]
   ],
-  "aafff7419638bdb2": "Du",
-  "a0ad371da6de2f3a": "Agent",
+  "e2f5a3551c85ac34": "Du",
+  "2fa9a1f998602eed": "Agent",
   "0138afc38349e6f1": ["Omgång ", ["turn"], " · ", ["what"]],
   "002e57c78faf6dad": [
     "Översikt över ",
@@ -212,6 +225,12 @@
   "883d489d2c10e9c0": ["Godkänd för ", ["machine"]],
   "9438f05ee269d191": "Avböjd",
   "d507ee6caf81d7fd": "Stängd",
+  "1abff94df97c930f": "macOS kan räkna in lokala agenter och deras verktyg i minnesanvändningen för T4.",
+  "dcf53c89cbf10176": [
+    "Lokala agenter och deras verktyg använder cirka ",
+    ["usage"],
+    ". macOS kan räkna in detta i minnesanvändningen för T4."
+  ],
   "cd1f04ec5213bc69": ["stängde det här som ", ["reason"]],
   "37e7b53aa3d58048": "stängde det här",
   "1dde5015333c008e": "öppnade det här igen",
@@ -2721,15 +2740,23 @@
     ["host"],
     "."
   ],
+  "5ee92c31a573285c": [
+    "Den här klienten kräver en nyare server. Uppdatera T4 på ",
+    ["host"],
+    " för att ansluta."
+  ],
   "061db4286660c980": "Den här enheten är offline",
   "7ada273df5553bca": "Den här enheten läser fortfarande in sin T3 Connect-inloggning",
   "bc1e9f13486ec3a5": [["host"], " väntar på att någon ska godkänna den här enheten"],
+  "674c5521aafe5ec2": [["host"], " kör en äldre T4"],
   "1264a8595d7f54c0": "Den här enhetens klocka går fel",
   "7f1fbbeca06af652": [["host"], " är inte länkad till ditt T3 Connect-konto"],
   "a74cb03733de05dd": "T3 Connect returnerade ett fel",
   "9cb566bb725d2984": ["Tunneln för ", ["host"], " håller fortfarande på att konfigureras"],
   "57dea97fc7fb406f": ["T3 Connect är inte aktiverat för ", ["host"]],
   "ec84381209552a7a": ["Tunneln för ", ["host"], " är offline"],
+  "7c01df08555bccd3": ["Tunneln fungerar, men T4 på ", ["host"], " svarade inte"],
+  "3e84493c36aa82d7": ["T4 på ", ["host"], " skickade ett oväntat svar"],
   "1eaee247ae41504e": ["Tunneladressen för ", ["host"], " kunde inte slås upp"],
   "e10f24b8aaffb6cc": ["Den säkra anslutningen till tunneln för ", ["host"], " misslyckades"],
   "89afd6fd3f7e1da0": ["Tunneln för ", ["host"], " nekade anslutningen"],
@@ -2739,11 +2766,16 @@
   "c987a6d0235cc6c4": "Den här enheten når inte T3 Connect",
   "8f820ec6dbabefd2": ["Den här enheten når inte tunneln för ", ["host"]],
   "5ec39810fe974f5c": ["T3 Connect kunde inte nå tunneln för ", ["host"]],
+  "54f31543c2029e2b": ["T4 på ", ["host"], " godtog inte den här enheten"],
+  "d66de4e86af752af": ["T4 på ", ["host"], " svarade inte"],
   "bb54c41bcdcd711b": [
     "Öppna Inställningar > Delning och åtkomst på ",
     ["host"],
     " eller kör `t3 connect status`."
   ],
+  "e6c6f05c9b3d2219": "Anslut den här enheten till internet. T4 återansluter av sig själv.",
+  "34572e1494122b7d": "Vänta en stund. T4 försöker igen av sig själv.",
+  "441e8b640e476756": "Om den fortsätter att vänta, läs in igen eller starta om T4 på den här enheten.",
   "d8acbd125d2486c5": [
     "Öppna Inställningar > Delning och åtkomst på en enhet som redan är ansluten till ",
     ["host"],
@@ -2763,6 +2795,7 @@
     ["host"],
     "."
   ],
+  "026f2b61538a411b": ["Uppdatera T4 på ", ["host"], "."],
   "1bac9f2b328d0f1a": [
     "Aktivera automatiskt datum och tid på den här enheten och på ",
     ["host"],
@@ -2774,13 +2807,18 @@
     ["host"],
     " och aktivera T3 Connect."
   ],
+  "8ef661515ad0f6dd": "Vänta en minut. T4 försöker igen av sig själv.",
+  "602e07d9e9e376c6": "Vänta några minuter. T4 försöker igen av sig själv.",
   "e3f82d69d5f4af68": "Om det fortsätter att misslyckas, kopiera diagnostiken och rapportera det.",
+  "01befaf237e869d3": ["Se till att ", ["host"], " är vaken och att T4 körs på den."],
   "39eb7a38b5f05efa": [
     "Ett VPN eller en Tailscale-exitnod på ",
     ["host"],
     " kan blockera tunneln (port 7844). Stäng av det eller tillåt tunneln."
   ],
+  "c514fe6168d15b10": ["Öppna eller starta om T4 på ", ["host"], "."],
   "9bf7e48e6694d2cf": ["Se till att ", ["host"], " är vaken och online."],
+  "70c9273a90a86e5c": "Starta om T4 på den här enheten.",
   "a06bdd94d9a766d7": [
     "Om det fortsätter att misslyckas, ta bort ",
     ["host"],
@@ -2798,9 +2836,11 @@
     ["host"],
     "."
   ],
+  "37a1a2a3cafb16f3": ["Se till att T4 körs på ", ["host"], "."],
   "908211dc25baaa25": "Försök igen. Om det fortsätter att misslyckas, kopiera diagnostiken.",
   "d794ec1b0592d85a": "Den här enheten",
   "febd60fc49e52e52": ["Tunnel för ", ["host"]],
+  "0739f1fd2249c75b": ["T4 på ", ["host"]],
   "19525502f7f9d83d": "Orsak",
   "142615b813f083e3": "HTTP-status",
   "5097e97ca9105f0b": "Försök",
@@ -2817,6 +2857,13 @@
     "Autentiseringsuppgiften för anslutningen ",
     ["connectionId"],
     " är inte tillgänglig."
+  ],
+  "eb686058b317efea": [
+    "Den här adressen kör nu en annan T4-installation (",
+    ["actual"],
+    ", inte ",
+    ["expected"],
+    "). Ta bort anslutningen och lägg till den igen."
   ],
   "6a7eefcdebd51956": "Miljöns autentiseringsuppgift är ogiltig.",
   "0a923bdf389555ac": "Miljöns autentiseringsuppgift ger inte den åtkomst som krävs.",
@@ -2839,6 +2886,7 @@
     ],
     ")."
   ],
+  "bc7972da6055f056": ["T4 på ", ["host"], " var för upptagen för att svara."],
   "8abbb805af80b2a5": "Uppgifterna för parkopplingen är ogiltiga.",
   "f0d1a3ad1f6a872f": [
     "Den adressen leder till ",
@@ -2848,6 +2896,12 @@
   "9e0bfb0117e752dd": "Miljöns URL är ogiltig.",
   "78b74c9039fcde9a": "Bara sparade bearer-miljöer kan redigeras.",
   "3aebd53b885b54da": "Den sparade bearer-uppgiften är inte tillgänglig.",
+  "60c10b38b8f743aa": [
+    "Uppdatera T4 på ",
+    ["host"],
+    " manuellt; det kan inte uppdatera sig självt."
+  ],
+  "29a0452367396a9c": [["host"], " kom inte tillbaka med en kompatibel version av T4."],
   "967e098b5f1cd486": "Tillgänglig",
   "7ca97056e5a14fad": "Offline",
   "e5178e2feb17b236": "Ansluter...",
@@ -2981,6 +3035,7 @@
   "95690dfe04bff138": ["Reläet råkade ut för ett internt fel (", ["reason"], ")."],
   "451052f59781a678": "Reläet fick timeout innan begäran var klar (HTTP 504). Försök igen om några minuter. Om det fortsätter att misslyckas, kopiera spårnings-ID:t när du rapporterar det.",
   "cd1b7f7fe4209f60": ["Reläet returnerade en oväntad HTTP ", ["status"], "."],
+  "cfdf0f1b0d70c7f8": "Har varit offline ett tag, så dess T3 Connect-tunnel togs bort. Starta T4 på den datorn och uppdatera till den senaste versionen för att återansluta.",
   "2047a3b7ca77f365": "Kunde inte läsa in reläets DPoP-bevisnyckel.",
   "9516251633488486": "Tidsgränsen nåddes vid utbyte av reläets DPoP-åtkomsttoken.",
   "1860144bdea16f13": "Tidsgränsen nåddes vid listning av reläets miljöer.",
@@ -3351,9 +3406,12 @@
   "94e485621988ab44": ["Sökväg: ", ["path"]],
   "ff56417bdb195448": ["Miljö: ", ["environment"]],
   "d4c2ae84e841347e": ["Det här tar bort ", ["count"], " grupperade projektposter."],
+  "32d40c365a46de3b": "De trådarna och eventuella arkiverade trådar tas bort från T4. Leverantörssessioner behålls.",
+  "af888aad9d8ff2e0": "Eventuella arkiverade trådar tas bort från T4. Leverantörssessioner behålls.",
   "bebcd316dae945d9": "Det här tar bara bort projektposterna, inte filerna på disken.",
   "35dbd4fa0d95b57e": "Andra poster i det här grupperade projektet påverkas inte.",
   "0e54bead1984a4c7": "Den här åtgärden kan inte ångras.",
+  "77aef6720f461280": "Den här miljösessionen är inte längre giltig (invalid_credential). Uppdatera sidan eller avsluta och öppna T4 igen.",
   "f35ed412353e4761": "Miljön svarade inte på PR-begäran.",
   "fbd8f6c6e68baa18": "Miljön togs bort.",
   "d08ccb18ce9f350f": "Miljöns HTTP-anslutning är inte klar.",
@@ -3415,6 +3473,7 @@
     " igen."
   ],
   "bea831d808c58a30": "Serveruppdateringen misslyckades:",
+  "a06a4bf11a1d6fe5": "T4-verktyg",
   "4794fd5ae2302a97": ["Alltid tillåtna: ", ["count"]],
   "7d58eea9b7b3617b": "Kunde inte synkronisera miljöns data.",
   "1f18ce565b54190e": [
@@ -3443,7 +3502,7 @@
   "6b5f4968cdc321b8": [["count"], " stoppade"],
   "b0ae5317e8dcfc58": [["count"], " inaktiva"],
   "0c09a0edd1762e4d": "Inte rapporterat",
-  "c9e7bc311a041f09": "Projekt",
+  "efe487f1bb94d8f2": "Projekt",
   "d842d00ea0b81447": "Gren",
   "b92ed6e2a1ff7185": "Worktree",
   "4e224d52b9ff3685": "Arbetsyta",
@@ -3578,10 +3637,6 @@
   "b194c0c461e28712": ["Feedback skickad till OpenAI.\n\nTråd-ID: `", ["feedbackId"], "`"],
   "a1dbcb6bfbe48af8": ["Kunde inte skicka feedback till OpenAI.\n\n", ["errorMessage"]],
   "4f6f8b15315d1da7": "Ett fel uppstod.",
-  "7c3356f5c9b20257": "<1 min",
-  "be0b1613de92e6ea": [["count"], " min"],
-  "2623428ac6566efa": [["count"], " h"],
-  "0494da6b334ce1dc": [["count"], " d"],
   "99176868269d7231": "Mer",
   "768276567a03861e": "Markera som klar",
   "9d8419ae066f8832": "Ändra ordning",
@@ -3610,6 +3665,7 @@
   "86fd5e56fce46f08": "Konfigurerad hook",
   "983f531acc51c3c2": "Varför får jag den här frågan?",
   "2f74dfe54d8347e3": "Full åtkomst hoppar över godkännanden, men en fråga-regel i agentens egna inställningar matchar den här åtgärden, så den frågar ändå. Ta bort eller begränsa regeln för att slippa de här frågorna.",
+  "9cd048e3acda176a": "Full åtkomst hoppar över godkännanden, men agenten stannar ändå för några egna säkerhetskontroller som ingen inställning kan hoppa över, till exempel en radering vars sökväg den inte kan verifiera. T4 kan inte stänga av dem, så kontrollera begäran och godkänn den om den är vad du väntar dig.",
   "1c7d050a23500052": [
     [
       "count",
@@ -3660,7 +3716,7 @@
   "e1196451c6b504c9": "I morgon",
   "504971142f6036b6": "Nästa vecka",
   "cba52a6b34d8905d": "Tills vidare",
-  "2f6c81d757321d23": "nu",
+  "462095c763185056": "nu",
   "8d962e28492f3fd6": [["minutes"], " min"],
   "410d2dafa1c24692": [["hours"], " h"],
   "82e06f1c9780e8ed": [["days"], " d"],
@@ -5674,7 +5730,15 @@
   "b6696b946a92478c": [["name"], " (installation, när klar)"],
   "28876a1af0f91aaf": [["name"], " (installation)"],
   "88cabe9d3d76aa3c": [["name"], " (när klar)"],
+  "e8df9e4ca5d76315": [
+    "Den här prompten är längre än ",
+    ["maxLength"],
+    " tecken, så T4 öppnade den inte."
+  ],
+  "ccab2e4130edd03b": "Den här prompten innehöll bara dolda tecken, så den kan vara skadlig. T4 öppnade den inte.",
+  "a3e0f78f3ab5cd85": "Den här länken pekar på en pull request som T4 inte kan läsa.",
   "7e2a2a42f64ae9aa": "Den här länken har ingen prompt.",
+  "6a6b022a1887f530": "Den här länken pekar på ett repo som T4 inte kan läsa.",
   "f6dd82054d2c8b75": [
     "När du stoppar skickar ",
     ["environment"],
@@ -5997,7 +6061,7 @@
   "9bd3a944bac22f40": "Fuchsia",
   "4650289399883fd1": "Rosa",
   "24ad1d8afab5ea75": "Rosenröd",
-  "7a50043b4414337b": "Dator",
+  "4a07bb05e72f06e8": "Dator",
   "196f10d90dcf0729": "Verktyg",
   "ae6274867c074936": "Raket",
   "1fd36ece520b22eb": "Robot",
@@ -6032,7 +6096,7 @@
   "c1301f048c3acc87": "Miljön den var avsedd för är inte tillgänglig på den här enheten.",
   "6e4e458bf87aab2f": "Gå tillbaka till leverantören och försök igen.",
   "6201064c845571c1": "Återanslut till miljön och försök igen.",
-  "973ddef4f49f2163": "Enhet",
+  "4c8657dee66f06ec": "Enhet",
   "8d7d4c2cb1e435e6": ["Försöker igen med leverantören (", ["progress"], ")"],
   "bbcaa620cee86923": [
     [
@@ -6138,6 +6202,7 @@
   "6d29eb163aa86dc7": ["Går ut om ", ["duration"]],
   "33097b99f6ffff3b": "Filen är inte tillgänglig på den här datorn.",
   "5e082ee6394012c0": "Det gick inte att dra filen",
+  "fba8985ffa917b82": "Versionerna matchar inte. Försök synka klienten och servern till samma T4-version.",
   "5a9071da109c45cb": "Temafilen är inte giltig JSON.",
   "891e0ec4c7b45484": "VS Code-tema",
   "a7bcc4ed3e4e3383": "VS Code-temat har ingen ”editor.background”-färg, så det finns inget att bygga en palett från.",
@@ -6212,6 +6277,13 @@
   "71ef516a6e88d519": "Kunde inte läsa in DPoP-bevisnyckeln.",
   "3f9563182b529c14": "Kunde inte signera DPoP-beviset.",
   "ff1dd4ea3170126c": "Kunde inte kontrollera om reläklienten är tillgänglig.",
+  "7f23bb2998df0339": [
+    "T4 kan inte installera reläklienten automatiskt på ",
+    ["platform"],
+    "-",
+    ["arch"],
+    "."
+  ],
   "d65253205c9f4a93": "Kunde inte bekräfta installationen av reläklienten.",
   "4a5bb477d80642f2": "Installationen av reläklienten avbröts.",
   "a5f4d16e788288fe": "Kunde inte installera reläklienten.",
@@ -6509,6 +6581,7 @@
   "a3bf0c85c10be78d": "Sidochattar kan inte starta sidochattar.",
   "809d0e3585ae77f9": "Subagenttrådar kan inte starta sidochattar.",
   "2bf8fbd744403f7e": "Sidochattar är inte redo än. Försök igen om en stund.",
+  "74bb5bf37a32791d": "Uppdatera den här miljöns T4-server för att använda sidochattar.",
   "7ce4baaec52762dd": "Återgå till huvudfönstret för att starta en sidochatt.",
   "04c97ae61f290b83": "Sidochattar startar efter det första meddelandet.",
   "48b6684ebd5e0190": "Tillgängligt när trådens worktree har konfigurerats.",
@@ -6574,6 +6647,7 @@
   "abd95723403df0ca": ["Ny tråd i ", ["project"]],
   "7ad1ff3a368cfe88": "Ny tråd i...",
   "9a9813c9ac981d18": "Triagera ett ärende",
+  "bbc0fc6de95be920": "En agent undersöker ett problem i T4 och hjälper till att skapa ett ärende",
   "f6386ab1adfc0f0a": "Sök i aktuell tråd",
   "0a11016604287688": "Sök på sidan i webbläsaren",
   "1e4799a24780496c": "Kopiera promptlänk",
@@ -6590,6 +6664,7 @@
   "5e80a98bcdfca4b7": "Öppna WSL-mapp",
   "62b66356b58cb841": "Öppna pull requests",
   "6e63446be265174c": "Öppna ärenden",
+  "ed1b468c91d31a58": "Använd T4 i en annan app (MCP)",
   "c4a57796810f295b": "Öppna arbetsflöden",
   "cb786d50180baabf": "Öppna användning",
   "43bf8f748f083289": "Fokusera nästa område i arbetsytan",
@@ -6898,6 +6973,7 @@
   "2c7dd1701c1e4878": "Leverantören sparade filinnehåll utan diff.",
   "7af7238975f15a8f": "Läser in kod...",
   "0b9f7b7a24d4faf3": ["Dator, ", ["label"]],
+  "594989b348afa3bb": "T4-miljö",
   "6f06b922ea9c03e7": "Datorn finns inte i den här appen",
   "ad68fc61081a248e": "Moln-VM",
   "4d1054ac404cc03d": "Linux/WSL",
@@ -7232,7 +7308,9 @@
   "809d74fd98dd8b0f": "Checka ut funktionsgren och fortsätt",
   "cfb1a85746fe42a4": "Stjärnmärker…",
   "567b7f461cf778d0": "Tack för stjärnan!",
+  "a08379684edea5a7": "Det hjälper verkligen T4 att växa.",
   "3c5be802ccc64b05": "Öppna GitHub",
+  "c20376acbcee073e": "Gillar du T4?",
   "99020a2649fd8ba8": "Ge oss en stjärna på GitHub och berätta det!",
   "0bd1b8f50cb4b363": "Stjärnmärk på GitHub",
   "a9c009ddc444e832": "Stäng",
@@ -7240,6 +7318,7 @@
   "ae659281075cedc6": "Ingen dator ansluten",
   "3ad17519c118edf8": "Slå på den igen eller anslut en annan dator.",
   "1fa714c0c7855545": "Dina agenter körs på din dator.",
+  "8de65fde586580db": "Dina agenter körs på din dator. Starta T4 där först.",
   "0e2f68b7c6915c72": "Öppna Miljöer",
   "6b4bbecf3df324fa": "Försök logga in igen",
   "83be7aade7ff6360": "Inloggad",
@@ -7584,6 +7663,7 @@
   "d71dae2d1974f886": ["Tryck på ", ["shortcut"], " igen för att avsluta"],
   "95edd468c7119d8f": "Kunde inte öppna vyn igen",
   "158a785cabe10dda": "Arbetsytepanel",
+  "f17da5e70e48bd74": "Webbläsarförhandsvisningar finns bara i skrivbordsappen T4.",
   "0391227db64b87f9": "Terminalytor finns bara i en projekttråd.",
   "102c7f0fb471514a": "Filer är bara tillgängliga när ett projekt är öppet.",
   "f50dec606ae09c8d": "Diff är bara tillgänglig för servertrådar i Git-repon.",
@@ -7700,6 +7780,11 @@
   "a44c52a5872e5f6a": "Kunde inte kopiera uppdateringskommandot till urklipp.",
   "d301890d58e8e79d": "Urklipps-API:t är inte tillgängligt vid kopiering av omstartskommandot.",
   "2bf4d5fc40e2f0fa": "Kunde inte kopiera omstartskommandot till urklipp.",
+  "19963ddae5691979": [
+    "Uppdatera T4-skrivbordsapparna på ",
+    ["servers"],
+    "? De stängs och startas om på de datorerna."
+  ],
   "4b615738deb70c94": "Uppdatera alla",
   "fcd997c4fbc229c5": "Uppdateringskommandot kopierades",
   "8b21f11b7c0996f8": "Omstartskommandot kopierades",
@@ -7718,6 +7803,11 @@
     "` med samma underkommando och alternativ. Det här uppdaterar inte ett installerat t3-kommando."
   ],
   "bb3c0629dd10fa7b": "Kunde inte kopiera uppdateringskommandot",
+  "7d0a0f1ea50af839": [
+    "Uppdatera T4-skrivbordsappen som kör ",
+    ["serverLabel"],
+    "? Den stängs och startas om på den datorn."
+  ],
   "791034d8f578b489": "Kopiera uppdateringskommando",
   "e57d9acafee56822": "Kopiera omstartskommando",
   "bbcecf4812943489": "Uppdatera",
@@ -8403,6 +8493,9 @@
   "d8b012879dd4aea8": ["Bildbilaga, ", ["name"], ", ", ["size"]],
   "c8cd74c7315ff2e9": ["Otillgänglig kontext, ", ["label"]],
   "37f1cbba3275d771": "Den här installationen använder rätt arkitektur.",
+  "b4765418d63cf041": "Den här Macen har Apple Silicon, men T4 kör fortfarande Intel-versionen under Rosetta. Ladda ned den tillgängliga uppdateringen för att byta till den inbyggda Apple Silicon-versionen.",
+  "523ed0137486870b": "Den här Macen har Apple Silicon, men T4 kör fortfarande Intel-versionen under Rosetta. Starta om för att installera den nedladdade Apple Silicon-versionen.",
+  "eea0e1d9c56eb324": "Den här Macen har Apple Silicon, men T4 kör fortfarande Intel-versionen under Rosetta. Nästa appuppdatering ersätter den med den inbyggda Apple Silicon-versionen.",
   "58403ab5a809153d": [
     "Uppdateringen ",
     ["version"],
@@ -8439,6 +8532,12 @@
   "da7dbb06eb0521bc": "Uppdaterad",
   "1d45e88138b4a837": "Uppdatering redo att laddas ned",
   "f44a122983fb1952": "Uppdatering redo att installeras",
+  "9336204dc4f00aed": [
+    "Installera uppdateringen ",
+    ["version"],
+    " och starta om T4?\n\nPågående uppgifter avbryts. Se till att du är redo innan du fortsätter."
+  ],
+  "caf3cb4ae142cae7": "Installera uppdateringen och starta om T4?\n\nPågående uppgifter avbryts. Se till att du är redo innan du fortsätter.",
   "592fa6b64e637926": "Automatiska uppdateringar är inte tillgängliga i den här versionen.",
   "21f3082feec7a4a3": "Uppdateringar är inte tillgängliga",
   "785d723afe13e35d": "Sök efter uppdateringar",
@@ -8564,6 +8663,18 @@
     "Den värden når ",
     ["label"],
     ", en annan dator. Lägg till den som en egen miljö i stället."
+  ],
+  "5be03048e6dcb162": [
+    ["label"],
+    " kör T4 ",
+    ["serverVersion"],
+    ", men den här skrivbordsappen är ",
+    ["appVersion"],
+    ", och servern kunde inte ta emot parkopplingen. Starta om T3-servern på ",
+    ["label"],
+    " så att den kör ",
+    ["appVersion"],
+    " och försök sedan igen."
   ],
   "c491de1edb2de01a": "Logga in på T3 Connect för att ansluta den här miljön.",
   "1ffd2114f5398807": "T3 Connect-sessionen är inte tillgänglig.",
@@ -8738,6 +8849,7 @@
   "d13cfe60eca8e859": ["Skapade ", ["name"], " utan en första commit"],
   "9415847bb6dca558": [["error"], " Projektet finns i ", ["path"], "."],
   "6d9a543832f6486a": [["error"], " Det visas i sidofältet när den här klienten har kommit ikapp."],
+  "b7a2ba6427cca374": "T4 kunde inte lägga till projektet.",
   "fb68ae7ea4686b5e": "Anslut den valda miljön och försök igen.",
   "12c17fc60b42a941": ["Anslut ", ["environment"], " och försök igen."],
   "03a98c96b3759e56": [["title"], " i den aktuella miljön"],
@@ -8775,6 +8887,7 @@
     ["command"],
     " i en terminal på den datorn i stället."
   ],
+  "ee709fb3dc06912d": "T4 kunde inte öppna en ny tråd.",
   "6e01e12de3f3f856": "Den här datorn kan inte starta trådar utan ett projekt.",
   "2154e532c4f5d9e7": "Startar felsökning…",
   "73a5d7d37a9886ae": "Trådåtgärder är inte tillgängliga",
@@ -9016,6 +9129,7 @@
     " för att ändra dess inställningar."
   ],
   "886648d451e3a22e": "Förhandsvisning finns bara i skrivbordsappen",
+  "3abd0b565eaef928": "Öppna T4 i skrivbordsappen för att använda förhandsvisningen i appen.",
   "ea57f4b5a0a6b25f": [
     [
       "mode",
@@ -9186,6 +9300,16 @@
   ],
   "c54cc9c75db9dc58": "Godkänn bara en inloggning som du själv precis har startat.",
   "e9f4b93c4ec30453": "Inloggningskod",
+  "a48b38e3872764d6": [
+    "Hämta en från Använd T4 i en annan app (MCP), Inställningar → Delning och åtkomst eller",
+    " ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3 auth pairing create"
+    },
+    " på den här datorn."
+  ],
   "49e3cf16b3ac3e5f": "Åtkomst",
   "9699d255b374e215": "Vad den får göra",
   "86f5769278f5fa4d": "Utöver endast läsning kan den starta, skicka meddelanden till och stoppa trådar, och ingen av dem kan köras med mer än det läge du väljer.",
@@ -9232,6 +9356,11 @@
   "984c25ffcae69300": "Lägg till backend",
   "08570ee0982df89d": "Parkopplar...",
   "3bbae7c96b6cbfc3": "Öppna app",
+  "b2df1f5aabfaddb7": "Lägg till i meddelandet",
+  "27418c5d14b935cf": "Använd bokstäver, siffror och understreck, och börja med en bokstav eller ett understreck.",
+  "706af922fb7e59d9": "Det här meddelandet har redan en nyckel med det namnet.",
+  "cabc718fa1a5c436": "Värde",
+  "34aabf4a37fed1e5": "Lägg till en hemlighet",
   "4ece402ab42212cd": [["seconds"], " s"],
   "8e4c1631604e90ae": [["minutes"], " min ", ["seconds"], " s"],
   "bd43ef78050fc7b2": [["hours"], " h ", ["minutes"], " min"],
@@ -9455,11 +9584,13 @@
   ],
   "a13e3bbafd7c8946": "Bifoga filer",
   "0ebf9046d78c81e0": "Bifoga filer eller en mapp",
+  "6b9a9acebe42c1e4": "Bifoga",
+  "e5c66582b2bd9e12": "Bifoga filer eller en hemlighet",
   "3e04fb123bbf31b4": "Utkastets bilaga kunde inte sparas lokalt och kan gå förlorad vid navigering.",
   "81709882b9996586": "Bifoga filer",
-  "4b560e8031503fc3": "Bifoga filer eller en mapp",
   "5f1018e6ac1d0b37": "Filer…",
   "5170ee5a3814cc69": "Mapp…",
+  "faa1b39d65f7cb62": "Hemlighet…",
   "7f8baa751c911108": "Detaljer om meddelandet",
   "40a8b4e2270637a2": ["Visa hela titeln: ", ["title"]],
   "2deeb2e7526036bb": "Visa titeldetaljer",
@@ -9943,10 +10074,13 @@
   "247271111f0b1553": ["Logga in på ", ["server"]],
   "44217ed844aab32e": ["Fråga inte igen om inloggning till ", ["server"]],
   "7833bb766b06f6d4": "Fråga inte igen",
+  "4ffaf0dfcfbdd5cb": ["Stäng av ", ["server"], " för agenter i T4"],
   "34866ffe6c166212": "Stäng av",
   "f43fa890850a3e27": "Avstängd",
+  "220b74ff0dbfc62b": ["Slå på ", ["server"], " igen för agenter i T4"],
   "6e033e6754f40bdd": "Slå på",
   "03266c0790a8be16": ["Inloggad på ", ["server"]],
+  "8cafd7a6eb935f59": [["server"], " behöver en inloggning i T4"],
   "40444c5493b45927": "Agenten behöver den här inloggningen för att använda servern. Du slutför den i webbläsaren.",
   "8aecbd38f1facf71": "Godkänn åtkomsten i webbläsaren. Den öppnar sedan en sida som kanske inte laddas: kopiera sidans adress och klistra in den här.",
   "2281dc87b05d4a4c": "Startar inloggningen…",
@@ -10230,10 +10364,13 @@
   "0a390286be34ef82": "Sparar",
   "aa48b4d278b7fae5": "Redigeras i inmatningsfältet",
   "49414ffb9aed57ab": "Ta bort från kön",
+  "a821463036c351f3": "Skickat av T4",
   "ded43a280aed9f20": "Öppna tråd",
   "7635dd64bbbe10ec": "Öppna automatisering",
   "6f0e108a57a89d78": "Pull requests är inte tillgängliga",
+  "925de832b0611882": "Uppdatera den här miljöns T4-server för att bläddra bland pull requests.",
   "9d4dd7d1d3c2c1bf": "Ärenden är inte tillgängliga",
+  "17a67e8e10a263f0": "Uppdatera T4-servern i den här miljön för att bläddra bland ärenden.",
   "d11234c744676a1e": ["Visa ", ["label"]],
   "fe7cbb7c366db384": "Hela nyckeln visas i utkastet och i chatthistoriken om du skickar det.",
   "c4e024a0269050de": ["Ta bort sidochatten ”", ["title"], "”?"],
@@ -10568,7 +10705,7 @@
   "0424f7ef1bbd30f8": "Gränser",
   "4dd4656ecbf1e048": "Konfigurera",
   "f70dcd91536eb023": "Kontextfönster",
-  "000eb0d8ff801e9b": "Kontext",
+  "3ab7ce14f563a1a1": "Kontext",
   "0f31682a17c49180": [["used"], " % använt"],
   "dd447f5d45485234": [["usedTokens"], " token använda"],
   "a082cfba804653ff": ["Kontext: ", ["used"], " % använt"],
@@ -10965,6 +11102,7 @@
   "75cdbffdefbbae3a": "Ultrasnabbt läge på",
   "79c3a186139f8c86": "Snabbläge på",
   "a772b49a38a3db40": "Vad gick fel?",
+  "1d4f7e9585f2ecbe": "Agenten läser T4s loggar och källkod här och frågar innan den tillämpar en åtgärd eller publicerar något.",
   "b29e1856c4aab31f": "Den här datorn",
   "275a97b4af3c6482": "Kopiera kommando, för en terminal",
   "e7588632064e0364": "Kopierat",
@@ -11320,6 +11458,7 @@
   "0eb20c05c6f7254f": "Gränsen för bilagor har nåtts.",
   "ee0fa654072fd5eb": "Utkastet avvisade den här bilagan (dubblett eller gränsen för bilagor nådd).",
   "9b9e4718603d7ee4": "Byt svarsmodell för den här tråden",
+  "d081e3732b61a373": "Lägg till en nyckel eller ett lösenord, hålls utanför chatten",
   "7622fc5f36567f48": "Ställ en sidofråga i en ny sidochatt",
   "fc03ea4f0b8998b7": "Samma som /side",
   "18617c48ad63b6fb": "Forka från det senaste svaret",
@@ -11518,6 +11657,7 @@
   "491887c4084c9d9a": "Kunde inte koppla från servern",
   "edf6969e56e3b571": "Det gick inte att koppla från.",
   "bc57fdef2cf44507": ["Servern ", ["environment"]],
+  "c415a20c6d5b3758": "server",
   "d64269d2c1506700": "Dölj den här serverns trådar. Slå på den igen under Miljöer.",
   "b06850d51cab5711": [["environment"], " väntar på att godkänna den här enheten"],
   "a6528cf818473317": [["environment"], " återansluter"],
@@ -11565,6 +11705,7 @@
   "5f22769ea6e0ca23": "Mobilklienter",
   "e3fdf96d0915cc82": "Mobila enheter som får aviseringar från dina miljöer.",
   "fe4e834cd36123fe": "Inga mobilklienter",
+  "2549a1527ceed4e4": "Installera T4 på telefonen och logga in på T3 Connect för att få push-aviseringar och liveaktiviteter.",
   "de111af2fe5653a6": "Kunde inte läsa in mobilklienter",
   "789f6d23627d33da": "T3 Connect-inställningar",
   "095fd3460c161958": "Den finns inte längre på ditt T3 Connect-konto.",
@@ -11747,9 +11888,21 @@
   "cc1b93a186ef9ecd": "Validerar den körbara filen",
   "3d8d39f959fa89d0": "Aktiverar installationen",
   "3b60fb128c3c1e17": "Installera reläklienten?",
+  "5c266271d536c50f": "T4 förbereder den här miljön för säker åtkomst via T3 Connect.",
+  "624fb5cea8f7f9f2": "T4 behöver reläklienten för att göra den här miljön tillgänglig via T3 Connect.",
   "6ea64dac7a097177": [["step"], " av ", ["total"]],
   "8ad71d41ce8a808e": "Förlopp för installationen av reläklienten",
+  "54fc5f496e6a8fe4": "Håll T4 öppet medan reläklienten installeras.",
   "0932e0330e2f409d": "Hanterad reläklient",
+  "d4a1b197461c659e": [
+    "T4 laddar ned och installerar version",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " lokalt."
+  ],
   "f042fc0f38af7e57": "Ladda ned och installera",
   "07aba5247a9f1d38": [
     "Länka T3 Chat Pro för upp till ",
@@ -11794,6 +11947,19 @@
   "be40f211fbbc30c2": "SSH-verifieringsfrågan misslyckades.",
   "525b4957642458df": "Den här SSH-verifieringsfrågan har gått ut. Försök ansluta igen.",
   "f76ea65218a25f9f": "SSH-verifiering krävs",
+  "e65cd7c444dcfa69": [
+    "Ange lösenordet eller verifieringskoden som krävs av",
+    " ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": {
+        "i": 2,
+        "v": "v"
+      }
+    },
+    ". T4 skickar ditt svar till den lokala SSH-processen och behåller det i minnet för att återanvända det för den här värden. T4 skriver det inte till disk."
+  ],
   "1c26f62937f27d39": "SSH-nycklar kan ersätta ett lösenord, men servern kan fortfarande kräva en verifieringskod.",
   "542ef10ed251b050": "Vikkommandot fick timeout.",
   "f3e4e502366e1243": "Kunde inte ändra vikläge.",
@@ -12706,7 +12872,7 @@
   "5e187b57c02408b8": "Ärenden tilldelade till mig",
   "d10b9053652c352a": "App",
   "e97ae06dbdd1bb66": "Åtkomst",
-  "11940688ec3a7047": "Anslut",
+  "0f740e2740933807": "Anslut",
   "f5ccb1b5c018dcf4": "Anslut till en miljö först.",
   "035b7343f23df8b2": "T3 Connect är inte tillgängligt i den här versionen.",
   "3086b6040d9dca6a": "Vad får appen göra?",
@@ -12732,6 +12898,7 @@
     " den adressen. Varje app behöver fortfarande ditt godkännande."
   ],
   "0433d09e488ada99": ["Anslut till ", ["environment"], " först."],
+  "4b382c3c5fca62e3": ["Uppdatera T4 på ", ["environment"]],
   "77270e69fabec88c": ["Den här enheten behöver behörigheten Visa relä på ", ["environment"], "."],
   "a9698336bd4db2c3": ["Åtgärd: ", ["fix"]],
   "36416b5a3acb3ea3": ["Aktivera T3 Connect för ", ["environment"]],
@@ -12766,6 +12933,14 @@
   "9ec433045537acfc": "Kontrollera igen",
   "88f60e3d23ebcdd8": "Kontrollerar T3 Connect…",
   "5492129175e04f8d": "Ditt T3 Connect-konto har slut på tunnlar.",
+  "cc7ebc228b75a594": [
+    "Starta om T4 på ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "."
+  ],
   "82b53d699f86a160": "Vilken app?",
   "9df5ffc1581d2291": "Något annat…",
   "075d29f5f2849178": "Appar som kräver ett eget klient-ID kan inte ansluta.",
@@ -12853,6 +13028,7 @@
   "4c55f95d7bf70897": "Kunde inte läsa inställningarna",
   "a88b5d1676f9a308": "Ansluter fortfarande",
   "a57764994115b134": "Dina sparade inställningar kunde inte läsas in.",
+  "9877d563d24f4438": "T4 kunde inte bekräfta den här arbetsytan.",
   "cc423ba542c74378": "Läs in igen",
   "148cf2b3cf1dc68a": "Urklipps-API:t är inte tillgängligt när inloggningskoden kopieras.",
   "462408c0af7ee994": "Det gick inte att kopiera inloggningskoden till urklipp.",
@@ -13001,7 +13177,8 @@
     ]
   ],
   "7f07dbeb56cf7789": ["Kunde inte kontrollera projekten igen. ", ["error"]],
-  "37594e7aadec2c39": "Telefon",
+  "c9bdfc53e777b2e4": "Telefon",
+  "d1e83d147fff5d7a": "T4-appen för iPhone och Android",
   "d555ef79e7e50037": "Kontrollera T3 Connect",
   "13cf23e550bff7c3": "T3 Connect är på, men appen kan inte nå den här datorn.",
   "2a87380f9cfca8b4": "Inloggad. Dela den här datorn så att appen kan nå den.",
@@ -13052,6 +13229,16 @@
   "e91952ce5869d80c": "nu",
   "216ab7514aea1d61": "Starta utan agent",
   "3ea437f214bc0c1d": "Tillbaka",
+  "d315ab69dc56fc46": [
+    "T4 samlar in pseudonyma produktanvändningsdata för att förbättra appen. Se",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "integritetspolicyn"
+    },
+    " för att välja bort det."
+  ],
   "b33f35083757b42c": [
     "Se",
     " ",
@@ -13075,6 +13262,14 @@
   "41c978af6006ea19": "Fler agenter i ACP Registry",
   "2e2db5059c528f47": "Bläddra",
   "53d6f3510e1d2505": "Ta med dina projekt",
+  "6efb07a6f9d53a7a": [
+    "T4 kan läsa din sessionshistorik från ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " för att hitta mapparna du arbetat i och deras git-remotes."
+  ],
   "f38cfff76578bff1": "Hitta mina projekt",
   "1c90379ba4454864": "Visa även min användningsstatistik från dessa agenter, vilket kan läsa deras inloggning för att kontrollera gränser",
   "2b05cda909713662": [
@@ -13093,6 +13288,7 @@
     },
     "-historik"
   ],
+  "f8c1751a7f3fb5e7": "Använd T4 på telefonen",
   "37c66042ce1906da": "Skanna med telefonen för att skaffa appen.",
   "1b4364ef89b07f35": "Kunde inte kontrollera T3 Connect.",
   "7b10d40dd15938e5": "Din telefon kan nå den här datorn. Logga in i appen med samma konto.",
@@ -13196,6 +13392,7 @@
   ],
   "ea8745cfdf25286d": "Rensa cookies",
   "2f7b5572591cd41e": "Rensa cache",
+  "634b70a9eb177878": "Förhandsvisning finns bara i skrivbordsappen T4.",
   "4c3c081c81a78125": "Parkoppla den här klienten igen med förhandsvisningsåtkomst för att styra webbläsarförhandsvisningar.",
   "62b5ae473fdf126c": ["Ta bort ", ["url"], " från historiken"],
   "88520f583bd9918c": "Dölj detaljer",
@@ -13264,6 +13461,7 @@
   "b0a1af4e89b4e8f3": "Kunde inte fånga det valda elementet",
   "41ac21fdaa637d6d": "Anteckningen behölls utan skärmbilden.",
   "9549a160004549ab": "Sidan lästes inte in. Välj är inte tillgängligt förrän sidan har renderats",
+  "f42e652157ce0bba": "Den här fliken är öppen i skrivbordsappen T4.",
   "f106196e1bc1a00a": "Det gick inte att bryta ut förhandsvisningen",
   "0e3e43dd1a4b9723": "Svävande webbläsarförhandsvisning",
   "8e68e7854bab1b9f": "Stäng utbruten förhandsvisning",
@@ -13294,14 +13492,26 @@
   "38227f5b6b4c543f": "Öppna den här prompten",
   "167cf684e9d85641": "Den öppnas som ett utkast. Ingenting körs förrän du trycker på Skicka.",
   "7c0f0bd5e505a698": "Öppna den här tråden",
+  "e44f335c7b83243a": "Den öppnas i T4 om du är ansluten till datorn den körs på.",
   "cbc73ea0c2e9b6cb": "Öppnar en av dina trådar.",
   "368639f5fb5b6e49": ["Pull request ", ["pullRequest"]],
   "b70691c3397cbb6f": ["Repo ", ["repository"]],
   "cd186c9e57ca07aa": ["Modell ", ["model"]],
+  "1c81c0f41b6ddeec": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["T4 tog bort ", ["count"], " dolt tecken. Läs prompten innan du skickar den."],
+        "other": ["T4 tog bort ", ["count"], " dolda tecken. Läs prompten innan du skickar den."]
+      }
+    ]
+  ],
   "0dbc4480080a386e": "Öppna i appen",
   "60abb7032bfcfda5": "Öppna i skrivbordsappen",
   "74da45ffb53c3ab1": "Den här prompten hade dolda tecken och kan vara skadlig",
   "2053d7c11214c657": "Fortsätt här",
+  "7a34c34f348a9a37": "Skaffa T4",
   "d2e48075c05360e5": "Kom ihåg mitt val",
   "f3498c9e655a4498": [
     "Länken bad om ",
@@ -13316,6 +13526,7 @@
     " inte erbjuder här, så dess standardmodell används."
   ],
   "4b20f4873b1cf837": "Ingen av dina datorer kan starta en tråd utan projekt just nu.",
+  "9d8c91e3c3685170": "Den här datorn kan inte klona från en länk. Uppdatera T4 på den eller klona repot från kommandopaletten.",
   "d15324f768b3e25e": "Kloningen startade, men projektet dök inte upp.",
   "59be9c259fa76f57": ["Klonar ", ["repository"]],
   "1fe57bd1a1dcff23": "Öppna länken igen när kloningen är klar.",
@@ -15003,6 +15214,7 @@
   "a29603c0eaad2794": "Sök pull requests eller label:bug",
   "15ee8bc75c1646fe": "Välj en pull request först",
   "73b5306b70c02abc": "Läser in pull requests…",
+  "884959870a987b1d": "Uppdatera dina T4-servrar för att bläddra bland pull requests.",
   "afacf4f25b6a2a2a": [["error"], " Visar de senast inlästa pull requests."],
   "0dbb6316a2cd3f42": "Uppdaterar pull requests",
   "46980a32845968e2": "Läser in fler",
@@ -15683,7 +15895,7 @@
   "3590f38baae16865": "Inte ansluten än.",
   "6926af8ef81aa40a": "Skrivbord",
   "e29138233134f2b1": "Mobil",
-  "b496347fa0c25ab7": "Surfplatta",
+  "2588f2555d0b099c": "Surfplatta",
   "cf351d5d12aa11e4": "Bot",
   "3d9febf0b185622d": "Klientomfång",
   "c01765f188188dcf": "Det gick inte att skapa parkopplings-URL.",
@@ -15803,6 +16015,8 @@
   "cd5e05a529847cb4": "Kunde inte öppna Systeminställningar. Försök med Tillåt igen.",
   "47fc369e9a4a7dd4": "Full skivåtkomst",
   "a7d90441942c4c42": ["Läs cookies från ", ["browser"], " för den här importen."],
+  "a10c37f1ea7c9785": "Åtkomst krävs fortfarande. Avsluta och öppna T4 igen om du precis tillät det, och försök sedan importera igen.",
+  "91308fcfa5b18716": "Om åtkomsten inte uppdateras efter att du har tillåtit den, avsluta och öppna T4 igen och försök sedan importera igen.",
   "e4955b221bd7c8ed": "Du har nått gränsen för profiler. Välj en befintlig profil att importera till.",
   "85ad4f28189b521f": "Från",
   "d61bde17529b8cf1": "Till",
@@ -15879,6 +16093,21 @@
     " är öppen, så dess cookies kan inte läsas än. Avsluta den och fortsätt sedan."
   ],
   "33e46d95a6e43975": "Jag har avslutat den",
+  "6718e385b3dafc11": [
+    "Låt T4 läsa cookies från ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "faca675204a34cea": [
+    "För att importera cookies från ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " behöver T4 Full skivåtkomst. Aktivera det i Systeminställningar och kom sedan tillbaka för att slutföra importen. Du kan återkalla det igen när importen är klar."
+  ],
   "defcbc970d66a405": [
     "Importera från ",
     {
@@ -15928,6 +16157,7 @@
   "23c1cb8450787fa4": "Förbereder ändringar…",
   "e5303c69b96c06dc": "Granska ändringar",
   "c2ab637b0bf64772": "Ansluter till ditt skrivbord…",
+  "5b0bca750eceabe7": "Starta om T4 för att slutföra anslutningen av ditt kortkommando.",
   "85474a0da7454f91": "Använd skrivbordsmiljöns inställningsfil för kortkommandon. En anpassad --config eller NIRI_CONFIG kan ändra dess plats.",
   "b62fb1454a000d47": "Använd skrivbordsmiljöns inställningsfil för kortkommandon. På Omarchy använder du din egen bindningsfil, inte dess standardfil.",
   "1fea9b88e86bfcea": ["Säkerhetskopia: ", ["path"]],
@@ -15941,8 +16171,10 @@
   "256a718904049152": "Kortkommando",
   "8e69f303e7e62311": "Tryck på ditt kortkommando. Esc avbryter.",
   "8ab8ef3dc5c9ccbe": "Bara de här ändringarna sparas. Vi behåller en säkerhetskopia.",
+  "ec10af135a4e8ba3": "Låt T4 läsa dina skrivbordsinställningar. Du granskar eventuella ändringar här innan de sparas.",
   "0f3ce8b38a3b806f": "Felsökning",
   "b472a7b2482b54bf": "Inställningsfil",
+  "ec4e40f5e616f78e": "T4 läser också alla filer som den här filen inkluderar.",
   "527020f2ae8b43af": [
     "Länkad till ",
     {
@@ -15963,6 +16195,7 @@
   "647aa17e2ff223b1": "Ta bort anslutning",
   "182883a609f139c2": "Fortsätt med ChatGPT",
   "6b9b6ebc5d641bc1": "Ditt ChatGPT-abonnemang är anslutet",
+  "37014893e03bc0d6": "Kvalificerad användning i T4 använder ditt ChatGPT-abonnemang. Hantera din delade användning och eventuella kreditinställningar i ChatGPT.",
   "9fab133b45263f32": [
     {
       "i": 1,
@@ -15977,6 +16210,12 @@
   "e2965944edd98775": "Kunde inte installera t3",
   "53d25c6a8148e181": "Kunde inte ta bort t3",
   "c5e4d388ae5d901d": "Kunde inte lägga till t3 i PATH",
+  "612d3afe5045f456": [
+    "En annan t3 i ",
+    ["path"],
+    " körs först i en ny terminal. Ta bort den för att använda T4s."
+  ],
+  "afe8b9e31a985c80": ["Kör T4s CLI som `t3` från valfri terminal i WSL (", ["distro"], ")."],
   "985671631c3dd1db": [
     "Installerad i WSL (",
     ["distro"],
@@ -15991,6 +16230,7 @@
     ["path"],
     ", som inte finns i din PATH än. Lägg till mappen i din PATH för att köra `t3`."
   ],
+  "7648ba95c6782763": "Kör T4s CLI som `t3` från valfri terminal.",
   "497204e7b2dfae2d": ["Installerad i ", ["path"], ". Öppna en ny terminal för att använda den."],
   "08a21c563e58a6e1": [
     "Installerad i ",
@@ -16005,7 +16245,7 @@
     ["path"],
     ", som inte finns i din PATH än. Lägg till mappen i din PATH för att köra `t3`."
   ],
-  "9fcba6ab75be131d": "Ta bort",
+  "795f6b613f378165": "Ta bort",
   "5a7141d30e272792": "Installera",
   "73076e4b1abe7154": "OpenRouter-modell",
   "3dd684fce2f7fd48": "Sök transkriberingsmodeller",
@@ -16099,7 +16339,10 @@
   "73e395d4cb08ad28": "Installerar Codex.",
   "2d911c334e9f2a0d": "Kontrollerar Codex.",
   "cbbe7293960a5d6f": ["Använder ditt installerade Codex · v", ["version"], "."],
+  "f1ee01900e0d4773": ["Hanteras av T4 · v", ["version"], "."],
   "ce84e0c74d921247": "Använder ditt installerade Codex.",
+  "c5fc7f0d8ab0cb51": "Hanteras av T4.",
+  "eee9b8765013008c": "T4 laddar ned och hanterar Codex åt dig.",
   "66f98835467ce801": "Slutför inloggningen...",
   "222f13f4adfb81ed": ["Fortsätt som ", ["email"], " hos OpenAI."],
   "ba40572040ee5f0f": "Slutför inloggningen i webbläsaren.",
@@ -16120,6 +16363,7 @@
   "06356117a40f80ea": "Återanslut konto",
   "564d9e9e3de4ea8d": "Kunde inte läsa konfigurationsstatusen för Codex. Återanslut och försök igen.",
   "9a12ec418f919ea5": "Sökväg till binärfil",
+  "11ccb2ba424ed0bc": "Vald av T4.",
   "5154ad8f04662671": "Sökväg till Codex-binärfilen",
   "3dade534f028d632": "Kunde inte läsa sökvägen till körmiljön",
   "9fe8ab688d5a67b8": "CODEX_HOME-sökväg",
@@ -16141,6 +16385,7 @@
     },
     "."
   ],
+  "0ab14df3785c2f0c": "Om inloggningen inte återvänder till T4, klistra in URL:en från den sista localhost-sidan.",
   "90f46dbf8782cfde": "Anslut",
   "2c2103f711ffceb5": "Prova att logga in i webbläsaren",
   "f2400365e53495c3": "Andra sätt att ansluta",
@@ -16285,6 +16530,7 @@
   "4b3ae2362abf9fda": "WSL-backend",
   "40054beb65cb31c5": "(standard)",
   "d239ed7c6e542da6": "Endast WSL",
+  "bd877eb174a79cef": "Kör bara WSL-backenden. T4 startar om när detta ändras.",
   "ba3bf51fa2a6ae22": "Kör endast WSL",
   "6a8d63ab52d247dd": "Använd Tailscale Serve för att exponera den här backenden via en HTTPS-URL i MagicDNS.",
   "98d6a6eacdf5ff2b": "Aktivera Tailscale HTTPS",
@@ -16307,6 +16553,8 @@
   "a353886ba6693ab7": "Auktoriserade klienter",
   "320abbac2c297ca3": "Aktivera nätverksåtkomst?",
   "e3f8e8aa11137a18": "Inaktivera nätverksåtkomst?",
+  "d53107215a4d32d0": "Låt dina andra enheter ansluta till T4 via nätverket. Parkoppla enheter för att ge dem åtkomst. T4 startas om.",
+  "2483181447b6628d": "Enheter som är anslutna via ditt lokala nätverk kopplas från. Befintliga tunnlar, som T3 Connect eller Tailscale HTTPS, fortsätter att fungera. T4 startas om.",
   "cbe80eca0e698d0a": "Starta om och aktivera",
   "2628614d596fcd69": "Starta om och inaktivera",
   "a2d5eb6f5a1d67ea": "Stänga av WSL och byta tillbaka till Windows?",
@@ -16315,7 +16563,12 @@
   "25514bc3306419ab": "Starta WSL-backenden",
   "05274816cd0b8669": "Köra bara WSL-backenden?",
   "c3e67c8230a47a12": "Aktivera Windows-backenden igen?",
+  "054ddcebf2bbef4b": "T4 startar om med Windows-backenden. Trådar och projekt som öppnats mot WSL finns kvar säkert i distributionen och blir tillgängliga igen när du aktiverar WSL igen.",
+  "2218678dd29f9de6": "WSL-backenden stoppas. Trådar och projekt som öppnats mot WSL finns kvar säkert i distributionen, men de är inte tillgängliga i T4 förrän du aktiverar WSL igen.",
+  "b58a8300ef022473": "T4 startar om WSL-backenden på den nya distributionen. Sessioner som fortfarande körs på den nuvarande distributionen avbryts.",
   "bf5ef5a44a36a059": "Köra WSL-backenden parallellt med Windows-backenden, eller stoppa Windows-backenden och bara använda WSL? Du kan ändra det senare i Inställningar.",
+  "ea65f34ebd8838e1": "T4 startar om och startar bara WSL-backenden. Dina projekt på Windows-sidan är inte åtkomliga förrän du stänger av det här igen.",
+  "61f19697d364cb02": "T4 startar om och startar Windows-backenden igen parallellt med WSL.",
   "033c5775e5fb5b00": "Använd endast WSL",
   "c920939b5c6dd8af": "Kör båda backendarna",
   "81c78109f4ae0e38": "Byt till Windows",
@@ -16345,8 +16598,10 @@
   "5efa21c55ba2ac54": "Den här anslutningen kan skapa åtkomstlänkar men kan inte visa auktoriserade klienter.",
   "40335d08877bc746": "Tillämpar…",
   "84fc63fcbcce915e": "Inaktivera Tailscale HTTPS?",
+  "e68981ead30aebb3": "T4 startar om den lokala backenden utan Tailscale Serve.",
   "336b538d6e55ed78": "Startar om…",
   "cd7ad8d91a063d09": "Konfigurera Tailscale HTTPS?",
+  "2699318abad4f9cd": "T4 startar om den lokala backenden med Tailscale Serve aktiverat och ber Tailscale att vidarebefordra HTTPS-trafik till den här backenden.",
   "2a0148ea9068a814": "HTTPS-port",
   "7f4f2ba57d3d1c76": "Ange en port mellan 1 och 65535.",
   "82af9c66caf2f40c": "HTTPS-slutpunkt",
@@ -16378,7 +16633,9 @@
   "60edca873aeab5aa": "Databaserna håller fortfarande utrymme som frigjorts av historikrensning. Kör kommandot på varje dator för att återta det. Det startar om bakgrundstjänsten. Avsluta skrivbordsappen först om den är värd för miljön.",
   "63e94f9165c2d8be": [["amount"], " på ", ["environment"]],
   "5e566004b35a229c": ["Återtar ", ["amount"], " på ", ["environment"]],
+  "6b4251d945f5d5b4": ["T4 där startar om och är tillbaka om cirka ", ["minutes"], " min."],
   "891e6a0042a5823d": ["Kunde inte återta utrymme på ", ["environment"]],
+  "4c42fa4c0e8ca135": ["Startar om T4 där. Det är offline i cirka ", ["minutes"], " min."],
   "127d03b4d22e1c7e": ["Senaste försöket misslyckades: ", ["reason"]],
   "2b083cdcf213ce2f": "Återta",
   "32441d85d8403ba4": "Kopiera kommando",
@@ -16394,6 +16651,19 @@
       "v": "v"
     },
     "?"
+  ],
+  "7912f25ab3600f0f": [
+    "T4 på ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " stoppar, bygger om sin databas och startar igen. Det är offline i cirka ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " min. Agenter som körs stoppas vid omstarten."
   ],
   "c56b618d212bf018": "Starta om och återta",
   "2f712bd044f73b7d": "Kontrollerar miljöer…",
@@ -16982,6 +17252,9 @@
   "82af8a0e0d14fc69": "Anpassad sök-URL",
   "31d7676b713825e4": "Använd %s där söktermerna ska stå.",
   "a34a786b38317a5a": "Ange en http- eller https-URL som innehåller %s. Sökningar använder DuckDuckGo tills dess.",
+  "4ad10ab5348f14b2": "När du klickar på en länk till en pull request öppnas den i T4. Stäng av för att öppna länkar till pull requests som vanliga länkar, hos din Git-värd.",
+  "87a983b63ef7a951": "Återställ Öppna pull requests i T4 till standard",
+  "c92ec747ce441c19": "Öppna pull requests i T4",
   "62017ef7b25bf4cd": "Enhetsinställningarna sparades inte i alla miljöer",
   "1fa14cc049b3d8bc": ["Kunde inte uppdatera ", ["environments"], "."],
   "b54d5742ca89d371": "Uppdatera",
@@ -17208,6 +17481,7 @@
   "7baeba88b961ec4c": "Inställning för hela miljön. Välj Alla projekt för att ändra den.",
   "ba861fd9cbf4595e": "Anslut en miljö för att ändra kortkommandon.",
   "d2579ef5c9a5da83": "Den här anslutningen kan visa kortkommandon men inte ändra dem.",
+  "034818caa5534afe": "T4 känner inte igen det här villkoret än. Det kan ändå sparas, men det kanske inte matchar om inte körmiljön tillhandahåller det.",
   "be1f3ea0fa490562": "Den senaste matchande bindningen vinner när båda villkoren kan gälla.",
   "bc73d7a0c9ccc021": "Rätta uttrycket ovan för att fortsätta redigera visuellt.",
   "7189314b73d9fe61": "Ej tilldelat",
@@ -17219,6 +17493,8 @@
   "67b629d0f2dcabdb": "När jag ber om det",
   "7649181bd2173f19": "Automatisk",
   "a0027242afc82925": "Agenter skickar ingen återkoppling till T3-teamet.",
+  "a8c34d7583773de9": "När du ber om det visar agenter en kort rapport om T4 och skickar den till T3-teamet om du godkänner den.",
+  "6245d44ce38b06c1": "Agenter rapporterar även problem med T4 som de själva stöter på, till exempel ett T3-verktyg som misslyckats.",
   "9d32746c0e493ffb": "Beta",
   "305873990baf4738": "Gruppera trådar i sidofältet i projektmappar. Fästa trådar ligger överst, och Snoozade och Klara ligger under mapparna.",
   "36cb362e5532a52c": "Stäng av enkelt sidofält",
@@ -17244,6 +17520,7 @@
   "8c876bf61f962449": "Visa ett förutsagt nästa meddelande i det tomma inmatningsfältet efter en omgång, för leverantörer som stöder det. Tab använder det på webben och datorn, mellanslag i mobilen. Varje förslag är en extra cachad begäran i ditt abonnemang. Öppna trådar kan behöva startas om för att ta in en ändring.",
   "ab8c13ed56c1c28b": "Föreslå nästa prompt",
   "bfe8496c33b2169d": "Komprimering i bakgrunden",
+  "7c6ff2fe53d9f2c2": "Agenter når HTTP MCP-servrar via T4, som loggar in på dem och håller inloggningen borta från agentens konfiguration. Servrar som är inloggade någon annanstans loggar in här igen. Öppna trådar byter när deras agent startar om.",
   "889c35cc22f62748": "MCP-gateway",
   "a9a30551ce8c448f": "Simlock-enhetsvärdar",
   "852caba091be79ab": "På en Mac klonas nya worktrees från en utcheckning som cachas i T3-hemmappen i stället för att varje fil skrivs. Använder Gits vanliga utcheckning när det inte går. Om du stänger av det tas cachen bort.",
@@ -17259,6 +17536,24 @@
       "c": "Delning och åtkomst"
     },
     ". Om du stänger av det stoppas alla gästlänkar."
+  ],
+  "9191453934ca4ff1": [
+    "Låt enhetspanelen hyra simulatorer och emulatorer från din egen",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "Simlock"
+    },
+    "-",
+    "pool, tillagd under",
+    " ",
+    {
+      "t": "Link",
+      "i": 2,
+      "c": "Enheter"
+    },
+    ". En alfaversion som kan ändras eller sluta fungera. T4 installerar aldrig Simlock."
   ],
   "3836976622328d61": "Vad agenter här får göra där",
   "b20c269e7ad96f42": "En agent får aldrig mer åtkomst där än sitt eget läge här. Utan full åtkomst kan den bara ändra trådar som den här länken startade, inte den datorns egna trådar, projekt eller inställningar.",
@@ -17346,6 +17641,7 @@
   "03860d65c4052ab5": "Kontrollerar vilka datorer som redan är länkade…",
   "6ae265d3fb660da8": "Kunde inte läsa in länkade miljöer",
   "0b6c86f601844b68": "Inga länkade miljöer",
+  "c14fc8e8b3afffe5": "Länka en annan dator som kör T4, till exempel en VPS, så att agenter här kan starta och styra trådar där.",
   "193ef0f7d070bed2": [["via"], " kunde inte hämta en parkopplingskod från ", ["target"]],
   "bd3cdefd7c725f7f": "Ange dess adress och en parkopplingskod därifrån i stället.",
   "0e731b3862330fb5": "Kunde inte länka miljön",
@@ -17370,6 +17666,11 @@
     " avslutas också om den svarar."
   ],
   "0c2beb684fd0c722": [["label"], " svarade inte"],
+  "797b509866e5a0de": [
+    "Återkalla ”T4 · …” under Delning och åtkomst på ",
+    ["label"],
+    " för att avsluta sessionen där också."
+  ],
   "135dc50eb50cd920": "Kunde inte glömma länken",
   "130e51beb6cf5aad": "Länka en miljö",
   "122c3e355699e69d": "Agenter här kan sedan starta, skicka meddelanden till och vänta på trådar där. Den visas under Auktoriserade klienter i miljöns Delning och åtkomst, där den kan återkallas.",
@@ -17386,19 +17687,25 @@
   "0437f14dc850d81d": ["Belastningsinställning för ", ["environment"]],
   "a49a651079f9664d": "Nya trådar i delade projekt startar på den dator som har mest ledig CPU och minne, viktat efter varje dators inställning.",
   "eee9cceb562f819c": "Det gick inte att ändra inställningen.",
+  "8f2333476db22a61": "Kör agenter på den här datorn. Stäng av för att bara använda T4 med fjärrmiljöer.",
   "6dae9abc78e31699": "Avstängd. Agenter körs bara i fjärrmiljöer.",
   "c876a52d35e9bda6": "Lokal miljö",
   "98f22d2462790e6b": "Stänga av den lokala miljön?",
   "b0923967c1b81c03": "Aktivera den lokala miljön?",
+  "bb7ae8db99e3253b": "T4 startar om utan att köra en server på den här datorn. Agenter och terminaler som körs här stoppas, och andra enheter kan inte längre ansluta till den här datorn. Dina projekt, din historik och dina fjärrmiljöer påverkas inte.",
+  "671961244dbc282f": "T4 startar om och börjar köra en server på den här datorn igen.",
   "ad4c0dc7cb149010": "Starta om och stäng av",
   "6cf55bab5d92fa90": "Starta om och aktivera",
   "46d479d1b152442f": [["server"], " sparades"],
   "d4a54e392cc7b9aa": [["server"], " lades till"],
   "f59c4eab59b5c8dd": "Lägg till en MCP-server",
   "d3262164682ff1f5": ["Redigera ", ["server"]],
+  "8a3ffdb98dd97ecd": ["Lägg till ", ["server"], " i T4"],
+  "0a641c41f6aca976": "Hur T4 når den",
   "b9c4c7d3dfe7987e": "Klientregistrering",
   "e97d4e7821636f8b": "Sparat. Skriv för att ersätta det.",
   "29dd981bf838aad1": "Bara om klienten har en",
+  "022bdf1ee58eb44f": ["T4 behåller inte de här inställningarna: ", ["settings"], "."],
   "be21b2f58d2e4c60": "Rubriknamn",
   "1894118c5ac15892": "Variabelnamn",
   "3bcdb4aa83c99ebf": "Värde",
@@ -17406,6 +17713,7 @@
   "9d81377ebcc1ad8c": ["Värde för ", ["name"]],
   "305dbd9eab931373": "Ta bort rubrik",
   "a8f1086a51ee475d": "Ta bort variabel",
+  "001d78f4811d6701": "Alla agenter får den från T4. Agentens egen konfiguration förblir som den är.",
   "c6441dec648218e1": "Alla agenter i den här miljön får den.",
   "dc634d8a4725cea7": "URL",
   "4b38d6d240fa28ea": "Argument, ett per rad",
@@ -17425,12 +17733,15 @@
   "8bc4b2121710b2ea": "Klientregistrering",
   "5f35cdb6701a255d": "Automatisk",
   "503855211a14e0ae": "Manuell",
+  "78e1115181eb6a50": "Använd en klient du registrerat hos servern, för servrar som Googles som inte låter T4 registrera en.",
+  "c84113fa3d7b7e7e": "T4 registrerar själv en klient när servern loggar in med OAuth och tillåter det.",
   "43c1f0f9ff920a00": "Klient-ID",
   "c684ff9c409fc8c0": "Klienthemlighet",
   "2645be659a9140fb": "Utfärdare, om det inte är serverns egen",
   "7cdd2d273988c65d": "Tokenslutpunkt, om den inte finns på utfärdarens adress",
   "ef9d2fa913e924e7": "MCP-servern finns inte längre.",
   "27b44316eab62b46": "Lägg till server",
+  "0264176f81c5dc9b": "T4 har redan en server med det här namnet.",
   "d5ae1220fef464ca": "Använd gemener, siffror, - och _, och börja med en bokstav.",
   "b8f689eb90bde889": "Ange kommandot som startar servern.",
   "5997d8db800cf069": "Ange serverns URL.",
@@ -17467,6 +17778,21 @@
   "9c44d877725e13a7": "Anslut till din server från din telefon eller surfplatta.",
   "a70037f5ab490816": ["Länk till ", ["store"]],
   "cdcdc54a444a3636": "Skanna med telefonens kamera.",
+  "5764070477bc0203": [
+    "Vi rekommenderar inte att du hanterar flera ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "-konton i T4.",
+    " ",
+    {
+      "t": "a",
+      "i": 2,
+      "c": "Mer info"
+    }
+  ],
+  "f1c2a4c01f83d8a5": "Systemaviseringar när en tråd blir klar, misslyckas eller behöver indata eller godkännande. Gäller den här enheten medan T4 är öppen.",
   "8f3543ce0f2efc8f": "Aviseringar kräver en webbläsare som stöds via HTTPS, eller skrivbordsappen. Endast ljud är fortfarande tillgängligt.",
   "ef17f1556922239b": "Aviseringar är inte tillgängliga i den här webbläsaren. Endast ljud är fortfarande tillgängligt.",
   "9ee6f063bf6f5ed6": "Tillåt aviseringar i webbläsarens eller systemets inställningar och välj sedan det här alternativet igen. Endast ljud är fortfarande tillgängligt.",
@@ -17924,6 +18250,7 @@
   "49c842ce00271970": "Sökväg till Kiro CLI-binären.",
   "8c50f508a32ef536": "Sökväg till Muse Code-binären i den här miljön. Logga in med muse login på den värden.",
   "55c5e772a15a272b": "Sökväg till OpenCode-binären.",
+  "16d8631ce7cccacf": "Lämna tomt för att låta T4 starta servern vid behov.",
   "85ed7d87f9d82e97": "Lagras separat på värden.",
   "05100e67460b0231": "Sökväg till binären för kodagenten Pi.",
   "0cd1d572e8d4d0de": "Extra CLI-argument som skickas till pi --mode rpc när sessionen startar.",
@@ -17972,6 +18299,8 @@
   "e466d65f3252de93": ["Kunde inte uppdatera ", ["provider"]],
   "f3d22b20bb1626fd": "Leverantörens uppdateringskommando kunde inte startas.",
   "bf8dc75bfb03ff52": "Kunde inte uppdatera leverantörsinstansen",
+  "de22d6b33d269a53": "Den här inställningen finns inte längre i den T4-version som den här miljön kör.",
+  "511e46a6b6c029e5": "Miljön stöder inte den här inställningen. Uppdatera T4 där.",
   "169deb753849aaea": ["Ta bort leverantörsinstansen ", ["provider"], "?"],
   "c7cbf68c5346e288": "Kunde inte ta bort leverantörsinstansen",
   "e2b388715f77b641": "Leverantören togs bort, men hanterade filer finns kvar",
@@ -18048,6 +18377,7 @@
   "e91d7f236678f00d": ["Routning av pull requests för ", ["environment"]],
   "ae4761ddc038b102": "Datorer du litar på här kan läsa PR-data via varandras åtkomst till versionshantering. Aktivera på båda datorerna. Läs och agera kan använda bredare behörigheter än den dator som äger dem. Gäller bara den här enheten.",
   "add9fe899cdbb545": "Anslut till den här miljön för att byta namn på den.",
+  "6cac5e273024edc6": "Uppdatera T4 i den här miljön för att byta namn på den.",
   "d9b307729a2ddeaf": "Datornamn",
   "7a5b4572ef7aeae7": "Byt namn på miljö",
   "5316e9d9a5da0eb9": [["value"], " s"],
@@ -18137,7 +18467,7 @@
   "e42fd25c651cf773": "Inaktiverad",
   "8d60a0a27c146cab": "Inaktiv",
   "2cca418a60f63106": "Aktiv",
-  "e55b6868eba798d4": "Session",
+  "8951fc74cc2eb122": "Session",
   "b0e31fd17b86d6cb": "Vilande",
   "9119efe941b9fc8c": "Låst",
   "70088606cb5fb2ec": "Upplåst",
@@ -18289,6 +18619,7 @@
   "62af7bbbac72b205": "T3 Connect är på. Nåbarheten har inte kontrollerats än.",
   "fecead165d17a845": "T3 Connect är inte synkroniserat. Miljön är bara länkad för att publicera agentaktivitet, så andra enheter kan inte ansluta. Slå på T3 Connect för att reparera det.",
   "96c9afd98d0a44c0": "Miljön togs bort från T3 Connect. Kör `t3 connect link` på värden för att länka den igen.",
+  "4bb0c1b03734737d": "Kör `t3 connect link` på värden och starta sedan om T4 där.",
   "6e2e0ba1e1976ebf": "Logga in för att skicka aktivitet till mobilaviseringar och liveaktiviteter.",
   "ca17332d83eb1bd3": "Skicka aktivitet till mobilaviseringar och liveaktiviteter utan T3 Connect.",
   "d7034d415686736e": "Publicera agentaktivitet till mobilklienter",
@@ -18416,6 +18747,7 @@
   "4f24fa4f183c947d": "Ogiltigt intervall",
   "20ff7cde5d7004c3": "Ange ett intervall på minst en minut.",
   "5e234c337a1af33b": "En gång är inte tillgängligt här",
+  "490f07fadf9d753f": "Den här miljön kör en äldre version av T4. Uppdatera den för att schemalägga en engångsuppgift, eller välj ett annat schema.",
   "99799e968e7056d2": "Sökväg till utcheckningen krävs",
   "cab08d42617e77cc": "Ange sökvägen till utcheckningen som ska köras i.",
   "e9cb2528597b7ea5": "Kunde inte spara den schemalagda uppgiften",
@@ -18560,6 +18892,14 @@
   "64f4418aeb64d5dc": "Lägg till ett 1Password-konto och välj det sedan som källa för en leverantörsvariabel.",
   "89f807b5e63060fe": "Växla kontots synlighet",
   "c65abbd37077ac5b": ["Leverantör som inte stöds (", ["kind"], ")"],
+  "5e10681cfefa4ffe": [
+    "Uppdatera T4 på ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " för att hantera dess hemlighetsleverantörer."
+  ],
   "13d4f258e93f1dc1": "Anslut en miljö för att hantera de hemlighetsleverantörer som dess leverantörsvariabler läser från.",
   "613ad09677b05c45": "Inställning för hela miljön. Välj Alla projekt för att ändra den.",
   "086f5a6d6476d383": [
@@ -18715,6 +19055,7 @@
   "8093a166374c3111": "Panelanimeringar",
   "4289aa2fe13992f5": "Språk",
   "3ac964c639e5b2de": "Tidsformat",
+  "652e3e4292197762": "Bara när en tråd behöver dig",
   "6a994710fa6038b8": "Aviseringar i appen",
   "34e6a30e96e3a25c": "Projektgruppering",
   "c1ad7ceaf68ebad5": "Projektordning",
@@ -18866,7 +19207,7 @@
   "05747a6c1e5a21d8": "Modellen för textgenerering sparades inte",
   "cd3bbca43f9ed096": "De valda målen använder olika strömningslägen.",
   "8875da1dd20012e8": "Återställ strömning av svar till standard",
-  "474db3fce8eb73f9": "Uppdateringar",
+  "6aae8ca25ebd3c77": "Uppdateringar",
   "c509b1f3f867965e": "Sök efter nyare versioner av installerade leverantörs-CLI:er och hämta uppdateringar av modellkatalogen. När det är avstängt visas nya modeller kanske inte.",
   "0f07e21a024523ec": "Återställ uppdateringskontroller för leverantörer till standard",
   "be59e72e2dd9153b": "Kontrollera leverantörsversioner",
@@ -18886,11 +19227,14 @@
   ],
   "f21837892a7c1322": "Se dina agenter, importera projekt och konfigurera din telefon.",
   "4caaafb5bd6e5556": "Juridiskt",
+  "843f7d41d6832304": "Hur vi hanterar dina data, inklusive de pseudonyma produktanvändningsdata som T4 samlar in.",
   "839480a750be0623": ["Hur vi hanterar dina data. ", ["telemetryOff"]],
+  "c4c528fa6f04f82d": "Meddelanden för beroenden, resurser och valfria verktyg som T4 använder.",
   "e39a57514be028e9": "Granska",
   "7c0512387c3a42ea": "Stable",
   "3476687eaa175b32": "Nightly",
   "0dde92a0e2d0258a": "Senaste",
+  "80a5a5cada75eaa6": "Godkännanden, frågor och fel. Avslutade turer förblir tysta.",
   "cbf6a6bbc17e75e1": "Visa ett popup-meddelande när en annan tråd blir klar, misslyckas eller behöver indata eller godkännande medan appen har fokus.",
   "83ca942c7163904f": "Slå ihop matchande repon från olika miljöer.",
   "609da998ca13521e": "Ordningen på projekt i sidofältets projektväljare och kommandopaletten.",
@@ -19249,6 +19593,7 @@
   "7c4ba57761477cff": "Kunde inte tillåta fångst av apptext",
   "f39eb68f8fe1edc6": "Kunde inte kontrollera kortkommandot.",
   "33de3826e1268c6a": "Tryck på ditt kortkommando. Esc avbryter.",
+  "3523b7cd26436509": ["T4 använder redan detta för ”", ["command"], "”."],
   "eb34ce091b425e55": "Kontrollerar kortkommandot…",
   "8babdbdd84de9c84": "Redo att spara.",
   "3f6cbae9912730a2": "Prova ett kortkommando som Ctrl+Shift+2.",
@@ -19287,6 +19632,7 @@
   "2d192f49e02b8859": "Åtkomst",
   "17c269657b2c23a1": "Kortkommando",
   "1815b62081d354ef": "Installera tillägget",
+  "747dd9eba1ce0060": "Med GNOME-tillägget för T4 kan du fånga andra fönster och ta in dem i ditt utkast. Logga ut en gång efter installationen.",
   "08a52827eb121ee5": "Tillägget är installerat",
   "82803d4b15897dd5": "Spara ditt arbete och logga sedan ut och in igen. Din konfiguration väntar här.",
   "7fa9827113b721e0": "Uppdatera tillägget",
@@ -19294,11 +19640,13 @@
   "c0b46f14d6e28750": "Tillåt GNOME-tillägg",
   "18d968335ebca0e2": "Öppna GNOME Extensions och slå på tillägg, och kontrollera sedan igen.",
   "9f3f07294dea7d56": "Aktivera tillägget",
+  "d54ad5f48a5e7a8f": "Aktivera T4 SnapShots för att börja fånga fönster.",
   "a89203266254bb69": "Skärmfångsten är redo",
   "f9e09253d998c3a3": "Välj sedan ditt kortkommando.",
   "76a265aaea458a65": "Automatisk fångst är inte tillgänglig",
   "a34017c7bb90d72b": "Använd Ta ögonblicksbild i kommandopaletten för att välja ett fönster.",
   "9368ba432b822921": "Kunde inte konfigurera tillägget",
+  "e5464ce95d9dcfe1": "Kontrollera T4 SnapShots i GNOME Extensions och försök sedan igen.",
   "b330a212b79494e3": "Vi försöker igen",
   "b2ade4e31e35e148": "Kunde inte kontrollera ögonblicksbilder. Försök igen för att fortsätta.",
   "40ad1b4baf743921": "Kontrollera åtkomst för skärmfångst",
@@ -19307,6 +19655,7 @@
   "0cc7fef8947a1735": "Försök installera om fångsthjälpen och kontrollera sedan igen.",
   "09b4a36d585552d2": "Uppdatera fångsthjälpen",
   "b360e6afc4560223": "Tillåt ögonblicksbilder",
+  "82bb50eb12b69a52": "Med T4s fångsthjälp kan du fånga andra appar och återgå till ditt utkast. Den ingår i T4.",
   "1c17416799e52ded": "Välj ett fönster varje gång",
   "83c414f0c86928ae": "Ditt skrivbord stöder inte automatisk fångst. Du väljer i stället vilket fönster som ska fångas.",
   "f23678ed61f02362": "Ditt skrivbord kan be om behörighet första gången du fångar.",
@@ -19337,6 +19686,7 @@
   "065d4e8c98bf7fd1": "Installera om hjälpen",
   "96f626130ea0ccc5": "Skärmfångsten behöver åtgärdas. Gå tillbaka för att kontrollera åtkomsten.",
   "435b1ca4e061c17d": "Kunde inte slutföra det här steget. Försök igen eller se Avancerat för hjälp.",
+  "e7db63fe11ca8206": "Ingår i T4. Ingen nedladdning behövs.",
   "e67452f247cc5272": "Inaktivera tillägget",
   "199401965e68b97b": "Ta bort fångsthjälpen",
   "1da20f6040c60f86": [
@@ -19523,6 +19873,7 @@
   "2cc1ee6977e4b43a": "Godkänn appen på GitHub för att slutföra inloggningen.",
   "7979a498bb621ce5": "En mycket högre gräns för GitHub API än en personlig token eller gh login.",
   "f3884f4e29e50718": "Logga in med GitHub",
+  "26875fb0dac39d5e": "Välkommen till T4",
   "f932a5c20cca3fa7": "Logga in nedan för bästa upplevelse",
   "4ce0ed431793c08c": "Logga in med Google",
   "ac1c9d60f51adb0b": "Logga in med e-post",
@@ -20161,6 +20512,7 @@
   "2d5c2ae988aab0e2": "Temafilen är ogiltig.",
   "e0dba26c06830eb7": "Välj filer",
   "7a0519cb192a9918": "Läser…",
+  "1dbc05f6263b0512": "Släpp .json-filer från T4 eller VS Code",
   "d9b33fc9ec6e71e5": "Lägg till ett tema",
   "bd980445dcea2bc1": "eller importera en fil",
   "00980f2deaad3a4c": "Tema-JSON",
@@ -20327,11 +20679,18 @@
   ],
   "7acaee18e3a7470e": ["Inloggning krävs för ", ["provider"]],
   "30a9a76e5bc07697": ["Kunde inte starta i ", ["provider"]],
+  "8cb721f005593075": ["Ta bort ", ["server"], " från T4"],
+  "c7a99a7f9ab42860": "Agenter i T4 slutar läsa in den här servern. Den ursprungliga konfigurationen finns kvar. Du kan aktivera servern igen under Hittade i dina agenter.",
   "ed16b7112186fcee": "Hittade i dina agenter",
   "ac0e43322ffe0fa7": "Visa servrar från",
+  "625bf36b5962a0a7": "Redan i T4.",
+  "e4cb780665a602bc": "Använder SSE, som T4 inte stöder.",
   "62f675cebd956a18": "Avstängd",
+  "d063dc6c218dd521": "Avstängd i inställningarna. T4 har kvar inloggningen.",
   "0462bb0803bc46c8": "Lokal",
+  "da363de5b61008f4": "Körs på den här datorn. T4 har kvar inloggningen.",
   "4fb23f60717d69d3": "Okrypterad HTTP",
+  "7a857781f785acba": "Okrypterad HTTP till en annan dator; T4 skickar ingen inloggning dit. T4 har kvar inloggningen.",
   "eb18941d08cbd941": "Nåddes inte",
   "56f2dbd498ad43c7": "Kunde inte nå den för att kontrollera inloggning.",
   "6e26e63dc5feafca": "Använder rubriker",
@@ -20341,6 +20700,7 @@
   "9eac33b5dfe37339": "Behöver ingen inloggning. Alla agenter får den.",
   "c81395b5770debd2": "Behöver ingen inloggning. Alla agenter i det här projektet får den.",
   "df44fd2648fe2216": "Körs på den här datorn; agenter startar den själva.",
+  "90c58efc6a8a795b": "Okrypterad HTTP till en annan dator; T4 skickar ingen inloggning dit.",
   "87f474254f5564fe": "Avstängd i inställningarna.",
   "d7bf7c4fdd617190": "Kontrollerar dina MCP-servrar …",
   "0b5843cf39b250c2": "Kunde inte kontrollera dina MCP-servrar",
@@ -20357,6 +20717,9 @@
   "09699211838572a5": "Kräver inloggning",
   "4cfc9c05b5b568d7": "Andra servrar",
   "ce3e67b64d87bb9c": "Loggar ut …",
+  "7d01fb38b3c704f4": "T4 loggar ut dig om ingen annan konfiguration använder inloggningen.",
+  "36941753a3188f55": "Agenterna slutar få den från T4.",
+  "d7f17f4bcfc3d237": "Servrar från dina agenters egna konfigurationer. När du lägger till en kopieras den till T4 utan att ändra deras filer.",
   "7d15dc75ec276b91": "Läser dina agenters konfigurationer …",
   "14f96c8b70800339": "Det gick inte att läsa dina agenters konfigurationer",
   "afa0931235ed3081": "Inga MCP-servrar hittades",
@@ -20364,7 +20727,9 @@
   "3a47c1420ef44a91": "Alla agenter",
   "e9f4c03a60bb16e0": "Från",
   "1c5d25b5c3efcf91": "SSE-transport",
+  "9986bd15c9d5853a": "Tillagd",
   "3b7f35692d960ae2": "Stöds inte",
+  "9ae84ca8fb41b0da": "Lägg till",
   "885c3f0f158e54e3": "Systemets teckensnitt med fast bredd",
   "fcb3d30a4941a9ff": "Återställ gränssnittets typsnitt till standard",
   "cd06083d34011f56": "Allt utanför kodblock och terminalen.",
@@ -20407,6 +20772,7 @@
   ],
   "203b0c7de6b8a59b": ["Byta till ", ["label"], "?"],
   "b12bea69716ccd10": "Appens uppdateringar är avstängda här, så installera om den själv för att byta.",
+  "83d86985de619641": "Om T4 inte öppnas igen efter omstarten öppnar du det igen.",
   "af1ffbe630449b72": ["Byt till ", ["label"]],
   "3f2a49a89d19f97d": [
     "Byt till ",
@@ -20666,6 +21032,7 @@
   "d0e96f3fe761fab8": "Anpassad API-slutpunkt",
   "8666717172688da8": "Kontrollerar leverantörsstatus",
   "e855a298a345f695": "Väntar på att servern rapporterar detaljer om installation och autentisering.",
+  "83681934b4809e97": "Leverantören är installerad men inaktiverad för nya sessioner i T4.",
   "0e32cc7d63961210": "Hittades inte",
   "f07b905ec4f8c3cb": "CLI:t hittades inte i PATH.",
   "08edaeb8f59af541": ["Inte autentiserad · ", ["method"]],
@@ -20839,6 +21206,7 @@
   "6481013eafb34fdb": "pull request inaktivitet markera som klar automatiskt merge stäng sidofält",
   "f1c5283ef348ebb4": "tråd tidsgräns aktivitet sidofält",
   "06fc34ffaa476b64": "avisering ljud varning slutförd indata godkännande skrivbord",
+  "0aa70bdc67e51816": "avisering ljud tyst slutförd klar godkännande indata fel",
   "e53926e46882fb86": "avisering toast popup slutförd indata godkännande fel",
   "5ac8ffe5a0115823": "språk lokal översättning svenska swedish english engelska deutsch tyska español spanska français franska português portugisiska brasil brasiliansk kinesiska 中文 japanska 日本語 koreanska 한국어 ryska русский sprache idioma langue 语言 言語 언어 язык",
   "c07429ef849c64c3": "tidsstämpel klocka språk system webbläsare os 12 timmar 24 timmar",
@@ -21025,6 +21393,7 @@
   "5d79960ab601b701": "Välj kortkommando",
   "2fbd421139ce3c29": "Gå tillbaka",
   "c4828c33d09ed09c": "Gå framåt",
+  "60adb75cb12087d7": "T4 start",
   "aba2fe3ecdb4e1ed": [
     [
       "count",
@@ -21042,6 +21411,7 @@
   "559c03ba240f117f": "Datorns server är inte ansluten än",
   "4f9941ad8ed5c541": "Försök igen när den har anslutit.",
   "9a31dcf7a4717ebd": ["Kunde inte lägga till ”", ["name"], "”"],
+  "1b53a5f900b0278a": "T4 kunde inte läsa mappens sökväg.",
   "975137f883225ea8": "Endast mappar kan läggas till som projekt",
   "b1334089f58d4000": "Släpp filer på en tråd för att bifoga dem.",
   "ba96aa0a018ba351": "Släpp mappar för att lägga till projekt",
@@ -21061,6 +21431,10 @@
   "20de429f218cecde": [["name"], " är överbelastad"],
   "cc68f10e6c5a1150": "Agenterna väntar hela tiden medan systemet frigör minne och kan sluta svara. Att stoppa den största agenten hjälper resten.",
   "86bfd4007360f1b2": "Agenterna misslyckas när disken är full. Ta bort worktrees du inte längre behöver.",
+  "94366887ca853d6c": [
+    ["free"],
+    " kvar där T4 sparar sina data och worktrees. Agenterna misslyckas när det är fullt. Ta bort worktrees du inte längre behöver."
+  ],
   "a2ef71d438eccb33": "Vissa uppgifter väntar på en ledig processor.",
   "17fa2f20e4ca5c3f": "Vissa uppgifter väntar på att läsning eller skrivning till disken ska bli klar.",
   "3bcac46e6636e88c": [
@@ -21346,6 +21720,7 @@
   "3d9a2f6b9c114039": "Leverantörer",
   "f4baf8deafbb227d": "Överhoppad",
   "f938bb483eb3d189": "startar om sist",
+  "76d3141a808c2914": "uppdatera T4 på den datorn",
   "4a537961b4c9ed6d": "inte ansluten",
   "b65827a0bb2842d9": "behöver uppdateras manuellt",
   "034c3b83bc55849a": ["på kanalen ", ["channel"]],
@@ -21616,6 +21991,13 @@
   "ef55990f7990c126": [["machine"], ": ", ["failure"]],
   "a7be9c004ebea0fa": ["Inte tillbaka efter ", ["minutes"], " minuter"],
   "2d7f09fb99b5c4a9": "Uppdateringen tillämpades inte",
+  "27f236c810d3e054": [
+    "T4 har fortfarande ",
+    ["current"],
+    ". Installera ",
+    ["version"],
+    " igen med uppdateringsknappen."
+  ],
   "9e415f0ae5ad30e1": "Leverantörsuppdateringen avbröts",
   "aed147971ae54e39": "Kunde inte kopiera",
   "6f1987ad33d55517": ["Mättnad och ljusstyrka för ", ["label"]],
@@ -21642,11 +22024,13 @@
   "e7bc1ae8c3cc7ad1": [["step"], ", steg ", ["number"], ", ", ["summary"]],
   "714f828e9d55616b": [["step"], ", steg ", ["number"]],
   "8d802467f2a7f93b": "Visa agenternas användning?",
+  "beb7070fd4ab7742": "T4 läser det här från varje agent, i hela systemet. Välj vilka agenter du tillåter.",
   "d0eb90f0a42166b7": "Tillåt inte",
   "c23c1f8ee3808edb": "Tillåt",
   "bdce0ad68690fdc1": "Läser sessionshistoriken och inloggningen för att koppla gränserna till ditt konto och fråga Anthropic om dina återställningskrediter.",
   "693a46777fff9c2c": "Läser användningsdatabasen och Go-nyckeln för att fråga OpenCode om dina Go-gränser.",
   "642b2fc0473884a4": "Läser konversationshistoriken och inloggningen för att fråga Google om dina gränser.",
+  "8a27585375984c21": "Frågar Grok Build om kontots användning med API-nyckeln du gav T4.",
   "dd05e52097323d6a": "Läser sessionshistoriken.",
   "7c9ec5cf59c9dbda": "Före takten: förbrukar snabbare än fönstret löper",
   "5c8b7faca2aff2b3": "I takt med fönstret",
@@ -21718,6 +22102,7 @@
     }
   ],
   "8bd6f07136317c8f": "Ingen leverantör i de valda miljöerna rapporterar abonnemangsgränser.",
+  "7cf3539c43eaa14a": "T4 kan inte visa gränser för ChatGPT-anslutningar. Visa din användning i ChatGPT eller använd en prenumerationsinloggning i Codex CLI för att se gränserna här.",
   "d57eef71f53204b9": "Kostnad",
   "794c799ae95f95cd": "Utan pris",
   "f22f04439026c7a9": "Token",
@@ -22338,6 +22723,7 @@
   "16f1a3f1b6ae2035": "Den här tråden finns inte längre.",
   "4963c6955bddfb92": "Läser in tråden…",
   "11dd359b78813cb2": "Brödsmulor för arbetsflöden",
+  "086dfffb88592ea3": "Miljö",
   "1cc2901cea59419c": "Visning av arbetsflöden",
   "5a91caa9e89d9378": "Definitioner",
   "97c2f81dfd3f97c7": "Arbetsflöden är avstängda",
@@ -22575,7 +22961,9 @@
   "b71568956ab7ff02": ["Fäst ", ["label"]],
   "4b3c32488aeb6888": ["Den här enhetens session på ", ["host"], " har gått ut"],
   "4f999b756625e3c9": ["Den här enhetens åtkomst till ", ["host"], " har återkallats"],
+  "a274c49976327e1d": ["T4 på ", ["host"], " tog inte emot den här enhetens inloggning"],
   "96b19540d3b0d48b": "T3 Connect avvisade den här enhetens inloggningsbevis",
+  "36e89eaec0c006d3": ["T4 på ", ["host"], " avvisade den här enhetens inloggningsbevis"],
   "99764ff16fb386f2": ["Den här enheten har inte behörighet att komma åt ", ["host"]],
   "f121312ffb55e385": [
     "Den här enhetens session på ",
@@ -22627,6 +23015,11 @@
     " ger inte den åtkomst som krävs. Parkoppla den igen med en parkopplingslänk från ",
     ["host"],
     " som ger de behörigheter som behövs."
+  ],
+  "b3e7a5500411d9d2": [
+    "T4 på ",
+    ["host"],
+    " godtog inte den här enhetens inloggning. Försök igen, eller logga ut från T3 Connect och logga in igen."
   ],
   "57b997ea239b01eb": "Miljön tog inte emot några autentiseringsuppgifter för den här begäran.",
   "4e35f20768655e8d": "Miljösessionen har gått ut.",
@@ -22782,6 +23175,7 @@
   "a7ed9f047a895afc": "Hoppa över kodblock vid uppläsning",
   "c4bc14284dfb850e": "Förhandsvisning",
   "327315889483ee44": "Spelar upp ett kort exempel med den valda talleverantören.",
+  "7feee39c2bda840e": "Det här är T4. Agentens svar är redo att läsas upp.",
   "95be9183d2878d55": "Stoppa förhandsvisningen",
   "92d17671e6a4dff8": "Spela upp förhandsvisning",
   "3b7e02db063aee0c": [
@@ -22813,6 +23207,7 @@
   "8aa9ad39cfb09049": "Reläet begränsar uppdateringar av agentaktivitet från den här miljön.",
   "a00650204a67f954": "Bara en adress som T3 Connect hittat kan parkopplas direkt.",
   "3706b4712aa54731": "Anslut till den här miljön innan du parkopplar direkt.",
+  "764ada668d74eb97": "Uppdatera T4 i den här miljön för att parkoppla direkt.",
   "2f27f3ecb9bf8c15": ["Miljön kunde inte utfärda en parkopplingskod: ", ["cause"]],
   "fdf05ae83a79abfe": "Den här miljön är inte längre sparad.",
   "515cd49a93147b17": "Den här enheten kunde inte signera parkopplingsbegäran.",
@@ -22939,13 +23334,15 @@
   "db00c929f2ff47c0": "Styr om eller starta",
   "8f978068b714399f": "Styr om den aktuella omgången när den kan ta emot ny inmatning. Annars fungerar det som ”Köa”, som startar en ny omgång när tråden är inaktiv.",
   "7434809c62781474": "I kö",
-  "bbf04c5214fca9bb": "Leverans",
+  "181b0dbec742e84d": "Leverans",
   "0f383e3376d7de0b": ["Kontrollerar åtkomst på ", ["target"], "…"],
   "375a5129f8602c27": [["target"], " är avstängd i den här appen."],
   "99cddd640ca89e9f": "Slå på den för att länka utan parkopplingskod.",
   "36f90da0385c22bf": ["Ansluter till ", ["target"], "…"],
   "a225a064cdcfc41a": [["target"], " har inte godkänt den här enheten än."],
   "9a0dec0467a9d35e": ["Kunde inte ansluta till ", ["target"], "."],
+  "7cbae872f1b5344a": [["target"], " är inte online i T4."],
+  "322ce74aa279e21b": "Starta T4 där och återanslut sedan för att länka utan parkopplingskod.",
   "fa895ba7c209a3e5": [
     "Din session på ",
     {
@@ -23009,6 +23406,7 @@
   "50423d47fe8e463f": "Den här kopian kan inte installera uppdateringar. Kör AppImage-filen direkt eller installera .deb-paketet på Ubuntu eller Debian.",
   "c38ec1ad5100c82e": "Manuell uppdatering krävs",
   "bfd4ecb7c3b3287e": "Öppna nedladdningssidan",
+  "738bf05c9c66fedb": ["Uppdatera T4 till ", ["version"], " manuellt på den här datorn."],
   "280f5129804c69ed": [["label"], " (valfritt)"],
   "025dcc42eb22e58a": "Öppna trådar vid ditt senaste meddelande",
   "3b2d9ef9d4799c03": "Öppna trådar",
@@ -23161,6 +23559,7 @@
     ]
   ],
   "c9dfe145a351c5d0": "Hemskärmswidget",
+  "6460abd99db90e39": "Hemskärmswidgetar stöds inte på den här plattformen. Nästa version av T4-appen för telefonen kan lägga till den här widgeten.",
   "a0a40e4f3b7652dd": ["Poster i ", ["label"]],
   "6bfbb7478e35f0f6": "ordlistan",
   "08af79b31299d04c": [
@@ -23234,207 +23633,152 @@
   "d474542c17ada902": "Lägg till åsidosättning",
   "8077d6efcae6cf94": "Läser in ärenden",
   "cd87cdd348f8dc82": "Kunde inte läsa in ärenden",
-  "3baceb3b0d400472": "Tillfällig",
-  "af244930daf5f4e2": "Ny tillfällig tråd",
-  "3947a489773225c1": "Starta en tillfällig tråd",
-  "4627b05168412d67": "eller starta en tillfällig tråd",
-  "616163187c200eb0": "Fortsätt som tillfällig tråd",
-  "9118c52ed0060b17": "Tillfällig",
-  "30159c0899b3c1f0": "Klona det för att arbeta med det här, eller starta en tillfällig tråd.",
-  "2aea799cd4cb0d1f": "Använd i en tillfällig tråd",
-  "afe8b9e31a985c80": ["Kör T4s CLI som `t3` från valfri terminal i WSL (", ["distro"], ")."],
-  "b5ee62322e76ead5": "Chatt: ny tillfällig tråd",
-  "2c0e4b488865a248": ["Ny tillfällig tråd (", ["shortcut"], ")"],
-  "7aa1a3758f0cd0bf": [
-    "Förbered kontexten medan agenten arbetar med ",
-    ["providers"],
-    ". För ",
-    ["openCode"],
-    " börjar ändringarna gälla nästa gång T4 startar servern. I Codex-tester minskade pauserna från 7–8 sekunder till cirka 20 ms. Codex kräver fjärrkomprimering v2 och tillämpar ändringar nästa tur."
+  "8d152cc8a5489b5d": "Värde",
+  "9f42ea1a264a99bd": [
+    "Öppnades ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": ["för ", ["count"], " h sedan"],
+        "minutes": ["för ", ["count"], " min sedan"],
+        "now": "nyss",
+        "other": ["för ", ["count"], " d sedan"]
+      }
+    ]
   ],
-  "1abff94df97c930f": "macOS kan räkna in lokala agenter och deras verktyg i minnesanvändningen för T4.",
-  "dcf53c89cbf10176": [
-    "Lokala agenter och deras verktyg använder cirka ",
-    ["usage"],
-    ". macOS kan räkna in detta i minnesanvändningen för T4."
+  "dd64ea6549b72a54": [
+    "Stängdes ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": ["för ", ["count"], " h sedan"],
+        "minutes": ["för ", ["count"], " min sedan"],
+        "now": "nyss",
+        "other": ["för ", ["count"], " d sedan"]
+      }
+    ]
   ],
-  "a06a4bf11a1d6fe5": "T4-verktyg",
-  "4ffaf0dfcfbdd5cb": ["Stäng av ", ["server"], " för agenter i T4"],
-  "220b74ff0dbfc62b": ["Slå på ", ["server"], " igen för agenter i T4"],
-  "719567ce2e713f46": [
-    "Stäng av inspelning i T4 för att stoppa den. Ta bort kortkommandot från ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " för att frigöra tangenterna."
+  "0ae5631a48a3f69f": [
+    "Uppdaterades ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": ["för ", ["count"], " h sedan"],
+        "minutes": ["för ", ["count"], " min sedan"],
+        "now": "nyss",
+        "other": ["för ", ["count"], " d sedan"]
+      }
+    ]
   ],
-  "de22d6b33d269a53": "Den här inställningen finns inte längre i den T4-version som den här miljön kör.",
-  "26875fb0dac39d5e": "Välkommen till T4",
-  "8cb721f005593075": ["Ta bort ", ["server"], " från T4"],
-  "c7a99a7f9ab42860": "Agenter i T4 slutar läsa in den här servern. Den ursprungliga konfigurationen finns kvar. Du kan aktivera servern igen under Hittade i dina agenter.",
-  "7d01fb38b3c704f4": "T4 loggar ut dig om ingen annan konfiguration använder inloggningen.",
-  "7cf3539c43eaa14a": "T4 kan inte visa gränser för ChatGPT-anslutningar. Visa din användning i ChatGPT eller använd en prenumerationsinloggning i Codex CLI för att se gränserna här.",
-  "d30cc8dc9fe31f99": [
-    "Rapporterat: ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    ", T4 ",
-    {
-      "i": 3,
-      "v": "v"
-    }
+  "9da2c420fd6b4f71": [
+    "Begärd ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": ["för ", ["count"], " h sedan"],
+        "minutes": ["för ", ["count"], " min sedan"],
+        "now": "nyss",
+        "other": ["för ", ["count"], " d sedan"]
+      }
+    ]
   ],
-  "7cbae872f1b5344a": [["target"], " är inte online i T4."],
-  "322ce74aa279e21b": "Starta T4 där och återanslut sedan för att länka utan parkopplingskod.",
-  "738bf05c9c66fedb": ["Uppdatera T4 till ", ["version"], " manuellt på den här datorn."],
-  "6460abd99db90e39": "Hemskärmswidgetar stöds inte på den här plattformen. Nästa version av T4-appen för telefonen kan lägga till den här widgeten.",
-  "0ccb420862147950": [["organization"], " hanterar uppdateringar av T4."],
-  "4c6a26b43dd52338": [
-    ["organization"],
-    " hanterar uppdateringar av T4. Bara stabila versioner kan installeras."
+  "6788f89a9d8b676d": [
+    "frågade ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": ["för ", ["count"], " h sedan"],
+        "minutes": ["för ", ["count"], " min sedan"],
+        "now": "nyss",
+        "other": ["för ", ["count"], " d sedan"]
+      }
+    ]
   ],
-  "7f50433a79710a8e": "Ge T4 Full skivåtkomst i Systeminställningar → Integritet och säkerhet och försök sedan igen.",
+  "82db057fe2984d62": [
+    "besvarades ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": ["för ", ["count"], " h sedan"],
+        "minutes": ["för ", ["count"], " min sedan"],
+        "now": "nyss",
+        "other": ["för ", ["count"], " d sedan"]
+      }
+    ]
+  ],
+  "87b26e723e2264c4": [
+    "av dig, ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": ["för ", ["count"], " h sedan"],
+        "minutes": ["för ", ["count"], " min sedan"],
+        "now": "nyss",
+        "other": ["för ", ["count"], " d sedan"]
+      }
+    ]
+  ],
+  "f1acf6250b2122a1": [
+    "av ",
+    ["who"],
+    ", ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": ["för ", ["count"], " h sedan"],
+        "minutes": ["för ", ["count"], " min sedan"],
+        "now": "nyss",
+        "other": ["för ", ["count"], " d sedan"]
+      }
+    ]
+  ],
+  "0423fedc1a75d222": [
+    ["workflow"],
+    " · startade ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": ["för ", ["count"], " h sedan"],
+        "minutes": ["för ", ["count"], " min sedan"],
+        "now": "nyss",
+        "other": ["för ", ["count"], " d sedan"]
+      }
+    ]
+  ],
+  "945d51eefb352167": "En gäst har skickat ett meddelande till tråden. Läs det innan du snoozar tråden.",
+  "1e7db752035af50b": "Tråden håller fortfarande på att starta en omgång. Försök igen när den körs.",
+  "ee478f4526b4ca8f": "Tråd",
+  "aafff7419638bdb2": "Du",
+  "a0ad371da6de2f3a": "Agent",
   "a524077cc6838fef": "Kom ihåg för den här sessionen",
   "ee307affaf722152": "Matchande förfrågningar besvaras automatiskt tills du tar bort hemligheten i Inställningar → Hemligheter.",
   "ae3cf81cc7f002d1": "Håll in för att spara för den här sessionen",
   "4966292728b01fd3": "Spara och använd",
   "d470b5f1363d3e0e": "Använd en gång",
-  "e644d268e9bfc43f": "Skickat privat",
   "8f66dbe9321ff0c6": "Användes en gång. Det gick inte att spara hemligheten för framtida förfrågningar.",
-  "5ee92c31a573285c": [
-    "Den här klienten kräver en nyare server. Uppdatera T4 på ",
-    ["host"],
-    " för att ansluta."
-  ],
-  "674c5521aafe5ec2": [["host"], " kör en äldre T4"],
-  "a274c49976327e1d": ["T4 på ", ["host"], " tog inte emot den här enhetens inloggning"],
-  "36e89eaec0c006d3": ["T4 på ", ["host"], " avvisade den här enhetens inloggningsbevis"],
-  "7c01df08555bccd3": ["Tunneln fungerar, men T4 på ", ["host"], " svarade inte"],
-  "3e84493c36aa82d7": ["T4 på ", ["host"], " skickade ett oväntat svar"],
-  "54f31543c2029e2b": ["T4 på ", ["host"], " godtog inte den här enheten"],
-  "d66de4e86af752af": ["T4 på ", ["host"], " svarade inte"],
-  "e6c6f05c9b3d2219": "Anslut den här enheten till internet. T4 återansluter av sig själv.",
-  "34572e1494122b7d": "Vänta en stund. T4 försöker igen av sig själv.",
-  "441e8b640e476756": "Om den fortsätter att vänta, läs in igen eller starta om T4 på den här enheten.",
-  "026f2b61538a411b": ["Uppdatera T4 på ", ["host"], "."],
-  "8ef661515ad0f6dd": "Vänta en minut. T4 försöker igen av sig själv.",
-  "602e07d9e9e376c6": "Vänta några minuter. T4 försöker igen av sig själv.",
-  "01befaf237e869d3": ["Se till att ", ["host"], " är vaken och att T4 körs på den."],
-  "c514fe6168d15b10": ["Öppna eller starta om T4 på ", ["host"], "."],
-  "70c9273a90a86e5c": "Starta om T4 på den här enheten.",
-  "b3e7a5500411d9d2": [
-    "T4 på ",
-    ["host"],
-    " godtog inte den här enhetens inloggning. Försök igen, eller logga ut från T3 Connect och logga in igen."
-  ],
-  "37a1a2a3cafb16f3": ["Se till att T4 körs på ", ["host"], "."],
-  "0739f1fd2249c75b": ["T4 på ", ["host"]],
-  "eb686058b317efea": [
-    "Den här adressen kör nu en annan T4-installation (",
-    ["actual"],
-    ", inte ",
-    ["expected"],
-    "). Ta bort anslutningen och lägg till den igen."
-  ],
-  "bc7972da6055f056": ["T4 på ", ["host"], " var för upptagen för att svara."],
-  "764ada668d74eb97": "Uppdatera T4 i den här miljön för att parkoppla direkt.",
-  "60c10b38b8f743aa": [
-    "Uppdatera T4 på ",
-    ["host"],
-    " manuellt; det kan inte uppdatera sig självt."
-  ],
-  "29a0452367396a9c": [["host"], " kom inte tillbaka med en kompatibel version av T4."],
-  "cfdf0f1b0d70c7f8": "Har varit offline ett tag, så dess T3 Connect-tunnel togs bort. Starta T4 på den datorn och uppdatera till den senaste versionen för att återansluta.",
-  "32d40c365a46de3b": "De trådarna och eventuella arkiverade trådar tas bort från T4. Leverantörssessioner behålls.",
-  "af888aad9d8ff2e0": "Eventuella arkiverade trådar tas bort från T4. Leverantörssessioner behålls.",
-  "77aef6720f461280": "Den här miljösessionen är inte längre giltig (invalid_credential). Uppdatera sidan eller avsluta och öppna T4 igen.",
-  "9cd048e3acda176a": "Full åtkomst hoppar över godkännanden, men agenten stannar ändå för några egna säkerhetskontroller som ingen inställning kan hoppa över, till exempel en radering vars sökväg den inte kan verifiera. T4 kan inte stänga av dem, så kontrollera begäran och godkänn den om den är vad du väntar dig.",
-  "e8df9e4ca5d76315": [
-    "Den här prompten är längre än ",
-    ["maxLength"],
-    " tecken, så T4 öppnade den inte."
-  ],
-  "ccab2e4130edd03b": "Den här prompten innehöll bara dolda tecken, så den kan vara skadlig. T4 öppnade den inte.",
-  "a3e0f78f3ab5cd85": "Den här länken pekar på en pull request som T4 inte kan läsa.",
-  "6a6b022a1887f530": "Den här länken pekar på ett repo som T4 inte kan läsa.",
-  "fba8985ffa917b82": "Versionerna matchar inte. Försök synka klienten och servern till samma T4-version.",
-  "7f23bb2998df0339": [
-    "T4 kan inte installera reläklienten automatiskt på ",
-    ["platform"],
-    "-",
-    ["arch"],
-    "."
-  ],
+  "c9e7bc311a041f09": "Projekt",
+  "2f6c81d757321d23": "nu",
+  "7a50043b4414337b": "Dator",
+  "973ddef4f49f2163": "Enhet",
   "130301e1e83129c8": "Tidsgränsen överskreds i väntan på att den aktuella omgången skulle stoppa före återspolning.",
   "059ad880d7e14a74": ["Current reply: ", ["current"], ". Next message: ", ["next"], "."],
   "17ecaf32b2503fe9": "This provider cannot apply this change during a reply. Stop the reply, then resume to use the new permissions.",
-  "74bb5bf37a32791d": "Uppdatera den här miljöns T4-server för att använda sidochattar.",
+  "3baceb3b0d400472": "Tillfällig",
+  "af244930daf5f4e2": "Ny tillfällig tråd",
   "e93be8a80630aa0b": "Logga in innan du skickar",
   "4b51cbe44dee8055": "Den här leverantören är utloggad. Ditt meddelande finns kvar i skrivfältet.",
-  "bbc0fc6de95be920": "En agent undersöker ett problem i T4 och hjälper till att skapa ett ärende",
-  "ed1b468c91d31a58": "Använd T4 i en annan app (MCP)",
-  "594989b348afa3bb": "T4-miljö",
-  "a08379684edea5a7": "Det hjälper verkligen T4 att växa.",
-  "c20376acbcee073e": "Gillar du T4?",
-  "8de65fde586580db": "Dina agenter körs på din dator. Starta T4 där först.",
-  "6aae8ca25ebd3c77": "Uppdateringar",
-  "f17da5e70e48bd74": "Webbläsarförhandsvisningar finns bara i skrivbordsappen T4.",
+  "3947a489773225c1": "Starta en tillfällig tråd",
   "879e4616c9c496c7": "Swarm",
-  "19963ddae5691979": [
-    "Uppdatera T4-skrivbordsapparna på ",
-    ["servers"],
-    "? De stängs och startas om på de datorerna."
-  ],
-  "7d0a0f1ea50af839": [
-    "Uppdatera T4-skrivbordsappen som kör ",
-    ["serverLabel"],
-    "? Den stängs och startas om på den datorn."
-  ],
-  "efe487f1bb94d8f2": "Projekt",
-  "daec6f1c83fc7cba": "Tråd",
-  "3ab7ce14f563a1a1": "Kontext",
-  "b4765418d63cf041": "Den här Macen har Apple Silicon, men T4 kör fortfarande Intel-versionen under Rosetta. Ladda ned den tillgängliga uppdateringen för att byta till den inbyggda Apple Silicon-versionen.",
-  "523ed0137486870b": "Den här Macen har Apple Silicon, men T4 kör fortfarande Intel-versionen under Rosetta. Starta om för att installera den nedladdade Apple Silicon-versionen.",
-  "eea0e1d9c56eb324": "Den här Macen har Apple Silicon, men T4 kör fortfarande Intel-versionen under Rosetta. Nästa appuppdatering ersätter den med den inbyggda Apple Silicon-versionen.",
-  "9336204dc4f00aed": [
-    "Installera uppdateringen ",
-    ["version"],
-    " och starta om T4?\n\nPågående uppgifter avbryts. Se till att du är redo innan du fortsätter."
-  ],
-  "caf3cb4ae142cae7": "Installera uppdateringen och starta om T4?\n\nPågående uppgifter avbryts. Se till att du är redo innan du fortsätter.",
-  "5be03048e6dcb162": [
-    ["label"],
-    " kör T4 ",
-    ["serverVersion"],
-    ", men den här skrivbordsappen är ",
-    ["appVersion"],
-    ", och servern kunde inte ta emot parkopplingen. Starta om T3-servern på ",
-    ["label"],
-    " så att den kör ",
-    ["appVersion"],
-    " och försök sedan igen."
-  ],
-  "b7a2ba6427cca374": "T4 kunde inte lägga till projektet.",
-  "ee709fb3dc06912d": "T4 kunde inte öppna en ny tråd.",
-  "3abd0b565eaef928": "Öppna T4 i skrivbordsappen för att använda förhandsvisningen i appen.",
-  "a48b38e3872764d6": [
-    "Hämta en från Använd T4 i en annan app (MCP), Inställningar → Delning och åtkomst eller",
-    " ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "t3 auth pairing create"
-    },
-    " på den här datorn."
-  ],
+  "4627b05168412d67": "eller starta en tillfällig tråd",
   "d1a396dc0ba2e64d": "Spola tillbaka chatten till före det här meddelandet. Din prompt och dina bilagor kommer tillbaka till inmatningsfältet. Filer kan inte återställas här: den här tråden körs i projektmappen, inte i ett eget worktree.",
   "3463eed6d9cdadb5": "Spola tillbaka chatten till före det här meddelandet. Din prompt och dina bilagor kommer tillbaka till inmatningsfältet. Filer kan inte återställas här: det finns ingen filögonblicksbild för den här punkten.",
   "55fb1ca47f770d90": [
@@ -23445,11 +23789,7 @@
     },
     " servrar"
   ],
-  "8cafd7a6eb935f59": [["server"], " behöver en inloggning i T4"],
   "e3b929b717330100": "Öppna i IDE",
-  "a821463036c351f3": "Skickat av T4",
-  "925de832b0611882": "Uppdatera den här miljöns T4-server för att bläddra bland pull requests.",
-  "17a67e8e10a263f0": "Uppdatera T4-servern i den här miljön för att bläddra bland ärenden.",
   "c19a19fc76c424d8": "Sparat i sessionshemligheter",
   "e59d780d15ff6367": "Alternativ för hemlighet",
   "0bf6ea92d3a6119b": "Det gick inte att posta på tavlan",
@@ -23459,127 +23799,34 @@
   "40929e8c086d5e8d": "Posta",
   "f1f55521bea76543": "Tavla",
   "67070a8be3774058": "Inget har publicerats än. Medlemmar skriver här det de andra behöver veta.",
-  "e2f5a3551c85ac34": "Du",
-  "1435ad11b1e8a56b": "Swarm",
-  "77778bad196b035f": "Medlemmar",
-  "17066f21a694a95e": "Koordinatorn har inte startat några medlemmar än.",
+  "000eb0d8ff801e9b": "Kontext",
+  "616163187c200eb0": "Fortsätt som tillfällig tråd",
+  "9118c52ed0060b17": "Tillfällig",
   "3f9343a75e46306d": "Gå till senaste frågan",
   "bdfb316219f1fdff": "Redigera meddelande",
   "a4402a13951ce577": "Redigera och skicka igen",
-  "1d4f7e9585f2ecbe": "Agenten läser T4s loggar och källkod här och frågar innan den tillämpar en åtgärd eller publicerar något.",
   "bed5714d432ebf2f": "Dela upp en uppgift på ett team av agenter som den här tråden samordnar",
   "6754727a0d409494": "Lägg till en uppgift efter /swarm",
   "80df4ad74ebd6ce7": "Beskriv arbetet för teamet, till exempel: /swarm granska dokumentationen.",
   "55d137a1c8f3c496": "Det finns ingen swarm i den här tråden än",
   "3bdf308cad06ac5b": "Starta en med /swarm och en uppgift.",
-  "c415a20c6d5b3758": "server",
-  "c1ed3b72c1a21413": "Vänta tills det aktuella meddelandet har skickats klart innan du spolar tillbaka.",
   "66fdffa5af81f27e": "Skicka eller töm meddelanderutan först och redigera sedan meddelandet igen.",
-  "2549a1527ceed4e4": "Installera T4 på telefonen och logga in på T3 Connect för att få push-aviseringar och liveaktiviteter.",
-  "5c266271d536c50f": "T4 förbereder den här miljön för säker åtkomst via T3 Connect.",
-  "624fb5cea8f7f9f2": "T4 behöver reläklienten för att göra den här miljön tillgänglig via T3 Connect.",
-  "54fc5f496e6a8fe4": "Håll T4 öppet medan reläklienten installeras.",
-  "d4a1b197461c659e": [
-    "T4 laddar ned och installerar version",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " lokalt."
-  ],
-  "e65cd7c444dcfa69": [
-    "Ange lösenordet eller verifieringskoden som krävs av",
-    " ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    },
-    ". T4 skickar ditt svar till den lokala SSH-processen och behåller det i minnet för att återanvända det för den här värden. T4 skriver det inte till disk."
-  ],
-  "4b382c3c5fca62e3": ["Uppdatera T4 på ", ["environment"]],
-  "cc7ebc228b75a594": [
-    "Starta om T4 på ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "."
-  ],
-  "9877d563d24f4438": "T4 kunde inte bekräfta den här arbetsytan.",
-  "d1e83d147fff5d7a": "T4-appen för iPhone och Android",
-  "d315ab69dc56fc46": [
-    "T4 samlar in pseudonyma produktanvändningsdata för att förbättra appen. Se",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "integritetspolicyn"
-    },
-    " för att välja bort det."
-  ],
-  "6efb07a6f9d53a7a": [
-    "T4 kan läsa din sessionshistorik från ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " för att hitta mapparna du arbetat i och deras git-remotes."
-  ],
-  "f8c1751a7f3fb5e7": "Använd T4 på telefonen",
-  "634b70a9eb177878": "Förhandsvisning finns bara i skrivbordsappen T4.",
-  "f42e652157ce0bba": "Den här fliken är öppen i skrivbordsappen T4.",
-  "e44f335c7b83243a": "Den öppnas i T4 om du är ansluten till datorn den körs på.",
-  "1c81c0f41b6ddeec": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["T4 tog bort ", ["count"], " dolt tecken. Läs prompten innan du skickar den."],
-        "other": ["T4 tog bort ", ["count"], " dolda tecken. Läs prompten innan du skickar den."]
-      }
-    ]
-  ],
-  "7a34c34f348a9a37": "Skaffa T4",
-  "9d8c91e3c3685170": "Den här datorn kan inte klona från en länk. Uppdatera T4 på den eller klona repot från kommandopaletten.",
-  "884959870a987b1d": "Uppdatera dina T4-servrar för att bläddra bland pull requests.",
+  "c1ed3b72c1a21413": "Vänta tills det aktuella meddelandet har skickats klart innan du spolar tillbaka.",
+  "11940688ec3a7047": "Anslut",
+  "37594e7aadec2c39": "Telefon",
+  "30159c0899b3c1f0": "Klona det för att arbeta med det här, eller starta en tillfällig tråd.",
+  "2aea799cd4cb0d1f": "Använd i en tillfällig tråd",
   "02803fa8c97ff8fb": "Välj hur den här miljön identifieras.",
-  "a10c37f1ea7c9785": "Åtkomst krävs fortfarande. Avsluta och öppna T4 igen om du precis tillät det, och försök sedan importera igen.",
-  "91308fcfa5b18716": "Om åtkomsten inte uppdateras efter att du har tillåtit den, avsluta och öppna T4 igen och försök sedan importera igen.",
-  "6718e385b3dafc11": [
-    "Låt T4 läsa cookies från ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "faca675204a34cea": [
-    "För att importera cookies från ",
+  "b496347fa0c25ab7": "Surfplatta",
+  "719567ce2e713f46": [
+    "Stäng av inspelning i T4 för att stoppa den. Ta bort kortkommandot från ",
     {
       "i": 1,
       "v": "v"
     },
-    " behöver T4 Full skivåtkomst. Aktivera det i Systeminställningar och kom sedan tillbaka för att slutföra importen. Du kan återkalla det igen när importen är klar."
+    " för att frigöra tangenterna."
   ],
-  "5b0bca750eceabe7": "Starta om T4 för att slutföra anslutningen av ditt kortkommando.",
-  "ec10af135a4e8ba3": "Låt T4 läsa dina skrivbordsinställningar. Du granskar eventuella ändringar här innan de sparas.",
-  "ec4e40f5e616f78e": "T4 läser också alla filer som den här filen inkluderar.",
-  "37014893e03bc0d6": "Kvalificerad användning i T4 använder ditt ChatGPT-abonnemang. Hantera din delade användning och eventuella kreditinställningar i ChatGPT.",
-  "612d3afe5045f456": [
-    "En annan t3 i ",
-    ["path"],
-    " körs först i en ny terminal. Ta bort den för att använda T4s."
-  ],
-  "7648ba95c6782763": "Kör T4s CLI som `t3` från valfri terminal.",
-  "f1ee01900e0d4773": ["Hanteras av T4 · v", ["version"], "."],
-  "c5fc7f0d8ab0cb51": "Hanteras av T4.",
-  "eee9b8765013008c": "T4 laddar ned och hanterar Codex åt dig.",
-  "11ccb2ba424ed0bc": "Vald av T4.",
-  "0ab14df3785c2f0c": "Om inloggningen inte återvänder till T4, klistra in URL:en från den sista localhost-sidan.",
+  "9fcba6ab75be131d": "Ta bort",
   "93e9df38cc2cc463": [
     [
       "count",
@@ -23590,31 +23837,6 @@
       }
     ],
     "\nDetta glömmer deras parkopplingar, inloggningsuppgifter och cachade trådar här. Stäng av dem i stället för att behålla dem sparade."
-  ],
-  "bd877eb174a79cef": "Kör bara WSL-backenden. T4 startar om när detta ändras.",
-  "d53107215a4d32d0": "Låt dina andra enheter ansluta till T4 via nätverket. Parkoppla enheter för att ge dem åtkomst. T4 startas om.",
-  "2483181447b6628d": "Enheter som är anslutna via ditt lokala nätverk kopplas från. Befintliga tunnlar, som T3 Connect eller Tailscale HTTPS, fortsätter att fungera. T4 startas om.",
-  "054ddcebf2bbef4b": "T4 startar om med Windows-backenden. Trådar och projekt som öppnats mot WSL finns kvar säkert i distributionen och blir tillgängliga igen när du aktiverar WSL igen.",
-  "2218678dd29f9de6": "WSL-backenden stoppas. Trådar och projekt som öppnats mot WSL finns kvar säkert i distributionen, men de är inte tillgängliga i T4 förrän du aktiverar WSL igen.",
-  "b58a8300ef022473": "T4 startar om WSL-backenden på den nya distributionen. Sessioner som fortfarande körs på den nuvarande distributionen avbryts.",
-  "ea65f34ebd8838e1": "T4 startar om och startar bara WSL-backenden. Dina projekt på Windows-sidan är inte åtkomliga förrän du stänger av det här igen.",
-  "61f19697d364cb02": "T4 startar om och startar Windows-backenden igen parallellt med WSL.",
-  "e68981ead30aebb3": "T4 startar om den lokala backenden utan Tailscale Serve.",
-  "2699318abad4f9cd": "T4 startar om den lokala backenden med Tailscale Serve aktiverat och ber Tailscale att vidarebefordra HTTPS-trafik till den här backenden.",
-  "6b4251d945f5d5b4": ["T4 där startar om och är tillbaka om cirka ", ["minutes"], " min."],
-  "4c42fa4c0e8ca135": ["Startar om T4 där. Det är offline i cirka ", ["minutes"], " min."],
-  "7912f25ab3600f0f": [
-    "T4 på ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " stoppar, bygger om sin databas och startar igen. Det är offline i cirka ",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    " min. Agenter som körs stoppas vid omstarten."
   ],
   "b0ff5aaab8dc4cb5": ["SSH ", ["worker"], " via ", ["host"]],
   "5627891a1f741b61": "En annan T4-app",
@@ -23632,11 +23854,6 @@
   "85a7f5d69baec524": "Anslut den här appen till en maskin: tryck för att lägga till en, eller dra till en maskin för att lägga till en rutt till den",
   "ab00efa3c306f402": ["Lägg till en rutt till ", ["target"]],
   "01978cf888d09539": "Släpp på en maskin för att lägga till en rutt till den",
-  "4a07bb05e72f06e8": "Dator",
-  "c9bdfc53e777b2e4": "Telefon",
-  "2588f2555d0b099c": "Surfplatta",
-  "2fa9a1f998602eed": "Agent",
-  "4c8657dee66f06ec": "Enhet",
   "bc76dce9affdbdcc": ["Inloggad på ", ["count"], ", ", ["online"], " anslutna nu"],
   "f24dca894ba8b0a9": "En annan enhet som är inloggad på dessa miljöer. Enheter som beskriver sig likadant visas som en, och en som har lämnat finns kvar i ett dygn.",
   "c62678df59fc5dff": "Parkopplad",
@@ -23651,7 +23868,6 @@
   "3d799f1cb8173d21": [["minutes"], " min"],
   "71bf0dc15f35eb89": [["cards"], " GPU:er på ", ["machines"], " maskiner"],
   "39c54d27e48fea8a": "GPU-användning för alla maskiner",
-  "462095c763185056": "nu",
   "6d8f1331ee3bb437": "Belastning",
   "a8fce5a5f98bd287": "Minnesanvändning",
   "7bd284c84fae0c20": "Frågar de anslutna maskinerna efter deras GPU:er…",
@@ -23662,7 +23878,6 @@
   "c07ab7a1888d2e54": ["Worker ", ["id"], " är redo via ", ["host"], "."],
   "dd4f5e66424eb353": ["GPU-worker ", ["id"]],
   "06b72d74f85d5114": ["Kopplad till ", ["host"]],
-  "0f740e2740933807": "Anslut",
   "4abee41b3b71addc": "Den här anslutningen får inte ändra T3 Connect här.",
   "e33ed4cf06d2f73e": "Logga in för att slå på eller av T3 Connect härifrån.",
   "72ff6cd6c384b020": [
@@ -23674,6 +23889,9 @@
   "c3af789e35782b00": "På, men andra enheter når inte den här maskinen än.",
   "e9924cf58b9565cf": "På: dina andra enheter når den här maskinen och får dess aviseringar.",
   "6f47681771e39568": "Av: den här maskinen använder ingen av ditt kontos tunnlar.",
+  "b5ee62322e76ead5": "Chatt: ny tillfällig tråd",
+  "3e3a709f93ecc478": "När en inaktiv tråd ska komprimeras: när du kommer tillbaka, om den fyller mer än halva kontextfönstret; precis innan dess promptcache går ut (endast Claude, över 200 000 token); eller aldrig. Varje Claude-leverantör kan åsidosätta detta.",
+  "e55b6868eba798d4": "Session",
   "375e336e59a42ccb": ["Ändra ikonen för ", ["label"]],
   "db89c106e1d83dcb": [
     [
@@ -23697,76 +23915,6 @@
     "? Appen behåller sina andra rutter dit."
   ],
   "ea39798c8f0fac6f": "Ta bort dator",
-  "4ad10ab5348f14b2": "När du klickar på en länk till en pull request öppnas den i T4. Stäng av för att öppna länkar till pull requests som vanliga länkar, hos din Git-värd.",
-  "87a983b63ef7a951": "Återställ Öppna pull requests i T4 till standard",
-  "c92ec747ce441c19": "Öppna pull requests i T4",
-  "034818caa5534afe": "T4 känner inte igen det här villkoret än. Det kan ändå sparas, men det kanske inte matchar om inte körmiljön tillhandahåller det.",
-  "a8c34d7583773de9": "När du ber om det visar agenter en kort rapport om T4 och skickar den till T3-teamet om du godkänner den.",
-  "6245d44ce38b06c1": "Agenter rapporterar även problem med T4 som de själva stöter på, till exempel ett T3-verktyg som misslyckats.",
-  "7c6ff2fe53d9f2c2": "Agenter når HTTP MCP-servrar via T4, som loggar in på dem och håller inloggningen borta från agentens konfiguration. Servrar som är inloggade någon annanstans loggar in här igen. Öppna trådar byter när deras agent startar om.",
-  "9191453934ca4ff1": [
-    "Låt enhetspanelen hyra simulatorer och emulatorer från din egen",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "Simlock"
-    },
-    "-",
-    "pool, tillagd under",
-    " ",
-    {
-      "t": "Link",
-      "i": 2,
-      "c": "Enheter"
-    },
-    ". En alfaversion som kan ändras eller sluta fungera. T4 installerar aldrig Simlock."
-  ],
-  "c14fc8e8b3afffe5": "Länka en annan dator som kör T4, till exempel en VPS, så att agenter här kan starta och styra trådar där.",
-  "797b509866e5a0de": [
-    "Återkalla ”T4 · …” under Delning och åtkomst på ",
-    ["label"],
-    " för att avsluta sessionen där också."
-  ],
-  "8f2333476db22a61": "Kör agenter på den här datorn. Stäng av för att bara använda T4 med fjärrmiljöer.",
-  "bb7ae8db99e3253b": "T4 startar om utan att köra en server på den här datorn. Agenter och terminaler som körs här stoppas, och andra enheter kan inte längre ansluta till den här datorn. Dina projekt, din historik och dina fjärrmiljöer påverkas inte.",
-  "671961244dbc282f": "T4 startar om och börjar köra en server på den här datorn igen.",
-  "8a3ffdb98dd97ecd": ["Lägg till ", ["server"], " i T4"],
-  "0a641c41f6aca976": "Hur T4 når den",
-  "022bdf1ee58eb44f": ["T4 behåller inte de här inställningarna: ", ["settings"], "."],
-  "001d78f4811d6701": "Alla agenter får den från T4. Agentens egen konfiguration förblir som den är.",
-  "78e1115181eb6a50": "Använd en klient du registrerat hos servern, för servrar som Googles som inte låter T4 registrera en.",
-  "c84113fa3d7b7e7e": "T4 registrerar själv en klient när servern loggar in med OAuth och tillåter det.",
-  "0264176f81c5dc9b": "T4 har redan en server med det här namnet.",
-  "5764070477bc0203": [
-    "Vi rekommenderar inte att du hanterar flera ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "-konton i T4.",
-    " ",
-    {
-      "t": "a",
-      "i": 2,
-      "c": "Mer info"
-    }
-  ],
-  "f1c2a4c01f83d8a5": "Systemaviseringar när en tråd blir klar, misslyckas eller behöver indata eller godkännande. Gäller den här enheten medan T4 är öppen.",
-  "16d8631ce7cccacf": "Lämna tomt för att låta T4 starta servern vid behov.",
-  "511e46a6b6c029e5": "Miljön stöder inte den här inställningen. Uppdatera T4 där.",
-  "7feee39c2bda840e": "Det här är T4. Agentens svar är redo att läsas upp.",
-  "6cac5e273024edc6": "Uppdatera T4 i den här miljön för att byta namn på den.",
-  "4bb0c1b03734737d": "Kör `t3 connect link` på värden och starta sedan om T4 där.",
-  "490f07fadf9d753f": "Den här miljön kör en äldre version av T4. Uppdatera den för att schemalägga en engångsuppgift, eller välj ett annat schema.",
-  "5e10681cfefa4ffe": [
-    "Uppdatera T4 på ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " för att hantera dess hemlighetsleverantörer."
-  ],
   "488c33c22f5b5663": "Skalfil",
   "50b1db256722f5a4": "Engångsreferens",
   "7910e88672580477": "Inga sessionshemligheter",
@@ -23779,57 +23927,39 @@
   "613ae4d89c5c78fe": "GitHub-token",
   "92dfdc2592b9abc5": "Agenten kan läsa token från en privat fil i ungefär 24 timmar.",
   "0e1c1f0c25fc7f33": "Verktygen får en engångsreferens. Agenten ser inte token.",
-  "795f6b613f378165": "Ta bort",
   "2a3fb5d7391611a6": "Lägg till hemlighet",
   "b7088cd1c566d9c9": "Ersätt",
   "63aa71ee7cfd924d": "Framtida förfrågningar kräver svar igen. Redan levererade filer kan vara tillgängliga i upp till 24 timmar.",
   "d95a2a865b9595af": "Endast den valda sessionen kan begära det här namnet utan bekräftelse. Övriga sessioner frågar separat.",
-  "8951fc74cc2eb122": "Session",
   "e1e39be1fb826a59": "Exakt namn på begäran",
-  "181b0dbec742e84d": "Leverans",
   "9f5e94b6eee0cf1e": "Engångsreferens",
   "f1533c70088a1580": "Skalfil",
   "0db48bba99589b8e": "Det finns redan en hemlighet för denna begäran.",
-  "3e3a709f93ecc478": "När en inaktiv tråd ska komprimeras: när du kommer tillbaka, om den fyller mer än halva kontextfönstret; precis innan dess promptcache går ut (endast Claude, över 200 000 token); eller aldrig. Varje Claude-leverantör kan åsidosätta detta.",
-  "843f7d41d6832304": "Hur vi hanterar dina data, inklusive de pseudonyma produktanvändningsdata som T4 samlar in.",
-  "c4c528fa6f04f82d": "Meddelanden för beroenden, resurser och valfria verktyg som T4 använder.",
-  "3523b7cd26436509": ["T4 använder redan detta för ”", ["command"], "”."],
-  "747dd9eba1ce0060": "Med GNOME-tillägget för T4 kan du fånga andra fönster och ta in dem i ditt utkast. Logga ut en gång efter installationen.",
-  "d54ad5f48a5e7a8f": "Aktivera T4 SnapShots för att börja fånga fönster.",
-  "e5464ce95d9dcfe1": "Kontrollera T4 SnapShots i GNOME Extensions och försök sedan igen.",
-  "82bb50eb12b69a52": "Med T4s fångsthjälp kan du fånga andra appar och återgå till ditt utkast. Den ingår i T4.",
-  "e7db63fe11ca8206": "Ingår i T4. Ingen nedladdning behövs.",
-  "1dbc05f6263b0512": "Släpp .json-filer från T4 eller VS Code",
-  "625bf36b5962a0a7": "Redan i T4.",
-  "e4cb780665a602bc": "Använder SSE, som T4 inte stöder.",
-  "d063dc6c218dd521": "Avstängd i inställningarna. T4 har kvar inloggningen.",
-  "da363de5b61008f4": "Körs på den här datorn. T4 har kvar inloggningen.",
-  "7a857781f785acba": "Okrypterad HTTP till en annan dator; T4 skickar ingen inloggning dit. T4 har kvar inloggningen.",
-  "90c58efc6a8a795b": "Okrypterad HTTP till en annan dator; T4 skickar ingen inloggning dit.",
-  "36941753a3188f55": "Agenterna slutar få den från T4.",
-  "d7f17f4bcfc3d237": "Servrar från dina agenters egna konfigurationer. När du lägger till en kopieras den till T4 utan att ändra deras filer.",
-  "9986bd15c9d5853a": "Tillagd",
-  "9ae84ca8fb41b0da": "Lägg till",
-  "83d86985de619641": "Om T4 inte öppnas igen efter omstarten öppnar du det igen.",
-  "83681934b4809e97": "Leverantören är installerad men inaktiverad för nya sessioner i T4.",
+  "09f80834666668e9": "Sök efter leverantörsuppdateringar",
+  "474db3fce8eb73f9": "Uppdateringar",
   "209c6e255c6b242e": "Sessionshemligheter",
   "73416ed46685835f": "token lösenord automatiskt",
-  "60adb75cb12087d7": "T4 start",
-  "1b53a5f900b0278a": "T4 kunde inte läsa mappens sökväg.",
-  "94366887ca853d6c": [
-    ["free"],
-    " kvar där T4 sparar sina data och worktrees. Agenterna misslyckas när det är fullt. Ta bort worktrees du inte längre behöver."
+  "2c0e4b488865a248": ["Ny tillfällig tråd (", ["shortcut"], ")"],
+  "d30cc8dc9fe31f99": [
+    "Rapporterat: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    ", T4 ",
+    {
+      "i": 3,
+      "v": "v"
+    }
   ],
-  "09f80834666668e9": "Sök efter leverantörsuppdateringar",
-  "76d3141a808c2914": "uppdatera T4 på den datorn",
-  "27f236c810d3e054": [
-    "T4 har fortfarande ",
-    ["current"],
-    ". Installera ",
-    ["version"],
-    " igen med uppdateringsknappen."
-  ],
-  "beb7070fd4ab7742": "T4 läser det här från varje agent, i hela systemet. Välj vilka agenter du tillåter.",
-  "8a27585375984c21": "Frågar Grok Build om kontots användning med API-nyckeln du gav T4.",
-  "086dfffb88592ea3": "Miljö"
+  "1435ad11b1e8a56b": "Swarm",
+  "77778bad196b035f": "Medlemmar",
+  "17066f21a694a95e": "Koordinatorn har inte startat några medlemmar än.",
+  "bbf04c5214fca9bb": "Leverans",
+  "e644d268e9bfc43f": "Skickat privat"
 }

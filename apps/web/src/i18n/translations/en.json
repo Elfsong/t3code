@@ -23,6 +23,11 @@
   "ece7c59acc26a52f": "Resolving deltas",
   "72ff7998c0bc5796": "Checking out files",
   "f999afca00c8768e": "Stalled",
+  "0ccb420862147950": [["organization"], " manages T4 updates."],
+  "4c6a26b43dd52338": [
+    ["organization"],
+    " manages T4 updates. Only stable releases can be installed."
+  ],
   "78f24f0bffc911e5": [["organization"], " limits threads to Supervised."],
   "3d01047596ba4f86": [["organization"], " limits threads to Auto-accept edits."],
   "82c17aed007413e9": [["organization"], " limits threads to Auto."],
@@ -43,6 +48,13 @@
     ["organization"],
     "'s policy does not allow project worktree layout commands."
   ],
+  "7aa1a3758f0cd0bf": [
+    "Prepare context while the agent works with ",
+    ["providers"],
+    ". For ",
+    ["openCode"],
+    ", changes apply the next time T4 starts the server. In Codex tests, pauses fell from 7–8 seconds to about 20 ms. Codex requires remote compaction v2 and applies changes on the next turn."
+  ],
   "5d32a2f2dc3fa825": "Use default",
   "9166fb07e13f1ba7": "When you return",
   "6df173423afc9e8e": "Before the cache expires (beta)",
@@ -50,6 +62,7 @@
   "173fdc5b4643db9d": "Not installed on this machine.",
   "844111bf06abda7b": "Needs Keychain access to read its cookies.",
   "5200d1e06ba2b6af": "No encryption key in your Keychain. Sign in to that browser once, then retry.",
+  "7f50433a79710a8e": "Give T4 Full Disk Access in System Settings → Privacy & Security, then retry.",
   "0014fd338f658c7e": "Quit the browser first so its cookie database can be read.",
   "a9c9b92f663fa340": "Importing from this browser isn't possible on this platform.",
   "d8429a8868b599d8": "The system keyring could not be accessed. Make sure your desktop keyring is running and unlocked, then retry.",
@@ -436,6 +449,11 @@
     ["number"],
     " needs a path under body, headers or query, and a value."
   ],
+  "a524077cc6838fef": "Remember for this session",
+  "ee307affaf722152": "Automatically answer matching requests until you remove this secret in Settings → Secrets.",
+  "ae3cf81cc7f002d1": "Hold to save for this session",
+  "4966292728b01fd3": "Save and use",
+  "d470b5f1363d3e0e": "Use once",
   "56bee13ecd65205d": "Stored securely, never shown to the agent",
   "ae5217891f33d8de": "Agent access for 24h",
   "e2e8254c030c566c": "Hidden from agent",
@@ -443,6 +461,7 @@
   "a378af4be3c2c500": "Kept out of chat, in private files this agent's commands can read for 24 hours",
   "a5d0450a81e31cfa": "Paste the secret",
   "383ec0d25615ca90": ["Use a 1Password reference like ", ["example"], "."],
+  "8f66dbe9321ff0c6": "Used once. Could not save this secret for future requests.",
   "6e0ac92f285866e9": ["Not available on this server: ", ["hint"]],
   "a033a865a7861bfe": ["Authenticated as ", ["account"], " · ", ["detail"]],
   "c0012a8eed24d513": ["Authenticated as ", ["account"]],
@@ -2684,15 +2703,23 @@
     ["host"],
     "."
   ],
+  "5ee92c31a573285c": [
+    "This client requires a newer server. Update T4 on ",
+    ["host"],
+    " to connect."
+  ],
   "061db4286660c980": "This device is offline",
   "7ada273df5553bca": "This device is still loading its T3 Connect sign-in",
   "bc1e9f13486ec3a5": [["host"], " is waiting for someone to approve this device"],
+  "674c5521aafe5ec2": [["host"], " runs an older T4"],
   "1264a8595d7f54c0": "This device's clock is off",
   "7f1fbbeca06af652": [["host"], " is not linked to your T3 Connect account"],
   "a74cb03733de05dd": "T3 Connect returned an error",
   "9cb566bb725d2984": [["host"], "'s tunnel is still being set up"],
   "57dea97fc7fb406f": ["T3 Connect is not turned on for ", ["host"]],
   "ec84381209552a7a": [["host"], "'s tunnel is offline"],
+  "7c01df08555bccd3": ["Tunnel works, but T4 on ", ["host"], " did not answer"],
+  "3e84493c36aa82d7": ["T4 on ", ["host"], " sent an unexpected answer"],
   "1eaee247ae41504e": [["host"], "'s tunnel address did not resolve"],
   "e10f24b8aaffb6cc": ["Secure connection to ", ["host"], "'s tunnel failed"],
   "89afd6fd3f7e1da0": [["host"], "'s tunnel refused the connection"],
@@ -2707,6 +2734,9 @@
     ["host"],
     ", check Settings > Sharing & access or run `t3 connect status`."
   ],
+  "e6c6f05c9b3d2219": "Connect this device to the internet. T4 reconnects on its own.",
+  "34572e1494122b7d": "Wait a moment. T4 retries on its own.",
+  "441e8b640e476756": "If it keeps waiting, reload or restart T4 on this device.",
   "d8acbd125d2486c5": [
     "On a device already connected to ",
     ["host"],
@@ -2720,6 +2750,7 @@
     ", open Settings > Sharing & access and approve this device."
   ],
   "f3e316ff9ac84c8f": ["Or run `t3 auth connect-device approve ", ["code"], "` on ", ["host"], "."],
+  "026f2b61538a411b": ["Update T4 on ", ["host"], "."],
   "1bac9f2b328d0f1a": [
     "Turn on automatic date and time on this device and on ",
     ["host"],
@@ -2731,13 +2762,18 @@
     ["host"],
     ", open Settings > Sharing & access and turn T3 Connect on."
   ],
+  "8ef661515ad0f6dd": "Wait a minute. T4 retries on its own.",
+  "602e07d9e9e376c6": "Wait a few minutes. T4 retries on its own.",
   "e3f82d69d5f4af68": "If it keeps failing, copy the diagnostics and report it.",
+  "01befaf237e869d3": ["Make sure ", ["host"], " is awake and T4 is running on it."],
   "39eb7a38b5f05efa": [
     "A VPN or Tailscale exit node on ",
     ["host"],
     " can block the tunnel (port 7844). Turn it off or allow the tunnel."
   ],
+  "c514fe6168d15b10": ["Open or restart T4 on ", ["host"], "."],
   "9bf7e48e6694d2cf": ["Make sure ", ["host"], " is awake and online."],
+  "70c9273a90a86e5c": "Restart T4 on this device.",
   "a06bdd94d9a766d7": [
     "If it keeps failing, remove ",
     ["host"],
@@ -2755,9 +2791,11 @@
     ["host"],
     "."
   ],
+  "37a1a2a3cafb16f3": ["Make sure T4 is running on ", ["host"], "."],
   "908211dc25baaa25": "Retry. If it keeps failing, copy the diagnostics.",
   "d794ec1b0592d85a": "This device",
   "febd60fc49e52e52": [["host"], " tunnel"],
+  "0739f1fd2249c75b": ["T4 on ", ["host"]],
   "19525502f7f9d83d": "Cause",
   "142615b813f083e3": "HTTP status",
   "5097e97ca9105f0b": "Attempts",
@@ -2771,6 +2809,13 @@
   "1a0b465bc6ae14a6": [["host"], " did not answer on any saved route."],
   "f5ab5f07f6647836": ["Connection profile ", ["connectionId"], " is unavailable."],
   "1b71a62f4551088c": ["Connection credential ", ["connectionId"], " is unavailable."],
+  "eb686058b317efea": [
+    "This address now runs a different T4 install (",
+    ["actual"],
+    ", not ",
+    ["expected"],
+    "). Remove this connection and add it again."
+  ],
   "6a7eefcdebd51956": "The environment credential is invalid.",
   "0a923bdf389555ac": "The environment credential does not grant the required access.",
   "b554ce38015db36b": "The environment rejected the authentication request.",
@@ -2792,6 +2837,7 @@
     ],
     ")."
   ],
+  "bc7972da6055f056": ["T4 on ", ["host"], " was too busy to answer."],
   "8abbb805af80b2a5": "The pairing details are invalid.",
   "f0d1a3ad1f6a872f": [
     "That address reaches ",
@@ -2801,6 +2847,8 @@
   "9e0bfb0117e752dd": "The environment URL is invalid.",
   "78b74c9039fcde9a": "Only saved bearer environments can be edited.",
   "3aebd53b885b54da": "The saved bearer credential is unavailable.",
+  "60c10b38b8f743aa": ["Update T4 on ", ["host"], " manually; it cannot update itself."],
+  "29a0452367396a9c": [["host"], " did not come back on a compatible T4 version."],
   "967e098b5f1cd486": "Available",
   "7ca97056e5a14fad": "Offline",
   "e5178e2feb17b236": "Connecting...",
@@ -2926,6 +2974,7 @@
   "95690dfe04bff138": ["Relay encountered an internal error (", ["reason"], ")."],
   "451052f59781a678": "Relay timed out before it finished the request (HTTP 504). Try again in a few minutes. If it keeps failing, copy the trace ID when you report it.",
   "cd1b7f7fe4209f60": ["Relay returned an unexpected HTTP ", ["status"], "."],
+  "cfdf0f1b0d70c7f8": "Offline for a while, so its T3 Connect tunnel was removed. Start T4 on that computer and update it to the latest version to reconnect.",
   "2047a3b7ca77f365": "Could not load relay DPoP proof key.",
   "9516251633488486": "Relay DPoP access token exchange timed out.",
   "1860144bdea16f13": "Relay environment listing timed out.",
@@ -3299,6 +3348,8 @@
   "94e485621988ab44": ["Path: ", ["path"]],
   "ff56417bdb195448": ["Environment: ", ["environment"]],
   "d4c2ae84e841347e": ["This removes ", ["count"], " grouped project entries."],
+  "32d40c365a46de3b": "Those threads and any archived threads are deleted from T4. Provider sessions are kept.",
+  "af888aad9d8ff2e0": "Any archived threads are deleted from T4. Provider sessions are kept.",
   "bebcd316dae945d9": "This removes only the project entries, not the files on disk.",
   "35dbd4fa0d95b57e": "Other entries in this grouped project are unaffected.",
   "0e54bead1984a4c7": "This action cannot be undone.",
@@ -3363,6 +3414,7 @@
     "."
   ],
   "bea831d808c58a30": "Server update failed:",
+  "a06a4bf11a1d6fe5": "T4 tools",
   "4794fd5ae2302a97": [["count"], " always allowed"],
   "7d58eea9b7b3617b": "Could not synchronize environment data.",
   "1f18ce565b54190e": [
@@ -3526,10 +3578,6 @@
   "b194c0c461e28712": ["Feedback sent to OpenAI.\n\nThread ID: `", ["feedbackId"], "`"],
   "a1dbcb6bfbe48af8": ["Could not send feedback to OpenAI.\n\n", ["errorMessage"]],
   "4f6f8b15315d1da7": "An error occurred.",
-  "7c3356f5c9b20257": "<1m",
-  "be0b1613de92e6ea": [["count"], "m"],
-  "2623428ac6566efa": [["count"], "h"],
-  "0494da6b334ce1dc": [["count"], "d"],
   "99176868269d7231": "More",
   "768276567a03861e": "Settle",
   "9d8419ae066f8832": "Reorder",
@@ -3558,6 +3606,7 @@
   "86fd5e56fce46f08": "Configured hook",
   "983f531acc51c3c2": "Why am I being asked this?",
   "2f74dfe54d8347e3": "Full access skips approvals, but an ask rule in the agent's own settings matches this action, so it still asks. Remove or narrow that rule to stop these prompts.",
+  "9cd048e3acda176a": "Full access skips approvals, but the agent still stops for a few safety checks of its own that no setting can skip, such as a delete whose path it can't verify. T4 can't turn these off, so check the request and approve it if it's what you expect.",
   "1c7d050a23500052": [
     [
       "count",
@@ -5608,7 +5657,15 @@
   "b6696b946a92478c": [["name"], " (setup, on settle)"],
   "28876a1af0f91aaf": [["name"], " (setup)"],
   "88cabe9d3d76aa3c": [["name"], " (on settle)"],
+  "e8df9e4ca5d76315": [
+    "This prompt is longer than ",
+    ["maxLength"],
+    " characters, so T4 did not open it."
+  ],
+  "ccab2e4130edd03b": "This prompt had only hidden characters, so it may be malicious. T4 did not open it.",
+  "a3e0f78f3ab5cd85": "This link names a pull request T4 cannot read.",
   "7e2a2a42f64ae9aa": "This link has no prompt.",
+  "6a6b022a1887f530": "This link names a repository T4 cannot read.",
   "f6dd82054d2c8b75": [
     "After you stop, ",
     ["environment"],
@@ -6069,6 +6126,7 @@
   "6d29eb163aa86dc7": ["Expires in ", ["duration"]],
   "33097b99f6ffff3b": "The file is unavailable on this computer.",
   "5e082ee6394012c0": "Unable to drag file",
+  "fba8985ffa917b82": "Version mismatch. Try syncing the client and server to the same T4 version.",
   "5a9071da109c45cb": "That theme file is not valid JSON.",
   "891e0ec4c7b45484": "VS Code theme",
   "a7bcc4ed3e4e3383": "That VS Code theme has no \"editor.background\" color, so there is nothing to build a palette from.",
@@ -6143,6 +6201,13 @@
   "71ef516a6e88d519": "Could not load DPoP proof key.",
   "3f9563182b529c14": "Could not sign DPoP proof.",
   "ff1dd4ea3170126c": "Could not check relay client availability.",
+  "7f23bb2998df0339": [
+    "T4 cannot install the relay client automatically on ",
+    ["platform"],
+    "-",
+    ["arch"],
+    "."
+  ],
   "d65253205c9f4a93": "Could not confirm relay client installation.",
   "4a5bb477d80642f2": "Relay client installation was cancelled.",
   "a5f4d16e788288fe": "Could not install the relay client.",
@@ -6419,6 +6484,7 @@
   ],
   "145baffff9aafcf6": "Start a new chat to switch providers",
   "7b703205a4518826": "This thread does not support switching providers after it has started.",
+  "130301e1e83129c8": "Timed out waiting for the current turn to stop before rewinding.",
   "7b4c5b2f6a7cacd3": "The thread has changed. Select a message to rewind again.",
   "b4166372ce095fd6": "Timed out waiting for the thread to rewind.",
   "2913733011424704": [["reason"], " Start a new thread to use this model."],
@@ -6437,9 +6503,12 @@
   "730483f0d07d3c11": "The composer is busy; try again once it is ready.",
   "271a3606de81e9f3": "Messages from apps need a started thread.",
   "94dd8557c6472b2a": "Could not send the app's message.",
+  "059ad880d7e14a74": ["Current reply: ", ["current"], ". Next message: ", ["next"], "."],
+  "17ecaf32b2503fe9": "This provider cannot apply this change during a reply. Stop the reply, then resume to use the new permissions.",
   "a3bf0c85c10be78d": "Side chats cannot start side chats.",
   "809d0e3585ae77f9": "Subagent threads cannot start side chats.",
   "2bf8fbd744403f7e": "Side chats are not ready yet. Try again in a moment.",
+  "74bb5bf37a32791d": "Update this environment's T4 server to use side chats.",
   "7ce4baaec52762dd": "Return to the main window to start a side chat.",
   "04c97ae61f290b83": "Side chats start after the first message.",
   "48b6684ebd5e0190": "Available once the thread's worktree is set up.",
@@ -6488,6 +6557,7 @@
   "864582083b8105a8": "Search project contents",
   "80cd3498537b75c5": "Command palette",
   "302a342c960809a4": "This connection cannot browse host folders.",
+  "3baceb3b0d400472": "Temporary",
   "49d1fea9aeb4b81f": "Local folder",
   "ea32f6cc2405afb2": "Browse a folder on disk",
   "feb51d2aa0bc4416": "New project",
@@ -6504,7 +6574,9 @@
   "5480cdeb9795f7a1": "No connected environment can add a project",
   "abd95723403df0ca": ["New thread in ", ["project"]],
   "7ad1ff3a368cfe88": "New thread in...",
+  "af244930daf5f4e2": "New temporary thread",
   "9a9813c9ac981d18": "Triage an issue",
+  "bbc0fc6de95be920": "An agent investigates a T4 problem and helps file an issue",
   "f6386ab1adfc0f0a": "Find in current thread",
   "0a11016604287688": "Find on page in browser",
   "1e4799a24780496c": "Copy prompt link",
@@ -6521,6 +6593,7 @@
   "5e80a98bcdfca4b7": "Open WSL folder",
   "62b66356b58cb841": "Open pull requests",
   "6e63446be265174c": "Open issues",
+  "ed1b468c91d31a58": "Use T4 in another app (MCP)",
   "c4a57796810f295b": "Open workflows",
   "cb786d50180baabf": "Open usage",
   "43bf8f748f083289": "Focus Next Workspace Area",
@@ -6630,6 +6703,8 @@
   "cfa1cbe98de1978a": "Dark",
   "7c067f50ce59afde": "Couldn't save theme selection",
   "988da29897defaed": "Try again.",
+  "e93be8a80630aa0b": "Sign in before sending",
+  "4b51cbe44dee8055": "This provider is signed out. Your message is still in the composer.",
   "978d2fa74487f6d1": "For light mode",
   "7091b38857ecfc7b": "For dark mode",
   "26561a1523aa23d3": "Change appearance",
@@ -6829,6 +6904,7 @@
   "2c7dd1701c1e4878": "The provider recorded file content without a diff.",
   "7af7238975f15a8f": "Loading code...",
   "0b9f7b7a24d4faf3": ["Machine, ", ["label"]],
+  "594989b348afa3bb": "T4 environment",
   "6f06b922ea9c03e7": "Machine not in this app",
   "ad68fc61081a248e": "Cloud VM",
   "4d1054ac404cc03d": "Linux/WSL",
@@ -7163,7 +7239,9 @@
   "809d74fd98dd8b0f": "Check out feature branch & continue",
   "cfb1a85746fe42a4": "Starring…",
   "567b7f461cf778d0": "Thanks for the star!",
+  "a08379684edea5a7": "It really helps T4 grow.",
   "3c5be802ccc64b05": "Open GitHub",
+  "c20376acbcee073e": "Enjoying T4?",
   "99020a2649fd8ba8": "Give us a star on GitHub to let us know!",
   "0bd1b8f50cb4b363": "Star on GitHub",
   "a9c009ddc444e832": "Dismiss",
@@ -7171,6 +7249,7 @@
   "ae659281075cedc6": "No computer connected",
   "3ad17519c118edf8": "Turn it back on, or connect a different computer.",
   "1fa714c0c7855545": "Your agents run on your computer.",
+  "8de65fde586580db": "Your agents run on your computer. Start T4 there first.",
   "0e2f68b7c6915c72": "Open Environments",
   "6b4bbecf3df324fa": "Retry sign-in",
   "83be7aade7ff6360": "Signed in",
@@ -7242,6 +7321,7 @@
   "816f1f01719edfb5": "Add a project, or start without one.",
   "c5b11890aa7f406f": "What should we work on?",
   "01059eb93804de5a": "Add project",
+  "3947a489773225c1": "Start a temporary thread",
   "b811b5f23bd8c714": ["Permissions have changed for ", ["label"]],
   "84e3d9146dd3e79f": "This connection still uses the old permissions, so some actions may no longer be available. Pair again using a new link with the permissions you need.",
   "0456cc6a5159b7f9": "Open Sharing & access",
@@ -7369,6 +7449,7 @@
   "3f3fb8081d9b9948": "Refresh failed.",
   "7785c646ab28ec28": "Could not check provider updates",
   "764dfb165791b02e": "Updating…",
+  "6aae8ca25ebd3c77": "Updates",
   "097873d204a07603": [
     [
       "term",
@@ -7511,6 +7592,7 @@
   "d71dae2d1974f886": ["Press ", ["shortcut"], " again to quit"],
   "95edd468c7119d8f": "Could not reopen view",
   "158a785cabe10dda": "Workspace panel",
+  "f17da5e70e48bd74": "Browser previews are only available in the T4 desktop app.",
   "0391227db64b87f9": "Terminal surfaces are only available from a project thread.",
   "102c7f0fb471514a": "Files are only available when a project is open.",
   "f50dec606ae09c8d": "Diff is only available for server threads in Git repositories.",
@@ -7534,6 +7616,7 @@
   "1764defd1d3b1deb": "Device",
   "c3117cc485d775d5": "Watch an iOS Simulator or Android Emulator.",
   "e00d3a5841d2ccdc": "Ask a side question while this thread keeps working.",
+  "879e4616c9c496c7": "Swarm",
   "39727ba5f67a4a40": ["Thread on ", ["label"]],
   "f95dc5670367329e": "needs approval",
   "89d8a5ccb300286d": "needs input",
@@ -7627,6 +7710,11 @@
   "a44c52a5872e5f6a": "Failed to copy update command to the clipboard.",
   "d301890d58e8e79d": "Clipboard API is unavailable while copying relaunch command.",
   "2bf4d5fc40e2f0fa": "Failed to copy relaunch command to the clipboard.",
+  "19963ddae5691979": [
+    "Update the T4 desktop apps on ",
+    ["servers"],
+    "? They will close and relaunch on those machines."
+  ],
   "4b615738deb70c94": "Update all",
   "fcd997c4fbc229c5": "Update command copied",
   "8b21f11b7c0996f8": "Relaunch command copied",
@@ -7645,6 +7733,11 @@
     "` using the same subcommand and options. This does not update an installed t3 command."
   ],
   "bb3c0629dd10fa7b": "Could not copy update command",
+  "7d0a0f1ea50af839": [
+    "Update the T4 desktop app that runs the ",
+    ["serverLabel"],
+    "? It will close and relaunch on that machine."
+  ],
   "791034d8f578b489": "Copy update command",
   "e57d9acafee56822": "Copy relaunch command",
   "bbcecf4812943489": "Update",
@@ -7724,8 +7817,12 @@
   "055d31a92a3431ab": [["projects"], " · ", ["environments"]],
   "985e9f1dac7c604e": "Search projects",
   "c5411f9b4e5753a8": "Search projects...",
+  "4627b05168412d67": "or start a temporary thread",
   "a39800db88f2d5c6": ["Project settings for ", ["project"]],
   "67869bdb794465ef": "Thread search results",
+  "efe487f1bb94d8f2": "Project",
+  "daec6f1c83fc7cba": "Thread",
+  "3ab7ce14f563a1a1": "Context",
   "234faf7d865dd9e7": "Couldn't search thread messages",
   "783b07af89f80cc1": "No threads found",
   "ca631f58b4dc43da": "No active threads in these projects",
@@ -8327,6 +8424,9 @@
   "d8b012879dd4aea8": ["Image attachment, ", ["name"], ", ", ["size"]],
   "c8cd74c7315ff2e9": ["Unavailable context, ", ["label"]],
   "37f1cbba3275d771": "This install is using the correct architecture.",
+  "b4765418d63cf041": "This Mac has Apple Silicon, but T4 is still running the Intel build under Rosetta. Download the available update to switch to the native Apple Silicon build.",
+  "523ed0137486870b": "This Mac has Apple Silicon, but T4 is still running the Intel build under Rosetta. Restart to install the downloaded Apple Silicon build.",
+  "eea0e1d9c56eb324": "This Mac has Apple Silicon, but T4 is still running the Intel build under Rosetta. The next app update will replace it with the native Apple Silicon build.",
   "58403ab5a809153d": ["Update ", ["version"], " did not apply. Click to retry."],
   "5bfbd8914c1139f8": ["Download failed for ", ["version"], ". Click to retry."],
   "2e6c772c4d4be938": "Update available ready to download",
@@ -8347,6 +8447,12 @@
   "da7dbb06eb0521bc": "Up to date",
   "1d45e88138b4a837": "Update ready to download",
   "f44a122983fb1952": "Update ready to install",
+  "9336204dc4f00aed": [
+    "Install update ",
+    ["version"],
+    " and restart T4?\n\nAny running tasks will be interrupted. Make sure you're ready before continuing."
+  ],
+  "caf3cb4ae142cae7": "Install update and restart T4?\n\nAny running tasks will be interrupted. Make sure you're ready before continuing.",
   "592fa6b64e637926": "Automatic updates are not available in this build.",
   "21f3082feec7a4a3": "Updates unavailable",
   "785d723afe13e35d": "Check for updates",
@@ -8472,6 +8578,18 @@
     "That host reaches ",
     ["label"],
     ", a different machine. Add it as its own environment instead."
+  ],
+  "5be03048e6dcb162": [
+    ["label"],
+    " runs T4 ",
+    ["serverVersion"],
+    ", but this desktop is ",
+    ["appVersion"],
+    ", and that server could not accept its pairing. Restart the T3 server on ",
+    ["label"],
+    " so it runs ",
+    ["appVersion"],
+    ", then retry."
   ],
   "c491de1edb2de01a": "Sign in to T3 Connect to connect this environment.",
   "1ffd2114f5398807": "The T3 Connect session is unavailable.",
@@ -8643,6 +8761,7 @@
   "d13cfe60eca8e859": ["Created ", ["name"], " without a first commit"],
   "9415847bb6dca558": [["error"], " The project is in ", ["path"], "."],
   "6d9a543832f6486a": [["error"], " It will appear in the sidebar once this client catches up."],
+  "b7a2ba6427cca374": "T4 could not add the project.",
   "fb68ae7ea4686b5e": "Connect the selected environment and try again.",
   "12c17fc60b42a941": ["Connect ", ["environment"], " and try again."],
   "03a98c96b3759e56": [["title"], " on the current environment"],
@@ -8680,6 +8799,7 @@
     ["command"],
     " in a terminal on that machine instead."
   ],
+  "ee709fb3dc06912d": "T4 could not open a new thread.",
   "6e01e12de3f3f856": "This machine cannot start threads without a project.",
   "2154e532c4f5d9e7": "Starting triage…",
   "73a5d7d37a9886ae": "Thread actions unavailable",
@@ -8921,6 +9041,7 @@
     " to change its settings."
   ],
   "886648d451e3a22e": "Preview is desktop-only",
+  "3abd0b565eaef928": "Open T4 in the desktop app to use the in-app preview.",
   "ea57f4b5a0a6b25f": [
     [
       "mode",
@@ -9091,6 +9212,16 @@
   ],
   "c54cc9c75db9dc58": "Only approve a sign-in you just started.",
   "e9f4b93c4ec30453": "Sign-in code",
+  "a48b38e3872764d6": [
+    "Get one from Use T4 in another app (MCP), Settings → Sharing & access, or",
+    " ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3 auth pairing create"
+    },
+    " on this machine."
+  ],
   "49e3cf16b3ac3e5f": "Access",
   "9699d255b374e215": "What it may do",
   "86f5769278f5fa4d": "Beyond read only, it can start, message and stop threads, and none of them can run with more than the mode you pick.",
@@ -9137,6 +9268,11 @@
   "984c25ffcae69300": "Add backend",
   "08570ee0982df89d": "Pairing...",
   "3bbae7c96b6cbfc3": "Open app",
+  "b2df1f5aabfaddb7": "Add to message",
+  "27418c5d14b935cf": "Use letters, digits and underscores, starting with a letter or underscore.",
+  "706af922fb7e59d9": "This message already has a key with that name.",
+  "cabc718fa1a5c436": "Value",
+  "34aabf4a37fed1e5": "Add a secret",
   "4ece402ab42212cd": [["seconds"], "s"],
   "8e4c1631604e90ae": [["minutes"], "m ", ["seconds"], "s"],
   "bd43ef78050fc7b2": [["hours"], "h ", ["minutes"], "m"],
@@ -9315,6 +9451,8 @@
   "2369e92930d2d529": "Edit from here?",
   "987f9aa263ef7cfd": "Rewind chat to before this message. Your prompt and attachments return to the composer. “Revert repositories too” also undoes your own edits in this thread’s repository worktrees. Files in the project folder itself stay as they are.",
   "2028c02df18f2ccd": "Rewind chat to before this message. Your prompt and attachments return to the composer. “Revert files too” also undoes your own edits.",
+  "d1a396dc0ba2e64d": "Rewind chat to before this message. Your prompt and attachments return to the composer. Files can’t be reverted here: this thread runs in the project folder, not in its own worktree.",
+  "3463eed6d9cdadb5": "Rewind chat to before this message. Your prompt and attachments return to the composer. Files can’t be reverted here: no file snapshot is available for this point.",
   "cf29d70fe35f9529": "Revert repositories too",
   "95021203628e2378": "Revert files too",
   "c1c9ebabaa960f8c": "Revert and keep changes",
@@ -9360,11 +9498,13 @@
   ],
   "a13e3bbafd7c8946": "Attach files",
   "0ebf9046d78c81e0": "Attach files or a folder",
+  "6b9a9acebe42c1e4": "Attach",
+  "e5c66582b2bd9e12": "Attach files or a secret",
   "3e04fb123bbf31b4": "Draft attachment could not be saved locally and may be lost on navigation.",
   "81709882b9996586": "Attach files",
-  "4b560e8031503fc3": "Attach files or a folder",
   "5f1018e6ac1d0b37": "Files…",
   "5170ee5a3814cc69": "Folder…",
+  "faa1b39d65f7cb62": "Secret…",
   "7f8baa751c911108": "Notice details",
   "40a8b4e2270637a2": ["Show full title: ", ["title"]],
   "2deeb2e7526036bb": "Show title details",
@@ -9830,13 +9970,24 @@
     },
     " app"
   ],
+  "4ffaf0dfcfbdd5cb": ["Turn off ", ["server"], " for agents in T4"],
   "247271111f0b1553": ["Sign in to ", ["server"]],
   "44217ed844aab32e": ["Don't ask to sign in to ", ["server"], " again"],
   "7833bb766b06f6d4": "Don't ask again",
+  "55fb1ca47f770d90": [
+    "Don't ask again for all ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " servers"
+  ],
   "34866ffe6c166212": "Turn off",
   "f43fa890850a3e27": "Turned off",
   "6e033e6754f40bdd": "Turn on",
+  "d7f17f4bcfc3d237": "Servers from your agents' own configs. Adding one copies it to T4 without changing their files.",
   "03266c0790a8be16": ["Signed in to ", ["server"]],
+  "8cafd7a6eb935f59": [["server"], " needs a sign-in in T4"],
   "40444c5493b45927": "The agent needs this sign-in to use the server. You'll finish it in your browser.",
   "8aecbd38f1facf71": "Approve access in your browser. It then opens a page that may not load: copy that page's address and paste it here.",
   "2281dc87b05d4a4c": "Starting the sign-in…",
@@ -9963,6 +10114,7 @@
     }
   ],
   "d951cb8c12ccd52e": "Open in…",
+  "e3b929b717330100": "Open in IDE",
   "88c91fd12cf0f7d7": "Choose editor",
   "cdda050d769e26c1": "Toggle thread details panel",
   "635f510f4af6bde9": ["Toggle thread details (", ["shortcut"], ")"],
@@ -10112,10 +10264,15 @@
   "0a390286be34ef82": "Saving",
   "aa48b4d278b7fae5": "Editing in the composer",
   "49414ffb9aed57ab": "Remove from queue",
+  "a821463036c351f3": "Sent by T4",
   "ded43a280aed9f20": "Open thread",
   "7635dd64bbbe10ec": "Open automation",
   "6f0e108a57a89d78": "Pull requests unavailable",
+  "925de832b0611882": "Update this environment's T4 server to browse pull requests.",
   "9d4dd7d1d3c2c1bf": "Issues unavailable",
+  "17a67e8e10a263f0": "Update this environment's T4 server to browse issues.",
+  "c19a19fc76c424d8": "Saved to session secrets",
+  "e59d780d15ff6367": "Secret options",
   "d11234c744676a1e": ["Show ", ["label"]],
   "fe7cbb7c366db384": "The full key will appear in your draft and chat history if you send it.",
   "c4e024a0269050de": ["Delete side chat \"", ["title"], "\"?"],
@@ -10147,6 +10304,14 @@
   "bfec903268f98568": "failed",
   "f89100d54ae622a7": "cancelled",
   "80c1884a08d542b2": "interrupted",
+  "0bf6ea92d3a6119b": "Could not post to the board",
+  "27280b5271452fd3": "Swarm board",
+  "fdfeb9fae3c235d2": "Post to the board",
+  "eb689e39d1ad5083": "Post to the board. @name wakes a member",
+  "40929e8c086d5e8d": "Post",
+  "f1f55521bea76543": "Board",
+  "67070a8be3774058": "Nothing posted yet. Members post here what the others need to know.",
+  "e2f5a3551c85ac34": "You",
   "a004925201ea5f96": ["Terminal excerpt, ", ["label"]],
   "f983c86e40757526": ["Line ", ["lineStart"]],
   "5ab46cb99970414f": "Captured terminal output",
@@ -10634,10 +10799,12 @@
   "0ee67c40e79362f8": "Workspace folder missing",
   "32cfc1bf9dd250a7": "Change project folder",
   "23e7449cfd05fb45": "Choose folder",
+  "616163187c200eb0": "Continue as temporary thread",
   "8c9cb890056dbc1b": "Move thread to project",
   "2df76011417604dd": "This thread will continue in an empty folder. Its conversation stays here.",
   "9ed416604a3e6a5f": "The conversation stays with the thread. Files stay in their current folder.",
   "6837963e9a802a65": "Current folder",
+  "9118c52ed0060b17": "Temporary",
   "7ac4455553fe632a": "Continue",
   "dbdefddd97dbdbac": "Move thread",
   "2eb5dc55455e0d27": "(empty response)",
@@ -10650,6 +10817,7 @@
   "97997b64983b4f64": "Next turn",
   "570979af44ad1b2d": "User message",
   "f7e17fa98210e03d": "Drop files to attach",
+  "3f9343a75e46306d": "Jump to last prompt",
   "05d9e1b5134052c8": "Scroll to end",
   "c9abb1f1d73b02f5": "Command approval",
   "7b3d8a0f4282aa0f": "Command",
@@ -10679,6 +10847,7 @@
   "5661986afecc9e5e": "Steer · waiting to be read",
   "7aed2deab99c1f43": "Steer",
   "6e597eeb80483dda": "Edit from here",
+  "bdfb316219f1fdff": "Edit message",
   "5b30ae788fdc4fd0": "Sending…",
   "835b802a3c6cb7ef": [
     "Download ",
@@ -10688,6 +10857,7 @@
     }
   ],
   "31c5a7eb89641aba": "Edit from here",
+  "a4402a13951ce577": "Edit and resend",
   "918cd5477d0c0e9b": "Show full message",
   "b11d48e47593e6a3": ["Tool input\n", ["input"]],
   "7a9c5b35707022e9": [
@@ -10843,6 +11013,7 @@
   "75cdbffdefbbae3a": "Ultrafast mode on",
   "79c3a186139f8c86": "Fast mode on",
   "a772b49a38a3db40": "What went wrong?",
+  "1d4f7e9585f2ecbe": "The agent reads T4's logs and source here, and asks before it applies a fix or posts anything.",
   "b29e1856c4aab31f": "This machine",
   "275a97b4af3c6482": "Copy command, for a terminal",
   "e7588632064e0364": "Copied",
@@ -11193,10 +11364,12 @@
   "0eb20c05c6f7254f": "The attachment limit has been reached.",
   "ee0fa654072fd5eb": "The draft rejected this attachment (duplicate or attachment limit reached).",
   "9b9e4718603d7ee4": "Switch response model for this thread",
+  "d081e3732b61a373": "Add a key or password, kept out of chat",
   "7622fc5f36567f48": "Ask a side question in a new side chat",
   "fc03ea4f0b8998b7": "Same as /side",
   "18617c48ad63b6fb": "Fork from the last response",
   "cdba0f49a3696806": "Start a fresh session; earlier messages stay visible",
+  "bed5714d432ebf2f": "Split a task across a team of agents this thread coordinates",
   "5b64e8bec77304dd": "Run provider command",
   "e9be2b28ba668425": [["scope"], " skill"],
   "574819fc38a37ad1": "Run provider skill",
@@ -11230,6 +11403,10 @@
   "1bd98f59414358a4": "Update this server before starting multiple models.",
   "98ff6ffef110f33d": "Choose models and a base branch",
   "7c4076aaba473d60": "Multiple models need a new thread in a Git project. Each gets its own worktree.",
+  "6754727a0d409494": "Add a task after /swarm",
+  "80df4ad74ebd6ce7": "Describe the work for the team, for example: /swarm audit the docs.",
+  "55d137a1c8f3c496": "No swarm in this thread yet",
+  "3bdf308cad06ac5b": "Start one with /swarm and a task.",
   "84c79b5ed7054100": "Queued message not updated",
   "e18c29458a24c692": "A queued message can't move to a side chat. Remove /side or /btw to save it.",
   "592397da9be96acd": "Start a Codex thread first",
@@ -11384,6 +11561,7 @@
   "491887c4084c9d9a": "Could not disconnect server",
   "edf6969e56e3b571": "Failed to disconnect.",
   "bc57fdef2cf44507": [["environment"], " server"],
+  "c415a20c6d5b3758": "server",
   "d64269d2c1506700": "Hide this server's threads. Switch it on again in Environments.",
   "b06850d51cab5711": [["environment"], " is waiting to approve this device"],
   "a6528cf818473317": [["environment"], " is reconnecting"],
@@ -11408,8 +11586,10 @@
   "6f1c7414253a4eeb": "Un-settling...",
   "728c07da35340d07": "Un-settle",
   "a94e98bb5f6ae323": "Woke from snooze",
+  "66fdffa5af81f27e": "Send or clear the message box first, then edit this message again.",
   "cbf009f1ebed77fd": "This provider does not support reverting conversation history. Start a new thread instead.",
   "9f12d507f01db6a8": ["Reconnect ", ["environment"], " before reverting checkpoints."],
+  "c1ed3b72c1a21413": "Wait for the current message to finish sending before rewinding.",
   "6742616f8bdf1698": [["title"], " fork"],
   "fdf333d770d205eb": "Failed to fork this response.",
   "9c6f5ea8d239c0b5": "The fork was created, but its thread data did not reach this client. Reconnect and try opening it from the sidebar.",
@@ -11431,6 +11611,7 @@
   "5f22769ea6e0ca23": "Mobile clients",
   "e3fdf96d0915cc82": "Mobile devices that get notifications from your environments.",
   "fe4e834cd36123fe": "No mobile clients",
+  "2549a1527ceed4e4": "Install T4 on your phone and sign in to T3 Connect to get push notifications and Live Activities.",
   "de111af2fe5653a6": "Could not load mobile clients",
   "789f6d23627d33da": "T3 Connect settings",
   "095fd3460c161958": "It's no longer on your T3 Connect account.",
@@ -11613,9 +11794,21 @@
   "cc1b93a186ef9ecd": "Validating executable",
   "3d8d39f959fa89d0": "Activating installation",
   "3b60fb128c3c1e17": "Install relay client?",
+  "5c266271d536c50f": "T4 is preparing this environment for secure access through T3 Connect.",
+  "624fb5cea8f7f9f2": "T4 needs the relay client to make this environment available through T3 Connect.",
   "6ea64dac7a097177": [["step"], " of ", ["total"]],
   "8ad71d41ce8a808e": "Relay client installation progress",
+  "54fc5f496e6a8fe4": "Keep T4 open while the relay client is installed.",
   "0932e0330e2f409d": "Managed relay client",
+  "d4a1b197461c659e": [
+    "T4 will download and install version",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " locally."
+  ],
   "f042fc0f38af7e57": "Download and install",
   "07aba5247a9f1d38": [
     "Link T3 Chat Pro for up to ",
@@ -11660,6 +11853,19 @@
   "be40f211fbbc30c2": "SSH verification prompt failed.",
   "525b4957642458df": "This SSH verification prompt expired. Try connecting again.",
   "f76ea65218a25f9f": "SSH verification required",
+  "e65cd7c444dcfa69": [
+    "Enter the password or verification code required by",
+    " ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": {
+        "i": 2,
+        "v": "v"
+      }
+    },
+    ". T4 passes your response to the local SSH process and keeps it in memory to reuse for this host. T4 does not write it to disk."
+  ],
   "1c26f62937f27d39": "SSH keys may replace a password, but your server can still require a verification code.",
   "542ef10ed251b050": "Fold command timed out.",
   "f3e4e502366e1243": "Could not change fold posture.",
@@ -12585,6 +12791,7 @@
     " that address. Each app still needs your approval."
   ],
   "0433d09e488ada99": ["Connect to ", ["environment"], " first."],
+  "4b382c3c5fca62e3": ["Update T4 on ", ["environment"]],
   "77270e69fabec88c": ["This device needs the View relay permission on ", ["environment"], "."],
   "a9698336bd4db2c3": ["Fix: ", ["fix"]],
   "36416b5a3acb3ea3": ["Turn on T3 Connect for ", ["environment"]],
@@ -12619,6 +12826,14 @@
   "9ec433045537acfc": "Check again",
   "88f60e3d23ebcdd8": "Checking T3 Connect…",
   "5492129175e04f8d": "Your T3 Connect account is out of tunnels.",
+  "cc7ebc228b75a594": [
+    "Restart T4 on ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "."
+  ],
   "82b53d699f86a160": "Which app?",
   "9df5ffc1581d2291": "Something else…",
   "075d29f5f2849178": "Apps that require their own client ID cannot connect.",
@@ -12706,6 +12921,7 @@
   "4c55f95d7bf70897": "Could not read settings",
   "a88b5d1676f9a308": "Still connecting",
   "a57764994115b134": "Your saved settings could not be loaded.",
+  "9877d563d24f4438": "T4 could not confirm this workspace.",
   "cc423ba542c74378": "Reload",
   "148cf2b3cf1dc68a": "Clipboard API is unavailable while copying the sign-in code.",
   "462408c0af7ee994": "Failed to copy the sign-in code to the clipboard.",
@@ -12855,6 +13071,7 @@
   ],
   "7f07dbeb56cf7789": ["Could not check projects again. ", ["error"]],
   "37594e7aadec2c39": "Phone",
+  "d1e83d147fff5d7a": "T4 app for iPhone and Android",
   "d555ef79e7e50037": "Check T3 Connect",
   "13cf23e550bff7c3": "T3 Connect is on, but the app cannot reach this computer.",
   "2a87380f9cfca8b4": "Signed in. Share this computer so the app can reach it.",
@@ -12904,6 +13121,16 @@
   ],
   "e91952ce5869d80c": "now",
   "216ab7514aea1d61": "Start without an agent",
+  "d315ab69dc56fc46": [
+    "T4 collects pseudonymous product usage data to improve the app. To opt out, see the",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "privacy policy"
+    },
+    "."
+  ],
   "3ea437f214bc0c1d": "Back",
   "b33f35083757b42c": [
     "See the",
@@ -12928,6 +13155,14 @@
   "41c978af6006ea19": "More agents in the ACP Registry",
   "2e2db5059c528f47": "Browse",
   "53d6f3510e1d2505": "Bring in your projects",
+  "6efb07a6f9d53a7a": [
+    "T4 can read your ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " session history to find the folders you worked in, and their git remotes."
+  ],
   "f38cfff76578bff1": "Find my projects",
   "1c90379ba4454864": "Also show my usage stats from these agents, which can read their sign-in to check limits",
   "2b05cda909713662": [
@@ -12946,6 +13181,7 @@
     },
     " history"
   ],
+  "f8c1751a7f3fb5e7": "Use T4 on your phone",
   "37c66042ce1906da": "Scan with your phone to get the app.",
   "1b4364ef89b07f35": "Could not check T3 Connect.",
   "7b10d40dd15938e5": "Your phone can reach this computer. Sign in to the app with the same account.",
@@ -13049,6 +13285,7 @@
   ],
   "ea8745cfdf25286d": "Clear cookies",
   "2f7b5572591cd41e": "Clear cache",
+  "634b70a9eb177878": "Preview is only available in the T4 desktop app.",
   "4c3c081c81a78125": "Pair this client again with preview access to control browser previews.",
   "62b5ae473fdf126c": ["Remove ", ["url"], " from history"],
   "88520f583bd9918c": "Hide details",
@@ -13117,6 +13354,7 @@
   "b0a1af4e89b4e8f3": "Could not capture the picked element",
   "41ac21fdaa637d6d": "The annotation was kept without the screenshot.",
   "9549a160004549ab": "Page didn't load. Pick is unavailable until the page renders",
+  "f42e652157ce0bba": "This tab is open in the T4 desktop app.",
   "f106196e1bc1a00a": "Unable to pop out preview",
   "0e3e43dd1a4b9723": "Floating browser preview",
   "8e68e7854bab1b9f": "Close popped-out preview",
@@ -13147,14 +13385,30 @@
   "38227f5b6b4c543f": "Open this prompt",
   "167cf684e9d85641": "It opens as a draft. Nothing runs until you press Send.",
   "7c0f0bd5e505a698": "Open this thread",
+  "e44f335c7b83243a": "It opens in T4 if you're connected to the machine it runs on.",
   "cbc73ea0c2e9b6cb": "Opens one of your threads.",
   "368639f5fb5b6e49": ["Pull request ", ["pullRequest"]],
   "b70691c3397cbb6f": ["Repository ", ["repository"]],
   "cd186c9e57ca07aa": ["Model ", ["model"]],
+  "1c81c0f41b6ddeec": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["T4 removed ", ["count"], " hidden character. Read the prompt before you send it."],
+        "other": [
+          "T4 removed ",
+          ["count"],
+          " hidden characters. Read the prompt before you send it."
+        ]
+      }
+    ]
+  ],
   "0dbc4480080a386e": "Open in app",
   "60abb7032bfcfda5": "Open in desktop app",
   "74da45ffb53c3ab1": "This prompt had hidden characters, it may be malicious",
   "2053d7c11214c657": "Continue here",
+  "7a34c34f348a9a37": "Get T4",
   "d2e48075c05360e5": "Remember my choice",
   "f3498c9e655a4498": [
     "The link asked for ",
@@ -13169,18 +13423,21 @@
     " does not offer here, so its default model is used."
   ],
   "4b20f4873b1cf837": "None of your machines can start a thread without a project right now.",
+  "9d8c91e3c3685170": "This machine cannot clone from a link. Update T4 on it, or clone the repository from the command palette.",
   "d15324f768b3e25e": "The clone started, but its project did not appear.",
   "59be9c259fa76f57": ["Cloning ", ["repository"]],
   "1fe57bd1a1dcff23": "Open this link again when the clone finishes.",
   "83ab911c96bdbe78": "Opening the link...",
   "cc5c1e55d947a0aa": "This link is open",
   "4f62bdd48ed8f5bd": ["You don't have ", ["repository"]],
+  "30159c0899b3c1f0": "Clone it to work on it here, or start a temporary thread.",
   "3c52020b8cfcb384": ["Clone ", ["repository"]],
   "04481c193cb84b5b": ["Check out ", ["pullRequest"], "?"],
   "6ab05624c14e5ef9": "This puts the pull request's code in a new worktree and runs your project's setup script on it.",
   "80f4072d6a200117": "Checking out...",
   "6d3317b4cf8f0db7": "Check out",
   "904fe8fd1930af4f": "Open it again",
+  "2aea799cd4cb0d1f": "Use in a temporary thread",
   "27642c7640321f3b": "Could not open the linked prompt",
   "261991dd979b4b5a": "Could not copy the prompt link",
   "c677c4eeee78cf78": "This prompt had hidden characters, it may be malicious",
@@ -14878,6 +15135,7 @@
   "a29603c0eaad2794": "Search pull requests, or label:bug",
   "15ee8bc75c1646fe": "Select a pull request first",
   "73b5306b70c02abc": "Loading pull requests…",
+  "884959870a987b1d": "Update your T4 servers to browse pull requests.",
   "afacf4f25b6a2a2a": [["error"], " Showing the last pull requests loaded."],
   "0dbb6316a2cd3f42": "Updating pull requests",
   "46980a32845968e2": "Loading more",
@@ -15470,6 +15728,7 @@
   "355a2fee28a2a337": "Bars",
   "9d870d19f23c6721": "Only built-in themes show artwork, so this theme shows the version pill.",
   "054c67007b708d88": "Only built-in themes show artwork.",
+  "02803fa8c97ff8fb": "Choose how this environment is identified.",
   "ae855c2abea26b43": "Show Dev or Nightly artwork in the sidebar header.",
   "a995ac8a302b6845": "Colors & themes",
   "ae718f151c87307e": "Interface",
@@ -15687,6 +15946,8 @@
   "cd5e05a529847cb4": "Could not open System Settings. Try Allow again.",
   "47fc369e9a4a7dd4": "Full Disk Access",
   "a7d90441942c4c42": ["Read ", ["browser"], "'s cookies for this import."],
+  "a10c37f1ea7c9785": "Access is still required. Quit and reopen T4 if you just allowed it, then retry the import.",
+  "91308fcfa5b18716": "If access doesn't update after you allow it, quit and reopen T4, then retry the import.",
   "e4955b221bd7c8ed": "You've reached the profile limit. Choose an existing profile to import into.",
   "85ad4f28189b521f": "From",
   "d61bde17529b8cf1": "Into",
@@ -15763,6 +16024,22 @@
     " is open, so its cookies can’t be read yet. Quit it, then continue."
   ],
   "33e46d95a6e43975": "I’ve quit it",
+  "6718e385b3dafc11": [
+    "Let T4 read ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "’s cookies"
+  ],
+  "faca675204a34cea": [
+    "To import cookies from ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ", T4 needs Full Disk Access. Turn it on in System Settings, then come back to finish the import. You can revoke it again once the import is done."
+  ],
   "defcbc970d66a405": [
     "Import from ",
     {
@@ -15812,6 +16089,7 @@
   "23c1cb8450787fa4": "Preparing changes…",
   "e5303c69b96c06dc": "Review changes",
   "c2ab637b0bf64772": "Connecting to your desktop…",
+  "5b0bca750eceabe7": "Restart T4 to finish connecting your shortcut.",
   "85474a0da7454f91": "Use your desktop's shortcut settings file. A custom --config or NIRI_CONFIG can change its location.",
   "b62fb1454a000d47": "Use your desktop's shortcut settings file. On Omarchy, use your own bindings file, not its defaults.",
   "1fea9b88e86bfcea": ["Backup: ", ["path"]],
@@ -15825,8 +16103,10 @@
   "256a718904049152": "Shortcut",
   "8e69f303e7e62311": "Press your shortcut. Esc cancels.",
   "8ab8ef3dc5c9ccbe": "Only these changes will be saved. We'll keep a backup.",
+  "ec10af135a4e8ba3": "Allow T4 to read your desktop settings. You'll review any changes here before saving.",
   "0f3ce8b38a3b806f": "Troubleshooting",
   "b472a7b2482b54bf": "Settings file",
+  "ec4e40f5e616f78e": "T4 also reads any files included by this file.",
   "527020f2ae8b43af": [
     "Linked to ",
     {
@@ -15839,6 +16119,14 @@
   "e1fcc4b74faaae02": "Remove shortcut…",
   "efa55bbb1d3aa45e": "Review changes",
   "3e02b74615e20d82": "Manual setup",
+  "719567ce2e713f46": [
+    "Turn capture off in T4 to stop it. Remove the shortcut from ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " to free up the keys."
+  ],
   "4bf700ad94c0c486": "I've added the shortcut",
   "cfbbe439fd61d6dd": "ChatGPT account to connect",
   "b0f535667fb1e651": "Reconnect ChatGPT",
@@ -15847,6 +16135,7 @@
   "647aa17e2ff223b1": "Remove connection",
   "182883a609f139c2": "Continue with ChatGPT",
   "6b9b6ebc5d641bc1": "Your ChatGPT plan is connected",
+  "37014893e03bc0d6": "Eligible usage in T4 uses your ChatGPT plan. Manage your shared usage and any credit settings in ChatGPT.",
   "9fab133b45263f32": [
     {
       "i": 1,
@@ -15861,6 +16150,12 @@
   "e2965944edd98775": "Could not install t3",
   "53d25c6a8148e181": "Could not remove t3",
   "c5e4d388ae5d901d": "Could not add t3 to PATH",
+  "612d3afe5045f456": [
+    "Another t3 at ",
+    ["path"],
+    " runs first in a new terminal. Remove it to use T4's."
+  ],
+  "afe8b9e31a985c80": ["Run T4's CLI as `t3` from any terminal in WSL (", ["distro"], ")."],
   "985671631c3dd1db": [
     "Installed in WSL (",
     ["distro"],
@@ -15875,6 +16170,7 @@
     ["path"],
     ", which is not on your PATH yet. Add its folder to your PATH to run `t3`."
   ],
+  "7648ba95c6782763": "Run T4's CLI as `t3` from any terminal.",
   "497204e7b2dfae2d": ["Installed at ", ["path"], ". Open a new terminal to use it."],
   "08a21c563e58a6e1": [
     "Installed at ",
@@ -15983,7 +16279,10 @@
   "73e395d4cb08ad28": "Installing Codex.",
   "2d911c334e9f2a0d": "Checking Codex.",
   "cbbe7293960a5d6f": ["Using your installed Codex · v", ["version"], "."],
+  "f1ee01900e0d4773": ["Managed by T4 · v", ["version"], "."],
   "ce84e0c74d921247": "Using your installed Codex.",
+  "c5fc7f0d8ab0cb51": "Managed by T4.",
+  "eee9b8765013008c": "T4 downloads and manages Codex for you.",
   "66f98835467ce801": "Finishing sign-in...",
   "222f13f4adfb81ed": ["Continue as ", ["email"], " on OpenAI."],
   "ba40572040ee5f0f": "Finish signing in in your browser.",
@@ -16004,6 +16303,7 @@
   "06356117a40f80ea": "Reconnect account",
   "564d9e9e3de4ea8d": "Could not read Codex setup status. Reconnect and try again.",
   "9a12ec418f919ea5": "Binary path",
+  "11ccb2ba424ed0bc": "Selected by T4.",
   "5154ad8f04662671": "Codex binary path",
   "3dade534f028d632": "Could not read runtime path",
   "9fe8ab688d5a67b8": "CODEX_HOME path",
@@ -16025,6 +16325,7 @@
     },
     "."
   ],
+  "0ab14df3785c2f0c": "If sign-in doesn't return to T4, paste the URL from the final localhost page.",
   "90f46dbf8782cfde": "Connect",
   "2c2103f711ffceb5": "Try sign-in in your browser",
   "f2400365e53495c3": "Other ways to connect",
@@ -16156,6 +16457,17 @@
     ["environment"],
     " from this device?\nThis forgets its pairing, credentials, and cached threads here. Switch it off instead to keep it saved."
   ],
+  "93e9df38cc2cc463": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Remove ", ["count"], " machine from this device?"],
+        "other": ["Remove ", ["count"], " machines from this device?"]
+      }
+    ],
+    "\nThis forgets their pairings, credentials, and cached threads here. Switch them off instead to keep them saved."
+  ],
   "9601411b66e0e2a4": "Revoke all other clients?",
   "f9c7065f2fcf5c40": "Enable network access",
   "22bc67cd349cb76e": "Failed to update WSL backend.",
@@ -16168,6 +16480,7 @@
   "4b3ae2362abf9fda": "WSL backend",
   "40054beb65cb31c5": "(default)",
   "d239ed7c6e542da6": "WSL only",
+  "bd877eb174a79cef": "Run only the WSL backend. T4 restarts when this changes.",
   "ba3bf51fa2a6ae22": "Run WSL only",
   "6a8d63ab52d247dd": "Use Tailscale Serve to expose this backend through a MagicDNS HTTPS URL.",
   "98d6a6eacdf5ff2b": "Enable Tailscale HTTPS",
@@ -16190,6 +16503,8 @@
   "a353886ba6693ab7": "Authorized clients",
   "320abbac2c297ca3": "Enable network access?",
   "e3f8e8aa11137a18": "Disable network access?",
+  "d53107215a4d32d0": "Let your other devices connect to T4 over the network. Pair devices to give them access. T4 will restart.",
+  "2483181447b6628d": "Devices connected over your local network will disconnect. Existing tunnels, such as T3 Connect or Tailscale HTTPS, keep working. T4 will restart.",
   "cbe80eca0e698d0a": "Restart and enable",
   "2628614d596fcd69": "Restart and disable",
   "a2d5eb6f5a1d67ea": "Turn off WSL and switch back to Windows?",
@@ -16198,7 +16513,12 @@
   "25514bc3306419ab": "Start the WSL backend",
   "05274816cd0b8669": "Run only the WSL backend?",
   "c3e67c8230a47a12": "Re-enable the Windows backend?",
+  "054ddcebf2bbef4b": "T4 will restart on the Windows backend. Threads and projects opened against WSL stay safe inside the distro and become available again when you re-enable WSL.",
+  "2218678dd29f9de6": "The WSL backend will stop. Threads and projects opened against WSL stay safe inside the distro, but they'll be unavailable in T4 until you re-enable WSL.",
+  "b58a8300ef022473": "T4 will restart the WSL backend on the new distro. Sessions still running on the current distro will be interrupted.",
   "bf5ef5a44a36a059": "Run the WSL backend alongside the Windows one, or stop the Windows backend and use only WSL? You can change this later from Settings.",
+  "ea65f34ebd8838e1": "T4 will restart and start only the WSL backend. Your Windows-side projects won't be accessible until you turn this off again.",
+  "61f19697d364cb02": "T4 will restart and bring the Windows backend back up alongside WSL.",
   "033c5775e5fb5b00": "Use only WSL",
   "c920939b5c6dd8af": "Run both backends",
   "81c78109f4ae0e38": "Switch to Windows",
@@ -16228,8 +16548,10 @@
   "5efa21c55ba2ac54": "This connection can create access links but cannot view authorized clients.",
   "40335d08877bc746": "Applying…",
   "84fc63fcbcce915e": "Disable Tailscale HTTPS?",
+  "e68981ead30aebb3": "T4 will restart the local backend without Tailscale Serve.",
   "336b538d6e55ed78": "Restarting…",
   "cd7ad8d91a063d09": "Set up Tailscale HTTPS?",
+  "2699318abad4f9cd": "T4 will restart the local backend with Tailscale Serve enabled and ask Tailscale to proxy HTTPS traffic to this backend.",
   "2a0148ea9068a814": "HTTPS port",
   "7f4f2ba57d3d1c76": "Enter a port from 1 to 65535.",
   "82af9c66caf2f40c": "HTTPS endpoint",
@@ -16261,7 +16583,9 @@
   "60edca873aeab5aa": "These databases still hold space freed by history cleanup. Run the command on each machine to reclaim it. It restarts the background service. Quit the desktop app first if it hosts the environment.",
   "63e94f9165c2d8be": [["amount"], " on ", ["environment"]],
   "5e566004b35a229c": ["Reclaiming ", ["amount"], " on ", ["environment"]],
+  "6b4251d945f5d5b4": ["T4 there restarts and is back in about ", ["minutes"], " min."],
   "891e6a0042a5823d": ["Could not reclaim space on ", ["environment"]],
+  "4c42fa4c0e8ca135": ["Restarts T4 there. It will be offline for about ", ["minutes"], " min."],
   "127d03b4d22e1c7e": ["The last attempt failed: ", ["reason"]],
   "2b083cdcf213ce2f": "Reclaim",
   "32441d85d8403ba4": "Copy command",
@@ -16277,6 +16601,19 @@
       "v": "v"
     },
     "?"
+  ],
+  "7912f25ab3600f0f": [
+    "T4 on ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " stops, rebuilds its database, and starts again. It will be offline for about ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " min. Running agents stop when it restarts."
   ],
   "c56b618d212bf018": "Restart and reclaim",
   "2f712bd044f73b7d": "Checking environments…",
@@ -16519,6 +16856,9 @@
   "191fa21f1cfda1ef": "The host refused this device's sign-in. Pair this address again with Add route.",
   "219bc3612d646a01": "Remove route",
   "e2095f820dbc3072": ["via ", ["route"]],
+  "b0ff5aaab8dc4cb5": ["SSH ", ["worker"], " via ", ["host"]],
+  "5627891a1f741b61": "Another T4 app",
+  "16721950f48c3977": "T4 app",
   "b6c07ff58fac32f9": "This browser",
   "8d7e603e04935522": "Shift-click or Shift-drag to select several",
   "fd4641ee78daf931": "Find a machine on the map",
@@ -16559,6 +16899,16 @@
   "8b13cec7d974839e": [["label"], ", selected"],
   "19dc308cff111a9d": "Map of your machines",
   "eecfcadd76f5b188": "Arrow keys move between machines. Enter opens a machine's details, with its routes and links. Space selects a machine for linking several at once. Tab from an environment reaches its link button. Plus and minus zoom, zero fits the map.",
+  "5025135ce09ac112": "Paired",
+  "cdcc2341938279bd": [
+    "What agents on ",
+    ["source"],
+    " may do on ",
+    ["target"],
+    ": ",
+    ["access"],
+    ". Change…"
+  ],
   "6f65538547a7a4fb": [["access"], ". ", ["reachable"], " of ", ["count"], " reachable"],
   "97c82934bf5a0577": [
     ["reachable"],
@@ -16602,6 +16952,7 @@
   "c739cd986a3705a2": ["Show the first ", ["shown"], " machines on the map"],
   "eb48fab0ac9f351e": "Show each machine on the map",
   "f91a794e86e68a9f": ["and ", ["count"], " more"],
+  "85a7f5d69baec524": "Connect this app to a machine: press to add one, or drag onto a machine to add a route to it",
   "830c623f2e58d249": "known only through a link",
   "7a4d9af6b4d93752": ["from ", ["source"], ": ", ["summary"]],
   "d6acc4965a198da2": [
@@ -16621,7 +16972,14 @@
   ],
   "386326d53cb75a3d": [["status"], ". Links unknown"],
   "c2879fcb4586a015": ["Link ", ["label"], " to another machine"],
+  "ab00efa3c306f402": ["Add a route to ", ["target"]],
+  "01978cf888d09539": "Drop on a machine to add a route to it",
   "707b6166d96ab097": "Drop on a machine to link",
+  "4a07bb05e72f06e8": "Computer",
+  "c9bdfc53e777b2e4": "Phone",
+  "2588f2555d0b099c": "Tablet",
+  "2fa9a1f998602eed": "Agent",
+  "4c8657dee66f06ec": "Device",
   "d6d44db75e57322b": "In use",
   "34592a8c83a457e2": "Standby",
   "ac1779e153e2402e": "Not in use",
@@ -16765,6 +17123,9 @@
   "e8d82adfda357fd2": "Filter by name",
   "636887a1984f3fcf": [["shown"], " of ", ["count"]],
   "a8407ad2baaf4575": "Link",
+  "bc76dce9affdbdcc": ["Signed in to ", ["count"], ", ", ["online"], " connected now"],
+  "f24dca894ba8b0a9": "Another device signed in to these environments. Devices that describe themselves alike show as one, and one that has left stays for a day.",
+  "c62678df59fc5dff": "Paired",
   "97fbdbbff412a096": [["connected"], " of ", ["total"], " connected"],
   "d4c276eefad167a3": "Each line from here is a saved route to an environment.",
   "c1352e0a5ec0144f": [
@@ -16828,6 +17189,40 @@
   "6a328224de0502b9": "default",
   "3a6db4ed8fb7bb53": "Search fonts…",
   "ea08337bcadd35b4": "No fonts found.",
+  "76fe7a5e92db293a": [["hours"], " h ago"],
+  "1ef1442917d6e9f8": [["minutes"], " min ago"],
+  "9863a397b40f027e": ["GPU usage of ", ["machine"]],
+  "0bf9426615141488": ["Usage of GPU ", ["index"], " of ", ["machine"]],
+  "55468f88c5874b74": "GPU usage",
+  "5a5ac20f97b68bfa": [["cards"], " GPUs · ", ["busy"], "% utilization · ", ["memory"], "% memory"],
+  "87723eba48e04637": "Time shown",
+  "b6ea58668f6f63ae": [["hours"], " h"],
+  "3d799f1cb8173d21": [["minutes"], " min"],
+  "71bf0dc15f35eb89": [["cards"], " GPUs on ", ["machines"], " machines"],
+  "39c54d27e48fea8a": "GPU usage of all machines",
+  "462095c763185056": "now",
+  "6d8f1331ee3bb437": "Utilization",
+  "a8fce5a5f98bd287": "Memory usage",
+  "7bd284c84fae0c20": "Asking the connected machines for their GPUs…",
+  "a8ef8a8c817bd668": "No connected machine has a GPU. A GPU worker attached to a connected devbox shows up here on its own.",
+  "19f49d6dd1bd57a7": "All machines",
+  "a403a1538371b582": ["Could not connect GPU worker ", ["id"]],
+  "22607ba9cb68bacb": "GPU worker connected",
+  "c07ab7a1888d2e54": ["Worker ", ["id"], " is ready through ", ["host"], "."],
+  "dd4f5e66424eb353": ["GPU worker ", ["id"]],
+  "06b72d74f85d5114": ["Attached to ", ["host"]],
+  "0f740e2740933807": "Connect",
+  "4abee41b3b71addc": "This connection may not change T3 Connect here.",
+  "e33ed4cf06d2f73e": "Sign in to turn T3 Connect on or off from here.",
+  "72ff6cd6c384b020": [
+    "Your account allows ",
+    ["count"],
+    " tunnels and all are in use. Turn one off on another machine first."
+  ],
+  "bac478fd281eeb97": "This connection may not turn T3 Connect on. Remove this environment and add it again, or run `t3 connect link` on the machine.",
+  "c3af789e35782b00": "On, but other devices cannot reach this machine yet.",
+  "e9924cf58b9565cf": "On: your other devices can reach this machine and get its notifications.",
+  "6f47681771e39568": "Off: this machine uses none of your account's tunnels.",
   "552e844450a93349": "Browser profile data is not available to clear.",
   "80015361e96c9fa9": "System",
   "a5e20701f9d2dcdd": "Light",
@@ -16866,6 +17261,9 @@
   "82af8a0e0d14fc69": "Custom search URL",
   "31d7676b713825e4": "Use %s where the search terms go.",
   "a34a786b38317a5a": "Enter an http or https URL containing %s. Searches use DuckDuckGo until then.",
+  "4ad10ab5348f14b2": "Clicking a pull request link opens it in T4. Turn off to open pull request links like any other link, on your git host.",
+  "87a983b63ef7a951": "Reset open pull requests in T4 to default",
+  "c92ec747ce441c19": "Open pull requests in T4",
   "62017ef7b25bf4cd": "Device settings not saved on all environments",
   "1fa14cc049b3d8bc": ["Could not update ", ["environments"], "."],
   "b54d5742ca89d371": "Update",
@@ -17022,6 +17420,7 @@
   "a4de092c36888183": "Composer: Branch",
   "1dfac1ff9d18080f": "Chat: New",
   "ea0324bb5ddefc34": "Chat: New Local",
+  "b5ee62322e76ead5": "Chat: New Temporary Thread",
   "9885c51393e9dc11": "Chat: Find",
   "5e8bbccb58ddd7fe": "Chat: Cite Selection",
   "8d71d280ab32e12a": "Editor: Open Favorite",
@@ -17092,6 +17491,7 @@
   "7baeba88b961ec4c": "Environment-wide setting. Select All projects to change it.",
   "ba861fd9cbf4595e": "Connect an environment to change keybindings.",
   "d2579ef5c9a5da83": "This connection can view keybindings but cannot change them.",
+  "034818caa5534afe": "T4 does not recognize this condition yet. It can still be saved, but it may not match unless the runtime provides it.",
   "be1f3ea0fa490562": "The most recent matching binding wins when both conditions can apply.",
   "bc73d7a0c9ccc021": "Fix the expression above to continue editing visually.",
   "7189314b73d9fe61": "Unassigned",
@@ -17103,6 +17503,8 @@
   "67b629d0f2dcabdb": "When I ask",
   "7649181bd2173f19": "Automatic",
   "a0027242afc82925": "Agents send no feedback to the T3 team.",
+  "a8c34d7583773de9": "When you ask, agents show you a short report about T4 and send it to the T3 team if you approve.",
+  "6245d44ce38b06c1": "Agents also report T4 problems they hit on their own, such as a T3 tool that failed.",
   "9d32746c0e493ffb": "Beta",
   "305873990baf4738": "Group sidebar threads into project folders. Pinned threads stay on top, and Snoozed and Settled stay below the folders.",
   "36cb362e5532a52c": "Turn off boring sidebar",
@@ -17127,7 +17529,9 @@
   "bb45f1f3e73b1a88": "Mixed",
   "8c876bf61f962449": "Show a predicted next message in the empty composer after a turn, for providers that support it. Tab uses it on web and desktop, Space on mobile. Each is an extra cached request on your plan. Open threads may need a restart to pick up a change.",
   "ab8c13ed56c1c28b": "Suggest next prompt",
+  "3e3a709f93ecc478": "When to compact an idle thread: after you return, once it fills over half its context window; just before its prompt cache expires (Claude only, over 200,000 tokens); or never. Each Claude provider can override this.",
   "bfe8496c33b2169d": "Background compaction",
+  "7c6ff2fe53d9f2c2": "Agents reach HTTP MCP servers through T4, which signs them in and keeps the sign-in out of the agent's config. Servers signed in elsewhere sign in again here. Open threads switch over when their agent restarts.",
   "889c35cc22f62748": "MCP gateway",
   "a9a30551ce8c448f": "Simlock device hosts",
   "852caba091be79ab": "On a Mac, clone new worktrees from a checkout cached in the T3 home folder instead of writing every file. Uses Git’s normal checkout when it can’t. Turning it off deletes the cache.",
@@ -17143,6 +17547,24 @@
       "c": "Sharing & access"
     },
     ". Turning it off stops every guest link."
+  ],
+  "9191453934ca4ff1": [
+    "Let the Device panel lease simulators and emulators from your own",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "Simlock"
+    },
+    " ",
+    "pool, added in",
+    " ",
+    {
+      "t": "Link",
+      "i": 2,
+      "c": "Devices"
+    },
+    ". An alpha that may change or break. T4 never installs Simlock."
   ],
   "3836976622328d61": "What agents here may do there",
   "b20c269e7ad96f42": "An agent never gets more access there than its own mode here. Below full access, it can change only threads this link started, not that machine's own threads, projects or settings.",
@@ -17230,6 +17652,7 @@
   "03860d65c4052ab5": "Checking which machines are already linked…",
   "6ae265d3fb660da8": "Could not load linked environments",
   "0b6c86f601844b68": "No linked environments",
+  "c14fc8e8b3afffe5": "Link another machine running T4, such as a VPS, so agents here can launch and drive threads there.",
   "193ef0f7d070bed2": [["via"], " could not get a pairing code from ", ["target"]],
   "bd3cdefd7c725f7f": "Enter its address and a pairing code from it instead.",
   "0e731b3862330fb5": "Could not link the environment",
@@ -17254,6 +17677,11 @@
     " ends too if it answers."
   ],
   "0c2beb684fd0c722": [["label"], " did not answer"],
+  "797b509866e5a0de": [
+    "Revoke \"T4 · …\" in ",
+    ["label"],
+    "'s Sharing & access to end the session there too."
+  ],
   "135dc50eb50cd920": "Could not forget the link",
   "130e51beb6cf5aad": "Link an environment",
   "122c3e355699e69d": "Agents here can then launch, message and wait on threads there. It appears under Authorized clients in that environment's Sharing & access, where it can be revoked.",
@@ -17270,19 +17698,25 @@
   "0437f14dc850d81d": [["environment"], " load preference"],
   "a49a651079f9664d": "New threads in shared projects start on the machine with the most free CPU and memory, weighted by each machine's preference.",
   "eee9cceb562f819c": "Couldn't change this setting.",
+  "8f2333476db22a61": "Run agents on this computer. Turn off to use T4 only with remote environments.",
   "6dae9abc78e31699": "Turned off. Agents only run in remote environments.",
   "c876a52d35e9bda6": "Local environment",
   "98f22d2462790e6b": "Turn off local environment?",
   "b0923967c1b81c03": "Turn on local environment?",
+  "bb7ae8db99e3253b": "T4 will restart without running a server on this computer. Any agents and terminals running here will stop, and other devices will no longer be able to connect to this computer. Your projects, history, and remote environments are unaffected.",
+  "671961244dbc282f": "T4 will restart and start running a server on this computer again.",
   "ad4c0dc7cb149010": "Restart and turn off",
   "6cf55bab5d92fa90": "Restart and turn on",
   "46d479d1b152442f": ["Saved ", ["server"]],
   "d4a54e392cc7b9aa": ["Added ", ["server"]],
   "f59c4eab59b5c8dd": "Add an MCP server",
   "d3262164682ff1f5": ["Edit ", ["server"]],
+  "8a3ffdb98dd97ecd": ["Add ", ["server"], " to T4"],
+  "0a641c41f6aca976": "How T4 reaches it",
   "b9c4c7d3dfe7987e": "Client registration",
   "e97d4e7821636f8b": "Saved. Type to replace it.",
   "29dd981bf838aad1": "Only if the client has one",
+  "022bdf1ee58eb44f": ["T4 doesn't keep these settings: ", ["settings"], "."],
   "be21b2f58d2e4c60": "Header name",
   "1894118c5ac15892": "Variable name",
   "3bcdb4aa83c99ebf": "Value",
@@ -17290,6 +17724,7 @@
   "9d81377ebcc1ad8c": ["Value of ", ["name"]],
   "305dbd9eab931373": "Remove header",
   "a8f1086a51ee475d": "Remove variable",
+  "001d78f4811d6701": "Every agent gets it from T4. The agent's own config stays as it is.",
   "c6441dec648218e1": "Every agent in this environment gets it.",
   "dc634d8a4725cea7": "URL",
   "4b38d6d240fa28ea": "Arguments, one per line",
@@ -17309,12 +17744,15 @@
   "8bc4b2121710b2ea": "Client registration",
   "5f35cdb6701a255d": "Automatic",
   "503855211a14e0ae": "Manual",
+  "78e1115181eb6a50": "Use a client you registered with the server, for servers such as Google's that don't let T4 register one.",
+  "c84113fa3d7b7e7e": "T4 registers a client itself when the server signs in with OAuth and allows it.",
   "43c1f0f9ff920a00": "Client ID",
   "c684ff9c409fc8c0": "Client secret",
   "2645be659a9140fb": "Issuer, if not the server's own",
   "7cdd2d273988c65d": "Token endpoint, if not on the issuer's address",
   "ef9d2fa913e924e7": "This MCP server no longer exists.",
   "27b44316eab62b46": "Add server",
+  "0264176f81c5dc9b": "T4 already has a server with this name.",
   "d5ae1220fef464ca": "Use lowercase letters, digits, - and _, starting with a letter.",
   "b8f689eb90bde889": "Enter the command that starts the server.",
   "5997d8db800cf069": "Enter the server's URL.",
@@ -17802,6 +18240,7 @@
   "49c842ce00271970": "Path to the Kiro CLI binary.",
   "8c50f508a32ef536": "Path to the Muse Code binary on this environment. Sign in with muse login on that host.",
   "55c5e772a15a272b": "Path to the OpenCode binary.",
+  "16d8631ce7cccacf": "Leave blank to let T4 spawn the server when needed.",
   "85ed7d87f9d82e97": "Stored separately on the host.",
   "05100e67460b0231": "Path to the Pi coding agent binary.",
   "0cd1d572e8d4d0de": "Additional CLI arguments passed to pi --mode rpc on session start.",
@@ -17850,6 +18289,7 @@
   "e466d65f3252de93": ["Could not update ", ["provider"]],
   "f3d22b20bb1626fd": "The provider update command could not be started.",
   "bf8dc75bfb03ff52": "Could not update provider instance",
+  "511e46a6b6c029e5": "This environment does not support this setting. Update T4 on it.",
   "169deb753849aaea": ["Remove the ", ["provider"], " provider instance?"],
   "c7cbf68c5346e288": "Could not delete provider instance",
   "e2b388715f77b641": "Provider deleted, but managed files remain",
@@ -17917,6 +18357,7 @@
   "5970e844f127f37f": "Remove downloaded runtime",
   "b539d9ac22f1d10e": "Retry setup status",
   "47707c446d5d4f6b": "Skip for now",
+  "26875fb0dac39d5e": "Welcome to T4",
   "b745d481a18e6108": "Off",
   "66767f7dc1521327": "Read PRs",
   "37db37a785bc7fb1": "Read and act",
@@ -17926,6 +18367,7 @@
   "e91d7f236678f00d": [["environment"], " pull request routing"],
   "ae4761ddc038b102": "Machines you trust here can read PR data through each other's source control access. Enable both machines. Read and act may use broader permissions than the machine that owns them. This applies only to this device.",
   "add9fe899cdbb545": "Connect to this environment to rename it.",
+  "6cac5e273024edc6": "Update T4 on this environment to rename it.",
   "d9b307729a2ddeaf": "Machine name",
   "7a5b4572ef7aeae7": "Rename environment",
   "5316e9d9a5da0eb9": [["value"], "s"],
@@ -18150,6 +18592,29 @@
   "f43cde9caafdd870": ["Give this URL to an agent running on this machine: ", ["url"]],
   "b1c1013f48732aec": ["Give this URL to an agent that can reach this environment: ", ["url"]],
   "b8f44a763ace96d3": "Enable T3 Connect",
+  "375e336e59a42ccb": ["Change the icon of ", ["label"]],
+  "db89c106e1d83dcb": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Remove ", 0, " selected"],
+        "other": ["Remove ", 0, " selected"]
+      }
+    ]
+  ],
+  "aa3c35a6ff65e3c7": ["Change access of ", ["source"], " → ", ["target"], " (", ["access"], ")…"],
+  "fb3baf4a5845cfca": ["Forget the link ", ["source"], " → ", ["target"], "…"],
+  "95bb34848ed87290": "Remove",
+  "18df4a1fbee65990": ["Remove the ", ["route"], " route to ", ["label"], "…"],
+  "a1b181db64722ba6": [
+    "Remove the ",
+    ["route"],
+    " route to ",
+    ["label"],
+    "? This app keeps its other routes there."
+  ],
+  "ea39798c8f0fac6f": "Remove machine",
   "fc5549cab6822df0": "Your session does not have permission to manage T3 Connect access.",
   "9b086ada248a0cfa": "T3 Connect linked",
   "74d6d38817869b6c": "T3 Connect tunnel disabled",
@@ -18170,6 +18635,7 @@
   "62af7bbbac72b205": "T3 Connect is on. Reachability has not been checked yet.",
   "fecead165d17a845": "T3 Connect is out of sync. This environment is linked only to publish agent activity, so other devices cannot connect. Turn T3 Connect on to repair it.",
   "96c9afd98d0a44c0": "This environment was removed from T3 Connect. Run `t3 connect link` on the host to link it again.",
+  "4bb0c1b03734737d": "Run `t3 connect link` on the host, then restart T4 there.",
   "6e2e0ba1e1976ebf": "Sign in to send activity to mobile notifications and Live Activities.",
   "ca17332d83eb1bd3": "Send activity to mobile notifications and Live Activities without T3 Connect.",
   "d7034d415686736e": "Publish agent activity to mobile clients",
@@ -18297,6 +18763,7 @@
   "4f24fa4f183c947d": "Invalid interval",
   "20ff7cde5d7004c3": "Enter an interval of at least one minute.",
   "5e234c337a1af33b": "Once is not available here",
+  "490f07fadf9d753f": "This environment runs an older T4. Update it to schedule a one-time task, or pick another schedule.",
   "99799e968e7056d2": "Checkout path is required",
   "cab08d42617e77cc": "Enter the path of the checkout to run in.",
   "e9cb2528597b7ea5": "Could not save scheduled task",
@@ -18441,6 +18908,14 @@
   "64f4418aeb64d5dc": "Add a 1Password account, then pick it as the source of a provider variable.",
   "89f807b5e63060fe": "Toggle account visibility",
   "c65abbd37077ac5b": ["Unsupported provider (", ["kind"], ")"],
+  "5e10681cfefa4ffe": [
+    "Update T4 on ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " to manage its secret providers."
+  ],
   "13d4f258e93f1dc1": "Connect an environment to manage the secret providers its provider variables read from.",
   "613ad09677b05c45": "Environment-wide setting. Select All projects to change it.",
   "086f5a6d6476d383": [
@@ -18472,6 +18947,29 @@
   "a7074e485249126d": "Not granted",
   "32659cddbd37d220": "These permissions apply to your active route. Other routes may have different permissions.",
   "26fa470bd81ee396": "These permissions apply to this client’s current connection.",
+  "488c33c22f5b5663": "Shell file",
+  "50b1db256722f5a4": "One-time reference",
+  "7910e88672580477": "No session secrets",
+  "a92e66c4441e2b2c": "Choose a session to answer matching requests automatically.",
+  "3dcf57e3fcd00594": ["Remove ", ["label"], "?"],
+  "4bd755cd37920c03": "Replace secret",
+  "779cf63ca9a3a46e": "Add secret",
+  "faccaf19cc337b0a": "Select a session",
+  "abc4a76e6b092b6e": "No matching sessions. Start a conversation first.",
+  "613ae4d89c5c78fe": "GitHub token",
+  "92dfdc2592b9abc5": "The agent can read the token from a private file for about 24 hours.",
+  "0e1c1f0c25fc7f33": "Tools receive a one-time reference. The agent does not see the token.",
+  "795f6b613f378165": "Remove",
+  "2a3fb5d7391611a6": "Add secret",
+  "b7088cd1c566d9c9": "Replace",
+  "63aa71ee7cfd924d": "Future requests will ask again. Files already delivered may remain available for up to 24 hours.",
+  "d95a2a865b9595af": "Only the selected session can request this name without confirmation. Other sessions ask separately.",
+  "8951fc74cc2eb122": "Session",
+  "e1e39be1fb826a59": "Exact request name",
+  "181b0dbec742e84d": "Delivery",
+  "9f5e94b6eee0cf1e": "One-time reference",
+  "f1533c70088a1580": "Shell file",
+  "0db48bba99589b8e": "This request already has a secret.",
   "1782dacf498be3dc": "Repository conventions",
   "06365705636b0fb8": "Conventional Commits",
   "f9f3f5a213e56730": "Never",
@@ -18561,6 +19059,7 @@
   "44f0287ad13c4ac1": "Never",
   "2fcaef7c15ea7ab2": "Could not confirm update",
   "a03f1edc7c67a30c": "Update confirmation failed.",
+  "09f80834666668e9": "Check provider updates",
   "d37284be709c98cf": "Could not install update",
   "922783a6b2755f58": "Install failed.",
   "3ef224a6d1edb064": "Could not check for updates",
@@ -18596,6 +19095,7 @@
   "8093a166374c3111": "Panel animations",
   "4289aa2fe13992f5": "Language",
   "3ac964c639e5b2de": "Time format",
+  "652e3e4292197762": "Only when a thread needs you",
   "6a994710fa6038b8": "In-app notifications",
   "34e6a30e96e3a25c": "Project Grouping",
   "c1ad7ceaf68ebad5": "Project order",
@@ -18767,11 +19267,14 @@
   ],
   "f21837892a7c1322": "See your agents, import projects, and set up your phone.",
   "4caaafb5bd6e5556": "Legal",
+  "843f7d41d6832304": "How we handle your data, including the pseudonymous product usage data T4 collects.",
   "839480a750be0623": ["How we handle your data. ", ["telemetryOff"]],
+  "c4c528fa6f04f82d": "Notices for dependencies, assets, and optional tools used by T4.",
   "e39a57514be028e9": "Review",
   "7c0512387c3a42ea": "Stable",
   "3476687eaa175b32": "Nightly",
   "0dde92a0e2d0258a": "Latest",
+  "80a5a5cada75eaa6": "Approvals, questions and failures. Finished turns stay quiet.",
   "cbf6a6bbc17e75e1": "Show a toast when another thread finishes, fails, or needs input or approval while this app has focus.",
   "83ca942c7163904f": "Combine matching repositories across environments.",
   "609da998ca13521e": "Order of projects in the sidebar project picker and command palette.",
@@ -19130,6 +19633,7 @@
   "7c4ba57761477cff": "Couldn't allow app text capture",
   "f39eb68f8fe1edc6": "Could not check this shortcut.",
   "33de3826e1268c6a": "Press your shortcut. Esc cancels.",
+  "3523b7cd26436509": ["T4 already uses this for \"", ["command"], "\"."],
   "eb34ce091b425e55": "Checking shortcut…",
   "8babdbdd84de9c84": "Ready to save.",
   "3f6cbae9912730a2": "Try a shortcut such as Ctrl+Shift+2.",
@@ -19168,6 +19672,7 @@
   "2d192f49e02b8859": "Access",
   "17c269657b2c23a1": "Shortcut",
   "1815b62081d354ef": "Install the extension",
+  "747dd9eba1ce0060": "The T4 GNOME extension lets you capture other windows and bring them into your draft. Sign out once after installing.",
   "08a52827eb121ee5": "Extension installed",
   "82803d4b15897dd5": "Save your work, then sign out and back in. Your setup will be waiting here.",
   "7fa9827113b721e0": "Update the extension",
@@ -19175,11 +19680,13 @@
   "c0b46f14d6e28750": "Allow GNOME extensions",
   "18d968335ebca0e2": "Open GNOME Extensions and turn on extensions, then check again.",
   "9f3f07294dea7d56": "Enable the extension",
+  "d54ad5f48a5e7a8f": "Enable T4 SnapShots to start capturing windows.",
   "a89203266254bb69": "Capture is ready",
   "f9e09253d998c3a3": "Next, choose your shortcut.",
   "76a265aaea458a65": "Automatic capture isn't available",
   "a34017c7bb90d72b": "Use Take snapshot from the command palette to choose a window.",
   "9368ba432b822921": "Couldn't set up the extension",
+  "e5464ce95d9dcfe1": "Check T4 SnapShots in GNOME Extensions, then try again.",
   "b330a212b79494e3": "Let's try that again",
   "b2ade4e31e35e148": "Couldn't check snapshots. Try again to continue.",
   "40ad1b4baf743921": "Check capture access",
@@ -19188,6 +19695,7 @@
   "0cc7fef8947a1735": "Try reinstalling the capture helper, then check again.",
   "09b4a36d585552d2": "Update the capture helper",
   "b360e6afc4560223": "Allow snapshots",
+  "82bb50eb12b69a52": "T4's capture helper lets you capture other apps and return to your draft. It's included with T4.",
   "1c17416799e52ded": "Choose a window each time",
   "83c414f0c86928ae": "Your desktop doesn't support automatic capture. You'll choose the window to capture instead.",
   "f23678ed61f02362": "Your desktop may ask for permission when you first capture.",
@@ -19218,6 +19726,7 @@
   "065d4e8c98bf7fd1": "Reinstall helper",
   "96f626130ea0ccc5": "Capture needs attention. Go back to check access.",
   "435b1ca4e061c17d": "Couldn't finish this step. Try again or check Advanced for help.",
+  "e7db63fe11ca8206": "Included with T4. No download needed.",
   "e67452f247cc5272": "Disable extension",
   "199401965e68b97b": "Remove capture helper",
   "1da20f6040c60f86": [
@@ -20028,6 +20537,7 @@
   "2d5c2ae988aab0e2": "That theme file is invalid.",
   "e0dba26c06830eb7": "Choose files",
   "7a0519cb192a9918": "Reading…",
+  "1dbc05f6263b0512": "Drop T4 or VS Code .json files",
   "d9b33fc9ec6e71e5": "Add a theme",
   "bd980445dcea2bc1": "or import a file",
   "00980f2deaad3a4c": "Theme JSON",
@@ -20169,8 +20679,10 @@
   "7f29049c25857579": ["Signed out of ", ["server"]],
   "50c4ca8304c74866": ["Couldn't remove ", ["server"]],
   "e63d54d19bfab6c5": ["Removed ", ["server"]],
+  "8cb721f005593075": ["Remove ", ["server"], " from T4"],
   "3945df5ce3096fc9": ["Sign out of ", ["server"]],
   "ca1bdac0c5379462": ["Check ", ["server"], " again"],
+  "220b74ff0dbfc62b": ["Turn ", ["server"], " back on for agents in T4"],
   "68175de4e6df4d1d": ["Remove ", ["server"], "?"],
   "88159ef0732ea254": [
     [
@@ -20186,9 +20698,14 @@
   "30a9a76e5bc07697": ["Failed to start in ", ["provider"]],
   "ed16b7112186fcee": "Found in your agents",
   "ac0e43322ffe0fa7": "Show servers from",
+  "625bf36b5962a0a7": "Already in T4.",
+  "e4cb780665a602bc": "Uses SSE, which T4 doesn't support.",
   "62f675cebd956a18": "Turned off",
+  "d063dc6c218dd521": "Turned off in settings. T4 still holds its sign-in.",
   "0462bb0803bc46c8": "Local",
+  "da363de5b61008f4": "Runs on this machine. T4 still holds its sign-in.",
   "4fb23f60717d69d3": "Plain HTTP",
+  "7a857781f785acba": "Plain HTTP to another machine; T4 won't send it a sign-in. T4 still holds its sign-in.",
   "eb18941d08cbd941": "Unreachable",
   "56f2dbd498ad43c7": "Couldn't reach it to check for a sign-in.",
   "6e26e63dc5feafca": "Uses headers",
@@ -20198,6 +20715,7 @@
   "9eac33b5dfe37339": "Needs no sign-in. Every agent gets it.",
   "c81395b5770debd2": "Needs no sign-in. Every agent in this project gets it.",
   "df44fd2648fe2216": "Runs on this machine; agents start it themselves.",
+  "90c58efc6a8a795b": "Plain HTTP to another machine; T4 won't send it a sign-in.",
   "87f474254f5564fe": "Turned off in settings.",
   "d7bf7c4fdd617190": "Checking your MCP servers…",
   "0b5843cf39b250c2": "Couldn't check your MCP servers",
@@ -20213,6 +20731,9 @@
   "1513719fec2eab1c": "Signed in",
   "09699211838572a5": "Needs sign-in",
   "4cfc9c05b5b568d7": "Other servers",
+  "c7a99a7f9ab42860": "Agents in T4 will stop loading this server. The original config stays in place. You can turn it back on under Found in your agents.",
+  "7d01fb38b3c704f4": "T4 signs out unless another configuration uses this sign-in.",
+  "36941753a3188f55": "Agents stop getting it from T4.",
   "ce3e67b64d87bb9c": "Signing out…",
   "7d15dc75ec276b91": "Reading your agents' configs…",
   "14f96c8b70800339": "Couldn't read your agents' configs",
@@ -20221,7 +20742,9 @@
   "3a47c1420ef44a91": "All agents",
   "e9f4c03a60bb16e0": "From",
   "1c5d25b5c3efcf91": "SSE transport",
+  "9986bd15c9d5853a": "Added",
   "3b7f35692d960ae2": "Unsupported",
+  "9ae84ca8fb41b0da": "Add",
   "885c3f0f158e54e3": "System monospace",
   "fcb3d30a4941a9ff": "Reset interface font to default",
   "cd06083d34011f56": "Everything outside code blocks and the terminal.",
@@ -20258,6 +20781,7 @@
   "f33eefd0ed491c5f": ["This app downloaded ", ["downloaded"], ", not ", ["version"], " or newer."],
   "203b0c7de6b8a59b": ["Switch to ", ["label"], "?"],
   "b12bea69716ccd10": "This app's updates are off here, so reinstall it yourself to switch.",
+  "83d86985de619641": "If T4 does not reopen after it restarts, open it again.",
   "af1ffbe630449b72": ["Switch to ", ["label"]],
   "3f2a49a89d19f97d": [
     "Switch to ",
@@ -20439,6 +20963,21 @@
   "111dbc8f88feacff": "No languages match.",
   "003aa9115365f752": "Sort by",
   "736406a96ddadcd8": "Downloaded only",
+  "5764070477bc0203": [
+    "We do not recommend managing multiple ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " accounts in T4.",
+    " ",
+    {
+      "t": "a",
+      "i": 2,
+      "c": "More info"
+    }
+  ],
+  "f1c2a4c01f83d8a5": "System alerts when a thread finishes, fails, or needs input or approval. Applies to this device while T4 is open.",
   "0b5ab0399461fdbd": "Use existing",
   "790951b4fc82052f": "Test model",
   "a3eda37e8d337ebb": "Say a sentence. Cleanup is skipped, so you see exactly what the model heard.",
@@ -20511,6 +21050,7 @@
   "d0e96f3fe761fab8": "Custom API endpoint",
   "8666717172688da8": "Checking provider status",
   "e855a298a345f695": "Waiting for the server to report installation and authentication details.",
+  "83681934b4809e97": "This provider is installed but disabled for new sessions in T4.",
   "0e32cc7d63961210": "Not found",
   "f07b905ec4f8c3cb": "CLI not detected on PATH.",
   "08edaeb8f59af541": ["Not authenticated · ", ["method"]],
@@ -20563,6 +21103,7 @@
   "12036a935185b94f": "Connect an environment to save this setting.",
   "a13bf104e9658b64": "Connect the selected checkouts, or update their environments, to reset this override.",
   "ccbf9b85953438d9": "Connect the environments to reset these overrides.",
+  "de22d6b33d269a53": "This setting no longer exists in the T4 version this environment runs.",
   "bb07d11abf370eed": "Background policy details",
   "0a8e9faa011e7f80": ["Reset ", ["title"], " to default"],
   "c0b6755ebd063022": "Reset override to default",
@@ -20684,6 +21225,7 @@
   "6481013eafb34fdb": "pull request inactivity auto-settle merge close sidebar",
   "f1c5283ef348ebb4": "thread timeout activity sidebar",
   "06fc34ffaa476b64": "notification sound alert completion input approval desktop",
+  "0aa70bdc67e51816": "notification sound quiet completion finished approval input failure",
   "e53926e46882fb86": "notification toast popup completion input approval failure",
   "5ac8ffe5a0115823": "locale translation english deutsch german español spanish français french português portuguese brasil brazilian chinese 中文 japanese 日本語 korean 한국어 russian русский swedish svenska sprache idioma langue 语言 言語 언어 язык",
   "c07429ef849c64c3": "timestamp clock locale system browser os 12 hour 24 hour",
@@ -20800,6 +21342,8 @@
   "4bfcc5874edbfbc4": "Load balancing",
   "71d313d6073a3f20": "automatic machine environment resources cpu memory capacity preference weight shared projects",
   "27c0cd860622936f": "Pull request sharing",
+  "209c6e255c6b242e": "Session secrets",
+  "73416ed46685835f": "token password automatic",
   "f820aa6f07a35735": "Secret providers",
   "59dec694d3e79544": "1password vault credentials api key",
   "1530004d22f67c92": "Add secret provider",
@@ -20864,6 +21408,7 @@
   "5d79960ab601b701": "Choose shortcut",
   "2fbd421139ce3c29": "Go back",
   "c4828c33d09ed09c": "Go forward",
+  "60adb75cb12087d7": "T4 home",
   "aba2fe3ecdb4e1ed": [
     [
       "count",
@@ -20881,6 +21426,7 @@
   "559c03ba240f117f": "This computer's server is not connected yet",
   "4f9941ad8ed5c541": "Try again when it connects.",
   "9a31dcf7a4717ebd": ["Could not add \"", ["name"], "\""],
+  "1b53a5f900b0278a": "T4 could not read the folder's path.",
   "975137f883225ea8": "Only folders can be added as projects",
   "b1334089f58d4000": "Drop files on a thread to attach them.",
   "ba96aa0a018ba351": "Drop folders to add projects",
@@ -20900,8 +21446,18 @@
   "20de429f218cecde": [["name"], " is overloaded"],
   "cc68f10e6c5a1150": "Agents keep waiting while the system frees up memory, so they may stop responding. Stopping the largest agent helps the rest.",
   "86bfd4007360f1b2": "Agents fail once the disk is full. Remove worktrees you no longer need.",
+  "94366887ca853d6c": [
+    ["free"],
+    " left where T4 keeps its data and worktrees. Agents fail once it is full. Remove worktrees you no longer need."
+  ],
   "a2ef71d438eccb33": "Some tasks are waiting for a free CPU.",
   "17fa2f20e4ca5c3f": "Some tasks are waiting for disk reads or writes.",
+  "1abff94df97c930f": "macOS can include local agents and their tools in T4’s memory total.",
+  "dcf53c89cbf10176": [
+    "Local agents and their tools use about ",
+    ["usage"],
+    ". macOS can include this in T4’s memory total."
+  ],
   "3bcac46e6636e88c": [
     [
       "count",
@@ -20933,6 +21489,7 @@
   "fff4e0dabbb7668d": "New thread in group",
   "3054a3b9fe618eeb": ["In group ", ["name"]],
   "689aaab6a2ebc383": ["New thread (", ["shortcut"], ")"],
+  "2c0e4b488865a248": ["New temporary thread (", ["shortcut"], ")"],
   "ec7b0cdfbad3781b": "Recent searches",
   "864ca44018ff0359": "Clear search history",
   "fb3e47fd490abb12": "Clear thread search",
@@ -21072,6 +21629,7 @@
   "f2b9f0ec0a0cdd88": "Could not start update download",
   "090e7070ddac5217": "Checking for updates…",
   "8c7ca771b5379228": "Could not update everything",
+  "738bf05c9c66fedb": ["Update T4 to ", ["version"], " manually on this machine."],
   "59872434619c8cae": [["tooltip"], ": ", ["detail"]],
   "27800417c1db21cd": "Update release notes",
   "9dd53d8800e2c835": "Intel build on Apple Silicon",
@@ -21188,6 +21746,7 @@
   "3d9a2f6b9c114039": "Providers",
   "f4baf8deafbb227d": "Skipped",
   "f938bb483eb3d189": "restarts last",
+  "76d3141a808c2914": "update T4 on that machine",
   "4a537961b4c9ed6d": "not connected",
   "b65827a0bb2842d9": "needs a manual update",
   "034c3b83bc55849a": ["on the ", ["channel"], " channel"],
@@ -21454,6 +22013,13 @@
   "ef55990f7990c126": [["machine"], ": ", ["failure"]],
   "a7be9c004ebea0fa": ["Not back after ", ["minutes"], " minutes"],
   "2d7f09fb99b5c4a9": "Update did not apply",
+  "27f236c810d3e054": [
+    "T4 is still on ",
+    ["current"],
+    ". Install ",
+    ["version"],
+    " again from the update button."
+  ],
   "9e415f0ae5ad30e1": "Provider update interrupted",
   "aed147971ae54e39": "Failed to copy",
   "6f1987ad33d55517": [["label"], " saturation and brightness"],
@@ -21480,11 +22046,13 @@
   "e7bc1ae8c3cc7ad1": [["step"], ", step ", ["number"], ", ", ["summary"]],
   "714f828e9d55616b": [["step"], ", step ", ["number"]],
   "8d802467f2a7f93b": "Show agent usage?",
+  "beb7070fd4ab7742": "T4 reads these from each agent, system-wide. Pick which agents to allow.",
   "d0eb90f0a42166b7": "Don't allow",
   "c23c1f8ee3808edb": "Allow",
   "bdce0ad68690fdc1": "Reads its session history, and its sign-in to match limits to your account and ask Anthropic for your reset credits.",
   "693a46777fff9c2c": "Reads its usage database, and its Go key to ask OpenCode for your Go limits.",
   "642b2fc0473884a4": "Reads its conversation history, and its sign-in to ask Google for your limits.",
+  "8a27585375984c21": "Asks Grok Build for your account's usage, using the API key you gave T4.",
   "dd05e52097323d6a": "Reads its session history.",
   "7c9ec5cf59c9dbda": "Ahead of pace: spending faster than the window elapses",
   "5c8b7faca2aff2b3": "On pace with the window",
@@ -21555,6 +22123,7 @@
       "v": "v"
     }
   ],
+  "7cf3539c43eaa14a": "T4 cannot show limits for ChatGPT connections. View your usage in ChatGPT, or use a Codex CLI subscription login to see limits here.",
   "8bd6f07136317c8f": "No provider on the selected environments reports subscription limits.",
   "d57eef71f53204b9": "Cost",
   "794c799ae95f95cd": "Unpriced",
@@ -22193,6 +22762,7 @@
   "16f1a3f1b6ae2035": "This thread is no longer there.",
   "4963c6955bddfb92": "Loading the thread…",
   "11dd359b78813cb2": "Workflows breadcrumb",
+  "086dfffb88592ea3": "Environment",
   "1cc2901cea59419c": "How to show workflows",
   "5a91caa9e89d9378": "Definitions",
   "97c2f81dfd3f97c7": "Workflows are off",
@@ -22397,6 +22967,23 @@
   "8b883c038d6b98a6": "Could not reject machine",
   "d87189f4efe88d9a": "Try again in a moment.",
   "cd54512f1e4f9f95": "Machines waiting to join",
+  "d30cc8dc9fe31f99": [
+    "Reported: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    ", T4 ",
+    {
+      "i": 3,
+      "v": "v"
+    }
+  ],
   "e68641b96cc3941d": [
     "Seen from ",
     {
@@ -22430,8 +23017,12 @@
   "b71568956ab7ff02": ["Pin ", ["label"]],
   "4b3c32488aeb6888": ["This device's session on ", ["host"], " expired"],
   "4f999b756625e3c9": ["This device's access to ", ["host"], " was revoked"],
+  "a274c49976327e1d": ["T4 on ", ["host"], " did not receive this device's sign-in"],
   "96b19540d3b0d48b": "T3 Connect rejected this device's sign-in proof",
+  "36e89eaec0c006d3": ["T4 on ", ["host"], " rejected this device's sign-in proof"],
   "99764ff16fb386f2": ["This device does not have permission to access ", ["host"]],
+  "54f31543c2029e2b": ["T4 on ", ["host"], " did not accept this device"],
+  "d66de4e86af752af": ["T4 on ", ["host"], " did not answer"],
   "f121312ffb55e385": [
     "This device's session on ",
     ["host"],
@@ -22483,11 +23074,17 @@
     ["host"],
     " that grants the needed permissions."
   ],
+  "b3e7a5500411d9d2": [
+    "T4 on ",
+    ["host"],
+    " did not accept this device's sign-in. Retry, or sign out of T3 Connect and sign in again."
+  ],
   "57b997ea239b01eb": "The environment did not receive credentials for this request.",
   "4e35f20768655e8d": "The environment session has expired.",
   "3db2fe8775c0c11c": "The environment session was revoked.",
   "dfed99393c514126": "This environment session has expired. Refresh the page or pair this device again.",
   "e86e515f1ecc08b7": "This environment session was revoked. Pair this device again to restore access.",
+  "77aef6720f461280": "This environment session is no longer valid (invalid_credential). Refresh the page or quit and reopen T4.",
   "34bb5bc6948a02bf": [
     "Could not load ",
     [
@@ -22641,6 +23238,7 @@
   "a7ed9f047a895afc": "Skip code blocks when reading",
   "c4bc14284dfb850e": "Preview",
   "327315889483ee44": "Play a short sample using the selected speech provider.",
+  "7feee39c2bda840e": "This is T4. Your agent’s response is ready to read aloud.",
   "95be9183d2878d55": "Stop preview",
   "92d17671e6a4dff8": "Play preview",
   "3b7e02db063aee0c": [
@@ -22679,6 +23277,7 @@
   "1ed563e1ec14a8ef": "Pair this address so it keeps working without T3 Connect. The host lists this device under Sharing & access.",
   "621b9cb6cfa5b290": "Pair directly",
   "4d46008614db6682": "Connect to this environment through T3 Connect before pairing directly.",
+  "764ada668d74eb97": "Update T4 on this environment to pair directly.",
   "392aee0f679754d8": "You signed out of T3 Connect while pairing.",
   "7277ba8fdbec9bf4": "paired directly",
   "cae9a2562d292fb2": "Removed when you sign out of T3 Connect or switch accounts.",
@@ -22708,8 +23307,11 @@
   "dff03ea9a1e7f90c": "Close right panel",
   "06dea1c0b1c820eb": "Open subagents in panel",
   "ab3eb29c2afd79f9": "Needs input",
+  "1435ad11b1e8a56b": "Swarm",
   "bb587c71ad619254": "Could not load subagents",
   "56a3cb02e961194c": "No subagents yet",
+  "77778bad196b035f": "Members",
+  "17066f21a694a95e": "The coordinator has not started any members yet.",
   "1108860eb12b1a2c": "Open subagents, pull requests, and changes panels proactively",
   "5343a6d5a58c9fee": "Open active subagents and linked pull requests first. Otherwise, open Changes for edits to at least 3 files or 50 lines.",
   "03f05e395eb0ecad": "proactive automatically open subagents agents diff pull request pr right panel agent completion",
@@ -22799,6 +23401,8 @@
   "36f90da0385c22bf": ["Connecting to ", ["target"], "…"],
   "a225a064cdcfc41a": [["target"], " has not approved this device yet."],
   "9a0dec0467a9d35e": ["Could not connect to ", ["target"], "."],
+  "7cbae872f1b5344a": [["target"], " is not online in T4."],
+  "322ce74aa279e21b": "Start T4 there, then reconnect to link without a pairing code.",
   "fa895ba7c209a3e5": [
     "Your session on ",
     {
@@ -22863,6 +23467,7 @@
   "c38ec1ad5100c82e": "Manual update required",
   "bfd4ecb7c3b3287e": "Open downloads",
   "280f5129804c69ed": [["label"], " (optional)"],
+  "e644d268e9bfc43f": "Provided privately",
   "025dcc42eb22e58a": "Open threads at your last message",
   "3b2d9ef9d4799c03": "Opening threads",
   "a4b4399b75cd2179": "Show your last message at the top with the reply below it, instead of jumping to the end.",
@@ -23014,6 +23619,7 @@
     ]
   ],
   "c9dfe145a351c5d0": "Home Screen widget",
+  "6460abd99db90e39": "Home Screen widgets aren't supported on this platform. The next version of the T4 phone app can add this widget.",
   "a0a40e4f3b7652dd": [["label"], " entries"],
   "6bfbb7478e35f0f6": "dictionary",
   "08af79b31299d04c": [
@@ -23089,603 +23695,127 @@
   "d474542c17ada902": "Add override",
   "8077d6efcae6cf94": "Loading issues",
   "cd87cdd348f8dc82": "Could not load issues",
-  "3baceb3b0d400472": "Temporary",
-  "af244930daf5f4e2": "New temporary thread",
-  "3947a489773225c1": "Start a temporary thread",
-  "4627b05168412d67": "or start a temporary thread",
-  "616163187c200eb0": "Continue as temporary thread",
-  "9118c52ed0060b17": "Temporary",
-  "30159c0899b3c1f0": "Clone it to work on it here, or start a temporary thread.",
-  "2aea799cd4cb0d1f": "Use in a temporary thread",
-  "b5ee62322e76ead5": "Chat: New Temporary Thread",
-  "2c0e4b488865a248": ["New temporary thread (", ["shortcut"], ")"],
-  "7aa1a3758f0cd0bf": [
-    "Prepare context while the agent works with ",
-    ["providers"],
-    ". For ",
-    ["openCode"],
-    ", changes apply the next time T4 starts the server. In Codex tests, pauses fell from 7–8 seconds to about 20 ms. Codex requires remote compaction v2 and applies changes on the next turn."
-  ],
-  "1abff94df97c930f": "macOS can include local agents and their tools in T4’s memory total.",
-  "dcf53c89cbf10176": [
-    "Local agents and their tools use about ",
-    ["usage"],
-    ". macOS can include this in T4’s memory total."
-  ],
-  "a06a4bf11a1d6fe5": "T4 tools",
-  "4ffaf0dfcfbdd5cb": ["Turn off ", ["server"], " for agents in T4"],
-  "719567ce2e713f46": [
-    "Turn capture off in T4 to stop it. Remove the shortcut from ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " to free up the keys."
-  ],
-  "26875fb0dac39d5e": "Welcome to T4",
-  "8cb721f005593075": ["Remove ", ["server"], " from T4"],
-  "220b74ff0dbfc62b": ["Turn ", ["server"], " back on for agents in T4"],
-  "c7a99a7f9ab42860": "Agents in T4 will stop loading this server. The original config stays in place. You can turn it back on under Found in your agents.",
-  "7d01fb38b3c704f4": "T4 signs out unless another configuration uses this sign-in.",
-  "de22d6b33d269a53": "This setting no longer exists in the T4 version this environment runs.",
-  "738bf05c9c66fedb": ["Update T4 to ", ["version"], " manually on this machine."],
-  "7cf3539c43eaa14a": "T4 cannot show limits for ChatGPT connections. View your usage in ChatGPT, or use a Codex CLI subscription login to see limits here.",
-  "d30cc8dc9fe31f99": [
-    "Reported: ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    ", T4 ",
-    {
-      "i": 3,
-      "v": "v"
-    }
-  ],
-  "7cbae872f1b5344a": [["target"], " is not online in T4."],
-  "322ce74aa279e21b": "Start T4 there, then reconnect to link without a pairing code.",
-  "6460abd99db90e39": "Home Screen widgets aren't supported on this platform. The next version of the T4 phone app can add this widget.",
-  "0ccb420862147950": [["organization"], " manages T4 updates."],
-  "4c6a26b43dd52338": [
-    ["organization"],
-    " manages T4 updates. Only stable releases can be installed."
-  ],
-  "7f50433a79710a8e": "Give T4 Full Disk Access in System Settings → Privacy & Security, then retry.",
-  "a524077cc6838fef": "Remember for this session",
-  "ee307affaf722152": "Automatically answer matching requests until you remove this secret in Settings → Secrets.",
-  "ae3cf81cc7f002d1": "Hold to save for this session",
-  "4966292728b01fd3": "Save and use",
-  "d470b5f1363d3e0e": "Use once",
-  "e644d268e9bfc43f": "Provided privately",
-  "8f66dbe9321ff0c6": "Used once. Could not save this secret for future requests.",
-  "5ee92c31a573285c": [
-    "This client requires a newer server. Update T4 on ",
-    ["host"],
-    " to connect."
-  ],
-  "674c5521aafe5ec2": [["host"], " runs an older T4"],
-  "a274c49976327e1d": ["T4 on ", ["host"], " did not receive this device's sign-in"],
-  "36e89eaec0c006d3": ["T4 on ", ["host"], " rejected this device's sign-in proof"],
-  "7c01df08555bccd3": ["Tunnel works, but T4 on ", ["host"], " did not answer"],
-  "3e84493c36aa82d7": ["T4 on ", ["host"], " sent an unexpected answer"],
-  "54f31543c2029e2b": ["T4 on ", ["host"], " did not accept this device"],
-  "d66de4e86af752af": ["T4 on ", ["host"], " did not answer"],
-  "e6c6f05c9b3d2219": "Connect this device to the internet. T4 reconnects on its own.",
-  "34572e1494122b7d": "Wait a moment. T4 retries on its own.",
-  "441e8b640e476756": "If it keeps waiting, reload or restart T4 on this device.",
-  "026f2b61538a411b": ["Update T4 on ", ["host"], "."],
-  "8ef661515ad0f6dd": "Wait a minute. T4 retries on its own.",
-  "602e07d9e9e376c6": "Wait a few minutes. T4 retries on its own.",
-  "01befaf237e869d3": ["Make sure ", ["host"], " is awake and T4 is running on it."],
-  "c514fe6168d15b10": ["Open or restart T4 on ", ["host"], "."],
-  "70c9273a90a86e5c": "Restart T4 on this device.",
-  "b3e7a5500411d9d2": [
-    "T4 on ",
-    ["host"],
-    " did not accept this device's sign-in. Retry, or sign out of T3 Connect and sign in again."
-  ],
-  "37a1a2a3cafb16f3": ["Make sure T4 is running on ", ["host"], "."],
-  "0739f1fd2249c75b": ["T4 on ", ["host"]],
-  "eb686058b317efea": [
-    "This address now runs a different T4 install (",
-    ["actual"],
-    ", not ",
-    ["expected"],
-    "). Remove this connection and add it again."
-  ],
-  "bc7972da6055f056": ["T4 on ", ["host"], " was too busy to answer."],
-  "764ada668d74eb97": "Update T4 on this environment to pair directly.",
-  "60c10b38b8f743aa": ["Update T4 on ", ["host"], " manually; it cannot update itself."],
-  "29a0452367396a9c": [["host"], " did not come back on a compatible T4 version."],
-  "cfdf0f1b0d70c7f8": "Offline for a while, so its T3 Connect tunnel was removed. Start T4 on that computer and update it to the latest version to reconnect.",
-  "32d40c365a46de3b": "Those threads and any archived threads are deleted from T4. Provider sessions are kept.",
-  "af888aad9d8ff2e0": "Any archived threads are deleted from T4. Provider sessions are kept.",
-  "77aef6720f461280": "This environment session is no longer valid (invalid_credential). Refresh the page or quit and reopen T4.",
-  "9cd048e3acda176a": "Full access skips approvals, but the agent still stops for a few safety checks of its own that no setting can skip, such as a delete whose path it can't verify. T4 can't turn these off, so check the request and approve it if it's what you expect.",
-  "e8df9e4ca5d76315": [
-    "This prompt is longer than ",
-    ["maxLength"],
-    " characters, so T4 did not open it."
-  ],
-  "ccab2e4130edd03b": "This prompt had only hidden characters, so it may be malicious. T4 did not open it.",
-  "a3e0f78f3ab5cd85": "This link names a pull request T4 cannot read.",
-  "6a6b022a1887f530": "This link names a repository T4 cannot read.",
-  "fba8985ffa917b82": "Version mismatch. Try syncing the client and server to the same T4 version.",
-  "7f23bb2998df0339": [
-    "T4 cannot install the relay client automatically on ",
-    ["platform"],
-    "-",
-    ["arch"],
-    "."
-  ],
-  "130301e1e83129c8": "Timed out waiting for the current turn to stop before rewinding.",
-  "059ad880d7e14a74": ["Current reply: ", ["current"], ". Next message: ", ["next"], "."],
-  "17ecaf32b2503fe9": "This provider cannot apply this change during a reply. Stop the reply, then resume to use the new permissions.",
-  "74bb5bf37a32791d": "Update this environment's T4 server to use side chats.",
-  "e93be8a80630aa0b": "Sign in before sending",
-  "4b51cbe44dee8055": "This provider is signed out. Your message is still in the composer.",
-  "bbc0fc6de95be920": "An agent investigates a T4 problem and helps file an issue",
-  "ed1b468c91d31a58": "Use T4 in another app (MCP)",
-  "594989b348afa3bb": "T4 environment",
-  "a08379684edea5a7": "It really helps T4 grow.",
-  "c20376acbcee073e": "Enjoying T4?",
-  "8de65fde586580db": "Your agents run on your computer. Start T4 there first.",
-  "6aae8ca25ebd3c77": "Updates",
-  "f17da5e70e48bd74": "Browser previews are only available in the T4 desktop app.",
-  "879e4616c9c496c7": "Swarm",
-  "19963ddae5691979": [
-    "Update the T4 desktop apps on ",
-    ["servers"],
-    "? They will close and relaunch on those machines."
-  ],
-  "7d0a0f1ea50af839": [
-    "Update the T4 desktop app that runs the ",
-    ["serverLabel"],
-    "? It will close and relaunch on that machine."
-  ],
-  "efe487f1bb94d8f2": "Project",
-  "daec6f1c83fc7cba": "Thread",
-  "3ab7ce14f563a1a1": "Context",
-  "b4765418d63cf041": "This Mac has Apple Silicon, but T4 is still running the Intel build under Rosetta. Download the available update to switch to the native Apple Silicon build.",
-  "523ed0137486870b": "This Mac has Apple Silicon, but T4 is still running the Intel build under Rosetta. Restart to install the downloaded Apple Silicon build.",
-  "eea0e1d9c56eb324": "This Mac has Apple Silicon, but T4 is still running the Intel build under Rosetta. The next app update will replace it with the native Apple Silicon build.",
-  "9336204dc4f00aed": [
-    "Install update ",
-    ["version"],
-    " and restart T4?\n\nAny running tasks will be interrupted. Make sure you're ready before continuing."
-  ],
-  "caf3cb4ae142cae7": "Install update and restart T4?\n\nAny running tasks will be interrupted. Make sure you're ready before continuing.",
-  "5be03048e6dcb162": [
-    ["label"],
-    " runs T4 ",
-    ["serverVersion"],
-    ", but this desktop is ",
-    ["appVersion"],
-    ", and that server could not accept its pairing. Restart the T3 server on ",
-    ["label"],
-    " so it runs ",
-    ["appVersion"],
-    ", then retry."
-  ],
-  "b7a2ba6427cca374": "T4 could not add the project.",
-  "ee709fb3dc06912d": "T4 could not open a new thread.",
-  "3abd0b565eaef928": "Open T4 in the desktop app to use the in-app preview.",
-  "a48b38e3872764d6": [
-    "Get one from Use T4 in another app (MCP), Settings → Sharing & access, or",
-    " ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "t3 auth pairing create"
-    },
-    " on this machine."
-  ],
-  "d1a396dc0ba2e64d": "Rewind chat to before this message. Your prompt and attachments return to the composer. Files can’t be reverted here: this thread runs in the project folder, not in its own worktree.",
-  "3463eed6d9cdadb5": "Rewind chat to before this message. Your prompt and attachments return to the composer. Files can’t be reverted here: no file snapshot is available for this point.",
-  "55fb1ca47f770d90": [
-    "Don't ask again for all ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " servers"
-  ],
-  "8cafd7a6eb935f59": [["server"], " needs a sign-in in T4"],
-  "e3b929b717330100": "Open in IDE",
-  "a821463036c351f3": "Sent by T4",
-  "925de832b0611882": "Update this environment's T4 server to browse pull requests.",
-  "17a67e8e10a263f0": "Update this environment's T4 server to browse issues.",
-  "c19a19fc76c424d8": "Saved to session secrets",
-  "e59d780d15ff6367": "Secret options",
-  "0bf6ea92d3a6119b": "Could not post to the board",
-  "27280b5271452fd3": "Swarm board",
-  "fdfeb9fae3c235d2": "Post to the board",
-  "eb689e39d1ad5083": "Post to the board. @name wakes a member",
-  "40929e8c086d5e8d": "Post",
-  "f1f55521bea76543": "Board",
-  "67070a8be3774058": "Nothing posted yet. Members post here what the others need to know.",
-  "e2f5a3551c85ac34": "You",
-  "1435ad11b1e8a56b": "Swarm",
-  "77778bad196b035f": "Members",
-  "17066f21a694a95e": "The coordinator has not started any members yet.",
-  "3f9343a75e46306d": "Jump to last prompt",
-  "bdfb316219f1fdff": "Edit message",
-  "a4402a13951ce577": "Edit and resend",
-  "1d4f7e9585f2ecbe": "The agent reads T4's logs and source here, and asks before it applies a fix or posts anything.",
-  "bed5714d432ebf2f": "Split a task across a team of agents this thread coordinates",
-  "6754727a0d409494": "Add a task after /swarm",
-  "80df4ad74ebd6ce7": "Describe the work for the team, for example: /swarm audit the docs.",
-  "55d137a1c8f3c496": "No swarm in this thread yet",
-  "3bdf308cad06ac5b": "Start one with /swarm and a task.",
-  "c415a20c6d5b3758": "server",
-  "c1ed3b72c1a21413": "Wait for the current message to finish sending before rewinding.",
-  "66fdffa5af81f27e": "Send or clear the message box first, then edit this message again.",
-  "2549a1527ceed4e4": "Install T4 on your phone and sign in to T3 Connect to get push notifications and Live Activities.",
-  "5c266271d536c50f": "T4 is preparing this environment for secure access through T3 Connect.",
-  "624fb5cea8f7f9f2": "T4 needs the relay client to make this environment available through T3 Connect.",
-  "54fc5f496e6a8fe4": "Keep T4 open while the relay client is installed.",
-  "d4a1b197461c659e": [
-    "T4 will download and install version",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " locally."
-  ],
-  "e65cd7c444dcfa69": [
-    "Enter the password or verification code required by",
-    " ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    },
-    ". T4 passes your response to the local SSH process and keeps it in memory to reuse for this host. T4 does not write it to disk."
-  ],
-  "4b382c3c5fca62e3": ["Update T4 on ", ["environment"]],
-  "cc7ebc228b75a594": [
-    "Restart T4 on ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "."
-  ],
-  "9877d563d24f4438": "T4 could not confirm this workspace.",
-  "d1e83d147fff5d7a": "T4 app for iPhone and Android",
-  "d315ab69dc56fc46": [
-    "T4 collects pseudonymous product usage data to improve the app. To opt out, see the",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "privacy policy"
-    },
-    "."
-  ],
-  "6efb07a6f9d53a7a": [
-    "T4 can read your ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " session history to find the folders you worked in, and their git remotes."
-  ],
-  "f8c1751a7f3fb5e7": "Use T4 on your phone",
-  "634b70a9eb177878": "Preview is only available in the T4 desktop app.",
-  "f42e652157ce0bba": "This tab is open in the T4 desktop app.",
-  "e44f335c7b83243a": "It opens in T4 if you're connected to the machine it runs on.",
-  "1c81c0f41b6ddeec": [
+  "8d152cc8a5489b5d": "Value",
+  "9f42ea1a264a99bd": [
+    "Opened ",
     [
-      "count",
-      "plural",
+      "unit",
+      "select",
       {
-        "one": ["T4 removed ", ["count"], " hidden character. Read the prompt before you send it."],
-        "other": [
-          "T4 removed ",
-          ["count"],
-          " hidden characters. Read the prompt before you send it."
-        ]
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
       }
     ]
   ],
-  "7a34c34f348a9a37": "Get T4",
-  "9d8c91e3c3685170": "This machine cannot clone from a link. Update T4 on it, or clone the repository from the command palette.",
-  "884959870a987b1d": "Update your T4 servers to browse pull requests.",
-  "02803fa8c97ff8fb": "Choose how this environment is identified.",
-  "a10c37f1ea7c9785": "Access is still required. Quit and reopen T4 if you just allowed it, then retry the import.",
-  "91308fcfa5b18716": "If access doesn't update after you allow it, quit and reopen T4, then retry the import.",
-  "6718e385b3dafc11": [
-    "Let T4 read ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "’s cookies"
-  ],
-  "faca675204a34cea": [
-    "To import cookies from ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    ", T4 needs Full Disk Access. Turn it on in System Settings, then come back to finish the import. You can revoke it again once the import is done."
-  ],
-  "5b0bca750eceabe7": "Restart T4 to finish connecting your shortcut.",
-  "ec10af135a4e8ba3": "Allow T4 to read your desktop settings. You'll review any changes here before saving.",
-  "ec4e40f5e616f78e": "T4 also reads any files included by this file.",
-  "37014893e03bc0d6": "Eligible usage in T4 uses your ChatGPT plan. Manage your shared usage and any credit settings in ChatGPT.",
-  "612d3afe5045f456": [
-    "Another t3 at ",
-    ["path"],
-    " runs first in a new terminal. Remove it to use T4's."
-  ],
-  "afe8b9e31a985c80": ["Run T4's CLI as `t3` from any terminal in WSL (", ["distro"], ")."],
-  "7648ba95c6782763": "Run T4's CLI as `t3` from any terminal.",
-  "f1ee01900e0d4773": ["Managed by T4 · v", ["version"], "."],
-  "c5fc7f0d8ab0cb51": "Managed by T4.",
-  "eee9b8765013008c": "T4 downloads and manages Codex for you.",
-  "11ccb2ba424ed0bc": "Selected by T4.",
-  "0ab14df3785c2f0c": "If sign-in doesn't return to T4, paste the URL from the final localhost page.",
-  "93e9df38cc2cc463": [
+  "dd64ea6549b72a54": [
+    "Closed ",
     [
-      "count",
-      "plural",
+      "unit",
+      "select",
       {
-        "one": ["Remove ", ["count"], " machine from this device?"],
-        "other": ["Remove ", ["count"], " machines from this device?"]
-      }
-    ],
-    "\nThis forgets their pairings, credentials, and cached threads here. Switch them off instead to keep them saved."
-  ],
-  "bd877eb174a79cef": "Run only the WSL backend. T4 restarts when this changes.",
-  "d53107215a4d32d0": "Let your other devices connect to T4 over the network. Pair devices to give them access. T4 will restart.",
-  "2483181447b6628d": "Devices connected over your local network will disconnect. Existing tunnels, such as T3 Connect or Tailscale HTTPS, keep working. T4 will restart.",
-  "054ddcebf2bbef4b": "T4 will restart on the Windows backend. Threads and projects opened against WSL stay safe inside the distro and become available again when you re-enable WSL.",
-  "2218678dd29f9de6": "The WSL backend will stop. Threads and projects opened against WSL stay safe inside the distro, but they'll be unavailable in T4 until you re-enable WSL.",
-  "b58a8300ef022473": "T4 will restart the WSL backend on the new distro. Sessions still running on the current distro will be interrupted.",
-  "ea65f34ebd8838e1": "T4 will restart and start only the WSL backend. Your Windows-side projects won't be accessible until you turn this off again.",
-  "61f19697d364cb02": "T4 will restart and bring the Windows backend back up alongside WSL.",
-  "e68981ead30aebb3": "T4 will restart the local backend without Tailscale Serve.",
-  "2699318abad4f9cd": "T4 will restart the local backend with Tailscale Serve enabled and ask Tailscale to proxy HTTPS traffic to this backend.",
-  "6b4251d945f5d5b4": ["T4 there restarts and is back in about ", ["minutes"], " min."],
-  "4c42fa4c0e8ca135": ["Restarts T4 there. It will be offline for about ", ["minutes"], " min."],
-  "7912f25ab3600f0f": [
-    "T4 on ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " stops, rebuilds its database, and starts again. It will be offline for about ",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    " min. Running agents stop when it restarts."
-  ],
-  "b0ff5aaab8dc4cb5": ["SSH ", ["worker"], " via ", ["host"]],
-  "5627891a1f741b61": "Another T4 app",
-  "16721950f48c3977": "T4 app",
-  "5025135ce09ac112": "Paired",
-  "cdcc2341938279bd": [
-    "What agents on ",
-    ["source"],
-    " may do on ",
-    ["target"],
-    ": ",
-    ["access"],
-    ". Change…"
-  ],
-  "85a7f5d69baec524": "Connect this app to a machine: press to add one, or drag onto a machine to add a route to it",
-  "ab00efa3c306f402": ["Add a route to ", ["target"]],
-  "01978cf888d09539": "Drop on a machine to add a route to it",
-  "4a07bb05e72f06e8": "Computer",
-  "c9bdfc53e777b2e4": "Phone",
-  "2588f2555d0b099c": "Tablet",
-  "2fa9a1f998602eed": "Agent",
-  "4c8657dee66f06ec": "Device",
-  "bc76dce9affdbdcc": ["Signed in to ", ["count"], ", ", ["online"], " connected now"],
-  "f24dca894ba8b0a9": "Another device signed in to these environments. Devices that describe themselves alike show as one, and one that has left stays for a day.",
-  "c62678df59fc5dff": "Paired",
-  "76fe7a5e92db293a": [["hours"], " h ago"],
-  "1ef1442917d6e9f8": [["minutes"], " min ago"],
-  "9863a397b40f027e": ["GPU usage of ", ["machine"]],
-  "0bf9426615141488": ["Usage of GPU ", ["index"], " of ", ["machine"]],
-  "55468f88c5874b74": "GPU usage",
-  "5a5ac20f97b68bfa": [["cards"], " GPUs · ", ["busy"], "% utilization · ", ["memory"], "% memory"],
-  "87723eba48e04637": "Time shown",
-  "b6ea58668f6f63ae": [["hours"], " h"],
-  "3d799f1cb8173d21": [["minutes"], " min"],
-  "71bf0dc15f35eb89": [["cards"], " GPUs on ", ["machines"], " machines"],
-  "39c54d27e48fea8a": "GPU usage of all machines",
-  "462095c763185056": "now",
-  "6d8f1331ee3bb437": "Utilization",
-  "a8fce5a5f98bd287": "Memory usage",
-  "7bd284c84fae0c20": "Asking the connected machines for their GPUs…",
-  "a8ef8a8c817bd668": "No connected machine has a GPU. A GPU worker attached to a connected devbox shows up here on its own.",
-  "19f49d6dd1bd57a7": "All machines",
-  "a403a1538371b582": ["Could not connect GPU worker ", ["id"]],
-  "22607ba9cb68bacb": "GPU worker connected",
-  "c07ab7a1888d2e54": ["Worker ", ["id"], " is ready through ", ["host"], "."],
-  "dd4f5e66424eb353": ["GPU worker ", ["id"]],
-  "06b72d74f85d5114": ["Attached to ", ["host"]],
-  "0f740e2740933807": "Connect",
-  "4abee41b3b71addc": "This connection may not change T3 Connect here.",
-  "e33ed4cf06d2f73e": "Sign in to turn T3 Connect on or off from here.",
-  "72ff6cd6c384b020": [
-    "Your account allows ",
-    ["count"],
-    " tunnels and all are in use. Turn one off on another machine first."
-  ],
-  "bac478fd281eeb97": "This connection may not turn T3 Connect on. Remove this environment and add it again, or run `t3 connect link` on the machine.",
-  "c3af789e35782b00": "On, but other devices cannot reach this machine yet.",
-  "e9924cf58b9565cf": "On: your other devices can reach this machine and get its notifications.",
-  "6f47681771e39568": "Off: this machine uses none of your account's tunnels.",
-  "375e336e59a42ccb": ["Change the icon of ", ["label"]],
-  "db89c106e1d83dcb": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Remove ", 0, " selected"],
-        "other": ["Remove ", 0, " selected"]
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
       }
     ]
   ],
-  "aa3c35a6ff65e3c7": ["Change access of ", ["source"], " → ", ["target"], " (", ["access"], ")…"],
-  "fb3baf4a5845cfca": ["Forget the link ", ["source"], " → ", ["target"], "…"],
-  "95bb34848ed87290": "Remove",
-  "18df4a1fbee65990": ["Remove the ", ["route"], " route to ", ["label"], "…"],
-  "a1b181db64722ba6": [
-    "Remove the ",
-    ["route"],
-    " route to ",
-    ["label"],
-    "? This app keeps its other routes there."
+  "0ae5631a48a3f69f": [
+    "Updated ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
   ],
-  "ea39798c8f0fac6f": "Remove machine",
-  "4ad10ab5348f14b2": "Clicking a pull request link opens it in T4. Turn off to open pull request links like any other link, on your git host.",
-  "87a983b63ef7a951": "Reset open pull requests in T4 to default",
-  "c92ec747ce441c19": "Open pull requests in T4",
-  "034818caa5534afe": "T4 does not recognize this condition yet. It can still be saved, but it may not match unless the runtime provides it.",
-  "a8c34d7583773de9": "When you ask, agents show you a short report about T4 and send it to the T3 team if you approve.",
-  "6245d44ce38b06c1": "Agents also report T4 problems they hit on their own, such as a T3 tool that failed.",
-  "7c6ff2fe53d9f2c2": "Agents reach HTTP MCP servers through T4, which signs them in and keeps the sign-in out of the agent's config. Servers signed in elsewhere sign in again here. Open threads switch over when their agent restarts.",
-  "9191453934ca4ff1": [
-    "Let the Device panel lease simulators and emulators from your own",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "Simlock"
-    },
-    " ",
-    "pool, added in",
-    " ",
-    {
-      "t": "Link",
-      "i": 2,
-      "c": "Devices"
-    },
-    ". An alpha that may change or break. T4 never installs Simlock."
+  "9da2c420fd6b4f71": [
+    "Requested ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
   ],
-  "c14fc8e8b3afffe5": "Link another machine running T4, such as a VPS, so agents here can launch and drive threads there.",
-  "797b509866e5a0de": [
-    "Revoke \"T4 · …\" in ",
-    ["label"],
-    "'s Sharing & access to end the session there too."
+  "6788f89a9d8b676d": [
+    "asked ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
   ],
-  "8f2333476db22a61": "Run agents on this computer. Turn off to use T4 only with remote environments.",
-  "bb7ae8db99e3253b": "T4 will restart without running a server on this computer. Any agents and terminals running here will stop, and other devices will no longer be able to connect to this computer. Your projects, history, and remote environments are unaffected.",
-  "671961244dbc282f": "T4 will restart and start running a server on this computer again.",
-  "8a3ffdb98dd97ecd": ["Add ", ["server"], " to T4"],
-  "0a641c41f6aca976": "How T4 reaches it",
-  "022bdf1ee58eb44f": ["T4 doesn't keep these settings: ", ["settings"], "."],
-  "001d78f4811d6701": "Every agent gets it from T4. The agent's own config stays as it is.",
-  "78e1115181eb6a50": "Use a client you registered with the server, for servers such as Google's that don't let T4 register one.",
-  "c84113fa3d7b7e7e": "T4 registers a client itself when the server signs in with OAuth and allows it.",
-  "0264176f81c5dc9b": "T4 already has a server with this name.",
-  "5764070477bc0203": [
-    "We do not recommend managing multiple ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " accounts in T4.",
-    " ",
-    {
-      "t": "a",
-      "i": 2,
-      "c": "More info"
-    }
+  "82db057fe2984d62": [
+    "answered ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
   ],
-  "f1c2a4c01f83d8a5": "System alerts when a thread finishes, fails, or needs input or approval. Applies to this device while T4 is open.",
-  "16d8631ce7cccacf": "Leave blank to let T4 spawn the server when needed.",
-  "511e46a6b6c029e5": "This environment does not support this setting. Update T4 on it.",
-  "7feee39c2bda840e": "This is T4. Your agent’s response is ready to read aloud.",
-  "6cac5e273024edc6": "Update T4 on this environment to rename it.",
-  "4bb0c1b03734737d": "Run `t3 connect link` on the host, then restart T4 there.",
-  "490f07fadf9d753f": "This environment runs an older T4. Update it to schedule a one-time task, or pick another schedule.",
-  "5e10681cfefa4ffe": [
-    "Update T4 on ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " to manage its secret providers."
+  "87b26e723e2264c4": [
+    "by you, ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
   ],
-  "488c33c22f5b5663": "Shell file",
-  "50b1db256722f5a4": "One-time reference",
-  "7910e88672580477": "No session secrets",
-  "a92e66c4441e2b2c": "Choose a session to answer matching requests automatically.",
-  "3dcf57e3fcd00594": ["Remove ", ["label"], "?"],
-  "4bd755cd37920c03": "Replace secret",
-  "779cf63ca9a3a46e": "Add secret",
-  "faccaf19cc337b0a": "Select a session",
-  "abc4a76e6b092b6e": "No matching sessions. Start a conversation first.",
-  "613ae4d89c5c78fe": "GitHub token",
-  "92dfdc2592b9abc5": "The agent can read the token from a private file for about 24 hours.",
-  "0e1c1f0c25fc7f33": "Tools receive a one-time reference. The agent does not see the token.",
-  "795f6b613f378165": "Remove",
-  "2a3fb5d7391611a6": "Add secret",
-  "b7088cd1c566d9c9": "Replace",
-  "63aa71ee7cfd924d": "Future requests will ask again. Files already delivered may remain available for up to 24 hours.",
-  "d95a2a865b9595af": "Only the selected session can request this name without confirmation. Other sessions ask separately.",
-  "8951fc74cc2eb122": "Session",
-  "e1e39be1fb826a59": "Exact request name",
-  "181b0dbec742e84d": "Delivery",
-  "9f5e94b6eee0cf1e": "One-time reference",
-  "f1533c70088a1580": "Shell file",
-  "0db48bba99589b8e": "This request already has a secret.",
-  "3e3a709f93ecc478": "When to compact an idle thread: after you return, once it fills over half its context window; just before its prompt cache expires (Claude only, over 200,000 tokens); or never. Each Claude provider can override this.",
-  "843f7d41d6832304": "How we handle your data, including the pseudonymous product usage data T4 collects.",
-  "c4c528fa6f04f82d": "Notices for dependencies, assets, and optional tools used by T4.",
-  "3523b7cd26436509": ["T4 already uses this for \"", ["command"], "\"."],
-  "747dd9eba1ce0060": "The T4 GNOME extension lets you capture other windows and bring them into your draft. Sign out once after installing.",
-  "d54ad5f48a5e7a8f": "Enable T4 SnapShots to start capturing windows.",
-  "e5464ce95d9dcfe1": "Check T4 SnapShots in GNOME Extensions, then try again.",
-  "82bb50eb12b69a52": "T4's capture helper lets you capture other apps and return to your draft. It's included with T4.",
-  "e7db63fe11ca8206": "Included with T4. No download needed.",
-  "1dbc05f6263b0512": "Drop T4 or VS Code .json files",
-  "625bf36b5962a0a7": "Already in T4.",
-  "e4cb780665a602bc": "Uses SSE, which T4 doesn't support.",
-  "d063dc6c218dd521": "Turned off in settings. T4 still holds its sign-in.",
-  "da363de5b61008f4": "Runs on this machine. T4 still holds its sign-in.",
-  "7a857781f785acba": "Plain HTTP to another machine; T4 won't send it a sign-in. T4 still holds its sign-in.",
-  "90c58efc6a8a795b": "Plain HTTP to another machine; T4 won't send it a sign-in.",
-  "36941753a3188f55": "Agents stop getting it from T4.",
-  "d7f17f4bcfc3d237": "Servers from your agents' own configs. Adding one copies it to T4 without changing their files.",
-  "9986bd15c9d5853a": "Added",
-  "9ae84ca8fb41b0da": "Add",
-  "83d86985de619641": "If T4 does not reopen after it restarts, open it again.",
-  "83681934b4809e97": "This provider is installed but disabled for new sessions in T4.",
-  "209c6e255c6b242e": "Session secrets",
-  "73416ed46685835f": "token password automatic",
-  "60adb75cb12087d7": "T4 home",
-  "1b53a5f900b0278a": "T4 could not read the folder's path.",
-  "94366887ca853d6c": [
-    ["free"],
-    " left where T4 keeps its data and worktrees. Agents fail once it is full. Remove worktrees you no longer need."
+  "f1acf6250b2122a1": [
+    "by ",
+    ["who"],
+    ", ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
   ],
-  "09f80834666668e9": "Check provider updates",
-  "76d3141a808c2914": "update T4 on that machine",
-  "27f236c810d3e054": [
-    "T4 is still on ",
-    ["current"],
-    ". Install ",
-    ["version"],
-    " again from the update button."
+  "0423fedc1a75d222": [
+    ["workflow"],
+    " · started ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
   ],
-  "beb7070fd4ab7742": "T4 reads these from each agent, system-wide. Pick which agents to allow.",
-  "8a27585375984c21": "Asks Grok Build for your account's usage, using the API key you gave T4.",
-  "086dfffb88592ea3": "Environment"
+  "945d51eefb352167": "A guest sent this thread a message. Review it before snoozing the thread.",
+  "1e7db752035af50b": "This thread is still starting a turn. Try again once it's running."
 }
