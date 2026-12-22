@@ -275,15 +275,23 @@ export const buildSshChildEnvironment = Effect.fn("ssh/auth.buildSshChildEnviron
   };
 });
 
+const SSH_AUTH_METHODS =
+  /permission denied \(((?:publickey|password|keyboard-interactive|hostbased|gssapi-with-mic)[^)]*)\)/iu;
+
 export function isSshAuthFailure(error: unknown): boolean {
   const message = error instanceof Error ? error.message : String(error);
-  const normalized = message.toLowerCase();
   return (
-    /permission denied \((?:publickey|password|keyboard-interactive|hostbased|gssapi-with-mic)[^)]*\)/u.test(
-      normalized,
-    ) ||
-    /authentication failed/u.test(normalized) ||
-    /too many authentication failures/u.test(normalized)
+    SSH_AUTH_METHODS.test(message) ||
+    /authentication failed|too many authentication failures/iu.test(message)
+  );
+}
+
+export function isSshInteractiveAuthUnavailable(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  const methods = SSH_AUTH_METHODS.exec(message)?.[1]?.toLowerCase().split(",");
+  return (
+    methods !== undefined &&
+    !methods.some((method) => /^(?:password|keyboard-interactive)$/u.test(method.trim()))
   );
 }
 

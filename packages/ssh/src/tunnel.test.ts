@@ -796,8 +796,18 @@ describe("ssh tunnel scripts", () => {
       expectedPromptAttempts: [],
     },
     {
-      name: "asks for a password when the server rejects every key",
+      name: "does not ask for a password when the server only accepts public keys",
+      stderr: "julius@devbox: Permission denied (publickey).\r\n",
+      expectedPromptAttempts: [],
+    },
+    {
+      name: "asks for a password when the server also offers password authentication",
       stderr: "julius@devbox: Permission denied (publickey,password).\r\n",
+      expectedPromptAttempts: [1],
+    },
+    {
+      name: "asks for a verification code when the server offers keyboard-interactive authentication",
+      stderr: "julius@devbox: Permission denied (publickey,keyboard-interactive).\r\n",
       expectedPromptAttempts: [1],
     },
   ])("$name", ({ stderr, expectedPromptAttempts }) =>
