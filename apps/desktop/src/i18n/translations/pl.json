@@ -1,21 +1,11 @@
 {
   "eb7a98801da6a8d7": "Ten katalog domowy T3 jest niedostępny",
   "a296e790f9a214aa": ["Przełączyć na ", ["requestedApp"], "?"],
-  "0ce4afa127b42905": [
-    "Przełączenie zamknie ",
-    ["runningApp"],
-    ". Polecenia w lokalnych terminalach zostaną zatrzymane, a uruchomieni agenci mogą zostać przerwani."
-  ],
+  "0ce4afa127b42905": ["Przełączenie zamknie ", ["runningApp"], ". Polecenia w lokalnych terminalach zostaną zatrzymane, a uruchomieni agenci mogą zostać przerwani."],
   "ca6445ddae9080f7": ["Przełącz na ", ["requestedApp"]],
   "a1f25b9eb19f653d": ["Nie można przełączyć na ", ["requestedApp"]],
   "e596d72661bcd5cc": "Sprawdź, czy aplikacja jest nadal zainstalowana i czy masz uprawnienia do jej otwarcia.",
-  "bc6141a0927f0417": [
-    "Po tym komunikacie nastąpi zamknięcie ",
-    ["runningApp"],
-    ". Aby kontynuować, otwórz ",
-    ["requestedApp"],
-    " samodzielnie."
-  ],
+  "bc6141a0927f0417": ["Po tym komunikacie nastąpi zamknięcie ", ["runningApp"], ". Aby kontynuować, otwórz ", ["requestedApp"], " samodzielnie."],
   "be9c862bf6362cf6": "Podaj pełną ścieżkę do folderu kompilacji z plikiem index.html.",
   "2fcf62b16083c240": "Nie udało się zapisać wyboru interfejsu",
   "e65bbe9fcd576a10": "OK",
@@ -26,38 +16,12 @@
   "c94fd55a1205c79a": ["Pobieranie wersji ", ["version"], " (", ["percent"], "%)."],
   "542df728e6d87def": "Sprawdź dostępne aktualizacje na stronie wydań.",
   "c53bda742e62e95f": "Otwórz stronę wydań",
-  "d8df81363562dc38": "Ta wersja T4 nie obsługuje historii migracji bazy danych. Użyj wersji, która ostatnio zapisała dane w tej bazie, lub zainstaluj zgodną aktualizację.",
   "2a1bb6d6e945a5e9": "Skopiuj szczegóły",
   "36376190a4b2e0fa": "Zakończ",
   "8ac85f6f6b935f15": "Serwer nie zwrócił żadnych komunikatów.",
   "4b99117c06a10209": ["Wersja ", ["version"], ". Dzienniki: ", ["logDir"]],
   "4f12f349194f1c68": "Backend WSL nadal jest niedostępny",
   "1d2cdba7f33a334f": "Nie udało się uruchomić backendu WSL",
-  "f51bf67d00b832d4": [
-    "Inny serwer T4, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `t3 update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `t3 service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `t3 service install` z aktualnego interfejsu CLI. Użyj `npx t3@latest`, jeśli polecenie `t3` nie istnieje lub jest nieaktualne, i do każdego polecenia przekaż `",
-    ["flag"],
-    "`. Następnie otwórz T4 ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
-  ],
-  "ddc60d707e8a9252": [
-    "Usługa w tle T4 korzysta z tego katalogu domowego T3 (PID ",
-    ["pid"],
-    ", port ",
-    ["port"],
-    ", wersja ",
-    ["version"],
-    "). Zatrzymaj ją poleceniem `",
-    ["command"],
-    "`, a następnie otwórz T4 ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
-  ],
-  "0174301169f880d7": [
-    "Usługa w tle T4 korzysta z tego katalogu domowego T3 (PID ",
-    ["pid"],
-    ", port ",
-    ["port"],
-    "). Zatrzymaj ją poleceniem `",
-    ["command"],
-    "`, a następnie otwórz T4 ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
-  ],
   "8d0e24a49eef1cd1": "Sprawdź serwer deweloperski i spróbuj ponownie.",
   "84da4a267b180590": "Zbuduj aplikację webową do tego folderu. Okno przeładuje się, gdy pojawi się index.html.",
   "248cca9d2ff58753": "Własny frontend jest niedostępny",
@@ -109,17 +73,7 @@
   "2a756fa33474e953": "Uruchom ponownie",
   "ff98238d55935e08": "Nie udało się sprawdzić aktualizacji",
   "fd5639b545281ae6": "Nie można sprawdzić aktualizacji.",
-  "e370358afa225f8f": [
-    "Ta kompilacja ",
-    ["build"],
-    " nie może samodzielnie zaktualizować się z kanału ",
-    ["saved"],
-    ". Przełącz kanał aktualizacji z powrotem na ",
-    ["build"],
-    " albo użyj opcji Przejrzyj obok ustawienia Kanał aktualizacji, aby ponowić przełączenie na ",
-    ["saved"],
-    "."
-  ],
+  "e370358afa225f8f": ["Ta kompilacja ", ["build"], " nie może samodzielnie zaktualizować się z kanału ", ["saved"], ". Przełącz kanał aktualizacji z powrotem na ", ["build"], " albo użyj opcji Przejrzyj obok ustawienia Kanał aktualizacji, aby ponowić przełączenie na ", ["saved"], "."],
   "1f5f812f6dfbddce": "Wystąpił nieznany błąd. Spróbuj ponownie później.",
   "21f3082feec7a4a3": "Aktualizacje niedostępne",
   "f50c240922fc42a6": "Automatyczne aktualizacje są obecnie niedostępne.",
@@ -187,16 +141,19 @@
   "c38ec1ad5100c82e": "Wymagana ręczna aktualizacja",
   "50423d47fe8e463f": "Ta kopia nie może instalować aktualizacji. Uruchom plik AppImage bezpośrednio lub zainstaluj pakiet .deb w Ubuntu lub Debianie.",
   "9836bb67559ddebc": "Otwórz stronę pobierania",
+  "d8df81363562dc38": "Ta wersja T4 nie obsługuje historii migracji bazy danych. Użyj wersji, która ostatnio zapisała dane w tej bazie, lub zainstaluj zgodną aktualizację.",
+  "f51bf67d00b832d4": [
+    "Inny serwer T4, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `t3 update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `t3 service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `t3 service install` z aktualnego interfejsu CLI. Użyj `npx t3@latest`, jeśli polecenie `t3` nie istnieje lub jest nieaktualne, i do każdego polecenia przekaż `",
+    ["flag"],
+    "`. Następnie otwórz T4 ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
+  ],
+  "ddc60d707e8a9252": ["Usługa w tle T4 korzysta z tego katalogu domowego T3 (PID ", ["pid"], ", port ", ["port"], ", wersja ", ["version"], "). Zatrzymaj ją poleceniem `", ["command"], "`, a następnie otwórz T4 ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."],
+  "0174301169f880d7": ["Usługa w tle T4 korzysta z tego katalogu domowego T3 (PID ", ["pid"], ", port ", ["port"], "). Zatrzymaj ją poleceniem `", ["command"], "`, a następnie otwórz T4 ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."],
   "90e2281d6afcc43f": "Nie udało się uruchomić T4",
   "d4f901e217ee01f4": "Podaj główny adres URL działającego serwera deweloperskiego T4 na tym urządzeniu, w sieci LAN lub w sieci Tailscale.",
   "7118de03041526ab": "Zarządzana zasada Twojej organizacji zablokowała uruchomienie T4. Przekaż poniższe szczegóły administratorowi IT.",
   "f80e4834c750b106": "Nie udało się uruchomić T4",
-  "5479970ba90eb40c": [
-    "Wersja ",
-    ["version"],
-    ". T4 spróbuje ponownie w tle. Dzienniki: ",
-    ["logDir"]
-  ],
+  "5479970ba90eb40c": ["Wersja ", ["version"], ". T4 spróbuje ponownie w tle. Dzienniki: ", ["logDir"]],
   "4db1cfcef04529f0": "Przy tym uruchomieniu T4 użyje backendu Windows i spróbuje ponownie z WSL przy następnym starcie aplikacji.",
   "0bf758f53331d487": "Przechodzimy na backend Windows, aby T4 mógł się otworzyć. Po naprawieniu dystrybucji WSL włącz ponownie backend WSL w Ustawienia > Udostępnianie i dostęp.",
   "f1263a35ec5409f3": "Inny serwer T4, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `t3 update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `t3 service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `t3 service install` z aktualnego interfejsu CLI. Użyj `npx t3@latest`, jeśli polecenie `t3` nie istnieje lub jest nieaktualne, i do każdego polecenia przekaż `--base-dir` z katalogiem domowym T3 usługi. Następnie otwórz T4 ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem.",

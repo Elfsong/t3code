@@ -1,20 +1,11 @@
 {
   "eb7a98801da6a8d7": "This T3 home is unavailable",
   "a296e790f9a214aa": ["Switch to ", ["requestedApp"], "?"],
-  "0ce4afa127b42905": [
-    "Switching will close ",
-    ["runningApp"],
-    ". Commands in local terminals will stop, and running agents may be interrupted."
-  ],
+  "0ce4afa127b42905": ["Switching will close ", ["runningApp"], ". Commands in local terminals will stop, and running agents may be interrupted."],
   "ca6445ddae9080f7": ["Switch to ", ["requestedApp"]],
   "a1f25b9eb19f653d": ["Can't switch to ", ["requestedApp"]],
   "e596d72661bcd5cc": "Check that the app is still installed and you have permission to open it.",
-  "bc6141a0927f0417": [
-    ["runningApp"],
-    " will close after this message. Open ",
-    ["requestedApp"],
-    " yourself to continue."
-  ],
+  "bc6141a0927f0417": [["runningApp"], " will close after this message. Open ", ["requestedApp"], " yourself to continue."],
   "be9c862bf6362cf6": "Enter the full path to a build folder containing index.html.",
   "2fcf62b16083c240": "Could not save the frontend preference",
   "e65bbe9fcd576a10": "OK",
@@ -28,7 +19,6 @@
   "2a1bb6d6e945a5e9": "Copy details",
   "36376190a4b2e0fa": "Quit",
   "8ac85f6f6b935f15": "The server wrote no output.",
-  "d8df81363562dc38": "This version of T4 does not support the database’s migration history. Use the build that last wrote to the database or install a compatible update.",
   "4b99117c06a10209": ["Version ", ["version"], ". Logs: ", ["logDir"]],
   "4f12f349194f1c68": "WSL backend is still unavailable",
   "1d2cdba7f33a334f": "WSL backend couldn't start",
@@ -83,17 +73,7 @@
   "2a756fa33474e953": "Restart",
   "ff98238d55935e08": "Update check failed",
   "fd5639b545281ae6": "Could not check for updates.",
-  "e370358afa225f8f": [
-    "This ",
-    ["build"],
-    " build can't update from the ",
-    ["saved"],
-    " track on its own. Switch the update track back to ",
-    ["build"],
-    ", or use Review beside Update track to retry the switch to ",
-    ["saved"],
-    "."
-  ],
+  "e370358afa225f8f": ["This ", ["build"], " build can't update from the ", ["saved"], " track on its own. Switch the update track back to ", ["build"], ", or use Review beside Update track to retry the switch to ", ["saved"], "."],
   "1f5f812f6dfbddce": "An unknown error occurred. Please try again later.",
   "21f3082feec7a4a3": "Updates unavailable",
   "f50c240922fc42a6": "Automatic updates are not available right now.",
@@ -161,16 +141,12 @@
   "c38ec1ad5100c82e": "Manual update required",
   "50423d47fe8e463f": "This copy can’t install updates. Run the AppImage directly or install the .deb on Ubuntu or Debian.",
   "9836bb67559ddebc": "Open downloads",
+  "d8df81363562dc38": "This version of T4 does not support the database’s migration history. Use the build that last wrote to the database or install a compatible update.",
   "90e2281d6afcc43f": "T4 failed to start",
   "d4f901e217ee01f4": "Enter the root URL of a running T4 development server on this device, your LAN or your tailnet.",
   "7118de03041526ab": "Your organization's managed policy stopped T4 from starting. Send the details below to your IT administrator.",
   "f80e4834c750b106": "T4 could not start",
-  "5479970ba90eb40c": [
-    "Version ",
-    ["version"],
-    ". T4 tries again in the background. Logs: ",
-    ["logDir"]
-  ],
+  "5479970ba90eb40c": ["Version ", ["version"], ". T4 tries again in the background. Logs: ", ["logDir"]],
   "4db1cfcef04529f0": "T4 will use the Windows backend for this launch and retry WSL the next time the app starts.",
   "0bf758f53331d487": "Falling back to the Windows backend so T4 can open. Re-enable the WSL backend from Settings > Sharing & access once the WSL distro is fixed.",
   "f1263a35ec5409f3": "Another T4 server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `t3 update`. If the older launcher cannot update, run `t3 service uninstall` and optionally reinstall with `t3 service install` from a current CLI. Use `npx t3@latest` if `t3` is missing or outdated, and pass `--base-dir` with the service's T3 home to each command. Then reopen T4. You can also set a separate T3CODE_HOME and pair with the running server.",
@@ -179,26 +155,8 @@
     ["flag"],
     "` to each command. Then reopen T4. You can also set a separate T3CODE_HOME and pair with the running server."
   ],
-  "ddc60d707e8a9252": [
-    "The T4 background service is using this T3 home (PID ",
-    ["pid"],
-    ", port ",
-    ["port"],
-    ", version ",
-    ["version"],
-    "). Stop it with `",
-    ["command"],
-    "` and reopen T4. You can also set a separate T3CODE_HOME and pair with the running server."
-  ],
-  "0174301169f880d7": [
-    "The T4 background service is using this T3 home (PID ",
-    ["pid"],
-    ", port ",
-    ["port"],
-    "). Stop it with `",
-    ["command"],
-    "` and reopen T4. You can also set a separate T3CODE_HOME and pair with the running server."
-  ],
+  "ddc60d707e8a9252": ["The T4 background service is using this T3 home (PID ", ["pid"], ", port ", ["port"], ", version ", ["version"], "). Stop it with `", ["command"], "` and reopen T4. You can also set a separate T3CODE_HOME and pair with the running server."],
+  "0174301169f880d7": ["The T4 background service is using this T3 home (PID ", ["pid"], ", port ", ["port"], "). Stop it with `", ["command"], "` and reopen T4. You can also set a separate T3CODE_HOME and pair with the running server."],
   "14546e7010090e18": [
     "Another T4 server (for example `t3 serve`, or one started over SSH) is using this T3 home (PID ",
     ["pid"],
