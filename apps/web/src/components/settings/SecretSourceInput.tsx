@@ -6,8 +6,10 @@ import {
   type SecretProviderKind,
 } from "@t3tools/contracts";
 import { builtInSecretProviderDefinitions } from "@t3tools/secret-provider-definitions/registry";
-import { invalidSecretReferenceText } from "@t3tools/client-runtime/secret-request";
-import { hasFeatureFlag } from "@t3tools/client-runtime/state/server";
+import {
+  invalidSecretReferenceText,
+  supportsSecretReferences,
+} from "@t3tools/client-runtime/secret-request";
 import { useAtomValue } from "@effect/atom-react";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
@@ -46,9 +48,10 @@ export function useSecretSources(
   const supported = useAtomValue(
     serverEnvironment.configValueAtom(environmentId),
     (config) =>
-      (hasFeatureFlag(config, "secretProviders") ||
-        (sessionSecrets && config?.sessionSecretSettings === true)) &&
-      config?.secretReferences === true,
+      supportsSecretReferences(config) ||
+      (sessionSecrets &&
+        config?.sessionSecretSettings === true &&
+        config.secretReferences === true),
   );
   if (!supported) return NO_SECRET_SOURCES;
   return (Object.entries(providers) as Array<[SecretProviderId, SecretProviderConfig]>)

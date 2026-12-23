@@ -10,6 +10,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
   type ReactNode,
+  type RefObject,
   useRef,
   useState,
 } from "react";
@@ -63,6 +64,7 @@ function ProjectScopeRowIcon(props: {
 }
 
 export interface SidebarProjectScopeMenuProps {
+  readonly triggerRef: RefObject<HTMLButtonElement | null>;
   readonly environments: readonly { environmentId: EnvironmentId; label: string }[];
   readonly excludedEnvironmentIds: ReadonlySet<EnvironmentId>;
   readonly onChangeEnvironmentFilter: (next: ReadonlySet<EnvironmentId>) => void;
@@ -84,6 +86,7 @@ export interface SidebarProjectScopeMenuProps {
  * out of `Sidebar` so opening never re-renders thread rows. Sidebar search finds projects.
  */
 export function SidebarProjectScopeMenu({
+  triggerRef,
   environments,
   excludedEnvironmentIds,
   onChangeEnvironmentFilter,
@@ -246,6 +249,7 @@ export function SidebarProjectScopeMenu({
       }}
     >
       <ComboboxTrigger
+        ref={triggerRef}
         render={
           <SidebarHeaderIconButton
             label={
