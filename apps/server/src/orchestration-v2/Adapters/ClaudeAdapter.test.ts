@@ -6561,12 +6561,12 @@ describe("ClaudeAdapter streaming, thinking, tool outputs, errors, usage & compa
 
   it.effect.each([
     {
-      name: "secret crossing truncation boundary",
+      name: "long API error with details and a credential",
       isError: true,
-      result: `API Error: 400 ${"x".repeat(440)} {"token":"${"synthetic-secret".repeat(100)}"} ${"y".repeat(100)}`,
+      result: `API Error: 400 ${"x".repeat(440)} {"token":"${"synthetic-secret".repeat(100)}"} ${"y".repeat(100)}\n\nDetails: \`[synthetic_detail]\`\n\nRequest ID: req_test\n\nMessage ID: msg_test`,
       apiErrorStatus: 400,
       terminalReason: "api_error" as const,
-      expected: `API Error: 400 ${"x".repeat(440)} {"token":"[REDACTED]"} `.padEnd(500, "y"),
+      expected: `API Error: 400 ${"x".repeat(440)} {"token":"[REDACTED]"} ${"y".repeat(100)}\n\nDetails: \`[synthetic_detail]\`\n\nRequest ID: req_test\n\nMessage ID: msg_test`,
       expectedClass: "provider_error" as const,
       expectedCode: "api_error_400",
     },
