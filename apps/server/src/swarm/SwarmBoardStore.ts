@@ -2,8 +2,8 @@ import {
   SWARM_BOARD_MAX_POSTS,
   type SwarmBoardPost,
   SwarmBoardPost as SwarmBoardPostSchema,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/swarmBoard";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

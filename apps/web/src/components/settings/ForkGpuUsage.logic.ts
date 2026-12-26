@@ -1,5 +1,5 @@
 import { connectionRoutes } from "@t3tools/client-runtime/connection";
-import type { DesktopSshEnvironmentTarget, DesktopSshGpuUsage } from "@t3tools/contracts";
+import type { DesktopSshEnvironmentTarget, DesktopSshGpuUsage } from "@t3tools/contracts/ipc";
 import * as Option from "effect/Option";
 
 import type { EnvironmentPresentation } from "~/state/environments";

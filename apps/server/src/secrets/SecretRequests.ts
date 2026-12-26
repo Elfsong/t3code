@@ -5,15 +5,15 @@
 import {
   CommandId,
   SecretRef,
-  SecretRequestError,
-  type OrchestrationV2TurnItem,
   type ProjectId,
-  type ProviderInstanceId,
-  type SecretReference,
-  type SessionSecret,
-  type SecretRequestAnswerInput,
   type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2TurnItem } from "@t3tools/contracts/orchestrationV2";
+import type { SecretReference } from "@t3tools/contracts/secretReference";
+import {
+  SecretRequestError,
+  type SecretRequestAnswerInput,
+} from "@t3tools/contracts/secretRequest";
 import * as SecretResolver from "@t3tools/secret-provider-core/server/SecretResolver";
 import { sessionSecretPage } from "@t3tools/shared/secretRequestPage";
 
@@ -36,6 +36,8 @@ import * as Metrics from "../observability/Metrics.ts";
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import { SECRET_REDACTED, sessionSecretPageBinding } from "../settingsSecrets.ts";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { SessionSecret } from "@t3tools/contracts/settings";
 
 type SessionScope = Omit<SessionSecret, "value">;
 

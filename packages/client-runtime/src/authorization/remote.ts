@@ -1,14 +1,13 @@
 import {
   AuthAccessTokenType,
-  type AuthClientPresentationMetadata,
   AuthEnvironmentBootstrapTokenType,
   AuthTokenExchangeGrantType,
-  type ClientConnectionMethod,
+  type AuthClientPresentationMetadata,
   type AuthEnvironmentScope,
   type AuthWebSocketTicketResult,
   type AuthWebSocketTicketUse,
-} from "@t3tools/contracts";
-import { describedClientOs } from "@t3tools/shared/clientDevice";
+} from "@t3tools/contracts/auth";
+import type { ClientConnectionMethod } from "@t3tools/contracts/baseSchemas";
 import { encodeOAuthScope } from "@t3tools/shared/oauthScope";
 import { hashTelemetryId } from "@t3tools/shared/telemetryId";
 import * as Effect from "effect/Effect";
@@ -24,6 +23,7 @@ import {
   RemoteEnvironmentAuthUndeclaredStatusError,
   type RemoteEnvironmentRequestError,
 } from "../rpc/http.ts";
+import { describedClientOs } from "@t3tools/shared/clientDevice";
 
 export { RemoteEnvironmentAuthUndeclaredStatusError } from "../rpc/http.ts";
 export type RemoteEnvironmentAuthError = RemoteEnvironmentRequestError;

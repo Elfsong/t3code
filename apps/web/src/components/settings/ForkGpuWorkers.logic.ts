@@ -4,8 +4,8 @@ import type {
   DesktopSshGpuWorker,
   DesktopSshHop,
   DesktopSshMachineSpecs,
-  EnvironmentId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/ipc";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import * as Option from "effect/Option";
 
 import type { EnvironmentPresentation } from "~/state/environments";

@@ -2,8 +2,8 @@ import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
 import { ConnectionCatalogDocument } from "@t3tools/client-runtime/platform";
-import { EnvironmentId, type PersistedSavedEnvironmentRecord } from "@t3tools/contracts";
-import * as HostProcess from "@t3tools/shared/HostProcess";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { PersistedSavedEnvironmentRecord } from "@t3tools/contracts/ipc";
 import * as Effect from "effect/Effect";
 import * as Base64 from "effect/encoding/Base64";
 import * as FileSystem from "effect/FileSystem";
@@ -19,6 +19,7 @@ import * as DesktopSavedEnvironments from "../settings/DesktopSavedEnvironments.
 import * as DesktopConfig from "./DesktopConfig.ts";
 import * as DesktopConnectionCatalogStore from "./DesktopConnectionCatalogStore.ts";
 import * as DesktopEnvironment from "./DesktopEnvironment.ts";
+import * as HostProcess from "@t3tools/shared/HostProcess";
 
 const encryptStringAsync = vi.hoisted(() => vi.fn(async (value: string) => Buffer.from(value)));
 // oxlint-disable-next-line t3code/no-mock-soup-in-tests -- Electron safeStorage has no in-process stand-in; the store under test is real.

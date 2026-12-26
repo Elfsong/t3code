@@ -1,6 +1,6 @@
-import type { DesktopSshEnvironmentTarget, DesktopSshHostInventory } from "@t3tools/contracts";
+import * as Atom from "effect/reactivity/Atom";
+import type { DesktopSshEnvironmentTarget, DesktopSshHostInventory } from "@t3tools/contracts/ipc";
 import * as Effect from "effect/Effect";
-import { Atom } from "effect/reactivity";
 
 const NOTHING: DesktopSshHostInventory = { specs: null, gpuWorkers: [] };
 

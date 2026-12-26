@@ -1,11 +1,12 @@
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import type {
   OrchestrationV2ConversationMessage,
   OrchestrationV2ThreadProjection,
-  ScopedThreadRef,
-} from "@t3tools/contracts";
-import { assistantMessageDisplayText } from "@t3tools/shared/assistantMessageText";
+} from "@t3tools/contracts/orchestrationV2";
 import * as Option from "effect/Option";
-import { AsyncResult, Atom, type AtomRegistry } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
+import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { runAtomCommand } from "./runtime.ts";
 import type { createThreadEnvironmentAtoms } from "./threadCommands.ts";
 import { sameData, sameDataIgnoring } from "./sameData.ts";
@@ -51,6 +52,7 @@ import {
   getProjectionArrayReplacementIndex,
   replaceProjectionArrayItem,
 } from "./orchestrationV2Projection.ts";
+import { assistantMessageDisplayText } from "@t3tools/shared/assistantMessageText";
 
 const NO_FORK = Atom.make(null);
 const EMPTY_VISIBLE_TURN_ITEMS: OrchestrationV2ThreadProjection["visibleTurnItems"] = Object.freeze(

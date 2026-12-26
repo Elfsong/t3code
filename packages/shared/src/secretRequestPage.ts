@@ -1,4 +1,4 @@
-import { secretRequestPageUrl } from "@t3tools/contracts";
+import { secretRequestPageUrl } from "@t3tools/contracts/secretRequest";
 
 // Backticks, <angle brackets> and markdown link targets (balanced parentheses allowed) keep their
 // exact text; a bare link drops trailing sentence punctuation.

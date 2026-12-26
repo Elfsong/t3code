@@ -1,8 +1,8 @@
 // Fork-only: a circular icon per AI the thread has used.
 import { createEnvironmentRpcQueryAtomFamily } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
-import { ORCHESTRATION_V2_WS_METHODS } from "@t3tools/contracts";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
+import { ORCHESTRATION_V2_WS_METHODS } from "@t3tools/contracts/orchestrationV2";
 
 import { cn } from "~/lib/utils";
 

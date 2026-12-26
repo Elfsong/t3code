@@ -1,5 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
-import { type EnvironmentId, PROVIDER_DISPLAY_NAMES } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { PROVIDER_DISPLAY_NAMES } from "@t3tools/contracts/model";
+import { isProviderUpdateActive } from "@t3tools/client-runtime/provider-update";
 import { msg, T, useGT, useMessages } from "gt-react";
 import { type ReactNode, useSyncExternalStore } from "react";
 
@@ -8,8 +10,7 @@ import { cn } from "~/lib/utils";
 import { environmentIdsKey } from "~/state/environmentAtomList";
 import { useEnvironmentProviders } from "~/state/environments";
 import { environmentUpdateStatesAtom } from "~/state/server";
-import { isProviderUpdateActive } from "../ProviderUpdateLaunchNotification.logic";
-import { useServerUpdate } from "../ServerUpdateAction";
+import { ServerUpdateErrorText, useServerUpdate } from "../ServerUpdateAction";
 import { Button } from "../ui/button";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import {
@@ -252,7 +253,9 @@ export function SidebarUpdateCapsule({
                 </span>
               </div>
               {machine.failure !== null ? (
-                <span className="break-words text-muted-foreground">{machine.failure}</span>
+                <span className="break-words text-muted-foreground">
+                  <ServerUpdateErrorText message={machine.failure} />
+                </span>
               ) : null}
               {status === "providers" ? (
                 <ProviderUpdateProgress environmentId={machine.environmentId} />

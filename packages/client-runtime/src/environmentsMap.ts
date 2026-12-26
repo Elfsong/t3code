@@ -5,10 +5,10 @@ import {
   AuthMcpClientAccess,
   type AuthClientMetadataDeviceType,
   type AuthClientSession,
-  type EnvironmentId,
-  type EnvironmentMachineKind,
-  type PeerLinkSummary,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { EnvironmentMachineKind } from "@t3tools/contracts/environment";
+import type { PeerLinkSummary } from "@t3tools/contracts/peerLink";
 import { normalizeSearchText } from "@t3tools/shared/searchRanking";
 import { parseClientOs } from "@t3tools/shared/clientDevice";
 import * as DateTime from "effect/DateTime";

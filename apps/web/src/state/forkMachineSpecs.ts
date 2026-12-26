@@ -1,5 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
-import type { DesktopSshMachineSpecs, EnvironmentId } from "@t3tools/contracts";
+import type { DesktopSshMachineSpecs } from "@t3tools/contracts/ipc";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 
 import {
   compactMachineSpecs,

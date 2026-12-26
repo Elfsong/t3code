@@ -1,6 +1,7 @@
-import { SWARM_BOARD_MAX_POSTS, type SwarmBoardPost, WS_METHODS } from "@t3tools/contracts";
+import * as Atom from "effect/reactivity/Atom";
+import { SWARM_BOARD_MAX_POSTS, type SwarmBoardPost } from "@t3tools/contracts/swarmBoard";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 import * as Stream from "effect/Stream";
-import { Atom } from "effect/reactivity";
 
 import type { EnvironmentRegistry } from "../connection/registry.ts";
 import {

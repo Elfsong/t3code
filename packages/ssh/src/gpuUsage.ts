@@ -1,15 +1,15 @@
 // T4 fork: how busy a machine's GPUs are, read from its own `nvidia-smi` over one SSH session
 // that stays open and reports every few seconds.
+import type * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import type {
   DesktopSshEnvironmentTarget,
   DesktopSshGpuUsage,
   DesktopSshGpuUsageSample,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/ipc";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import type * as FileSystem from "effect/FileSystem";
 import type * as Path from "effect/Path";
-import type { ChildProcessSpawner } from "effect/process";
 
 import { runSshCommand, shellSingleQuote, targetConnectionKey } from "./command.ts";
 

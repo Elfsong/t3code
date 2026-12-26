@@ -1,4 +1,5 @@
-import { type AuthClientSession, EnvironmentId, type PeerLinkSummary } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { PeerLinkSummary } from "@t3tools/contracts/peerLink";
 import * as DateTime from "effect/DateTime";
 import { describe, expect, it } from "vite-plus/test";
 
@@ -20,6 +21,7 @@ import {
   type FleetRect,
   fleetDevices,
 } from "./environmentsMap.ts";
+import type { AuthClientSession } from "@t3tools/contracts/auth";
 
 const now = DateTime.makeUnsafe("2026-11-19T12:00:00.000Z");
 const id = (value: string) => EnvironmentId.make(value);

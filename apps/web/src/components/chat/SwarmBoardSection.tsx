@@ -1,5 +1,6 @@
-import type { ScopedThreadRef } from "@t3tools/contracts";
-import { AuthOrchestrationOperateScope, SWARM_BOARD_POST_MAX_CHARS } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import { SWARM_BOARD_POST_MAX_CHARS } from "@t3tools/contracts/swarmBoard";
 import { T, useGT } from "gt-react";
 import { SendHorizontalIcon } from "lucide-react";
 import { useState } from "react";

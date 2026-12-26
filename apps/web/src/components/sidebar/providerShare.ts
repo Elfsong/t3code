@@ -1,6 +1,7 @@
 // Fork-only: how much of a thread each AI did, for the sidebar's water balls.
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
-import type { OrchestrationV2Run, ProviderInstanceId } from "@t3tools/contracts";
+import type { OrchestrationV2Run } from "@t3tools/contracts/orchestrationV2";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 
 export interface ProviderShare {
   readonly instanceId: ProviderInstanceId;

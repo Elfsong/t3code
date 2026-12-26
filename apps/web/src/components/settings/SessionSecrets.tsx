@@ -1,8 +1,6 @@
-import {
-  AuthProvidersManageScope,
-  type EnvironmentId,
-  type SessionSecret,
-} from "@t3tools/contracts";
+import { AuthProvidersManageScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { SessionSecret } from "@t3tools/contracts/settings";
 import { T, useGT } from "gt-react";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";

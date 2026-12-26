@@ -1,4 +1,4 @@
-import type { DesktopSshEnvironmentTarget, DesktopSshGpuUsage } from "@t3tools/contracts";
+import type { DesktopSshEnvironmentTarget, DesktopSshGpuUsage } from "@t3tools/contracts/ipc";
 import { useSyncExternalStore } from "react";
 
 import { mergeGpuUsage } from "~/components/settings/ForkGpuUsage.logic";

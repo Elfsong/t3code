@@ -1,5 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
-import type { DesktopSshGpuUsage } from "@t3tools/contracts";
+import type { DesktopSshGpuUsage } from "@t3tools/contracts/ipc";
 import { T, useGT } from "gt-react";
 import { useId, useState } from "react";
 

@@ -1,4 +1,4 @@
-import type { ContextMenuItem } from "@t3tools/contracts";
+import type { ContextMenuItem } from "@t3tools/contracts/ipc";
 import { n, part, plural, useGT, useMessages } from "gt-react";
 
 import { requestConfirmDialog } from "~/confirmDialog";

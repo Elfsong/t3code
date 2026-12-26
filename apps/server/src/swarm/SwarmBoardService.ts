@@ -1,9 +1,6 @@
-import {
-  type OrchestrationV2ThreadShell,
-  SwarmBoardError,
-  type SwarmBoardPost,
-  type ThreadId,
-} from "@t3tools/contracts";
+import type { OrchestrationV2ThreadShell } from "@t3tools/contracts/orchestrationV2";
+import { SwarmBoardError, type SwarmBoardPost } from "@t3tools/contracts/swarmBoard";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
