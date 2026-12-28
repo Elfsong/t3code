@@ -252,11 +252,14 @@ export function SavedBackendListRow({
       (lastDescriptor === undefined ? null : { environment: lastDescriptor }),
   );
   const routeCount = connectionRoutes(environment.entry).length;
+  const versionLabel = serverVersion === null ? null : serverVersionLabel(serverVersion);
+  const lastKnownVersion =
+    versionLabel === null ? null : gt`Last known host version ${{ version: versionLabel }}`;
   const subtitleText = [
     environmentTransportLabel(environment, connectedTarget, messages),
     // The headline below names the failure in full.
     diagnosis ? null : resumingServerUpdate ? gt`Restarting` : status.text,
-    enabled && versionMismatch ? serverVersion : null,
+    enabled && versionMismatch ? (isConnected ? versionLabel : lastKnownVersion) : null,
   ]
     .filter((value): value is string => value !== null)
     .join(" · ");
@@ -276,7 +279,7 @@ export function SavedBackendListRow({
         : gt`Switched off`
   }${
     versionMismatch
-      ? `\n${gt`Update available: ${{ serverVersion: serverVersionLabel(versionMismatch.serverVersion) }} → ${{ clientVersion: versionMismatch.clientVersion }}`}`
+      ? `\n${isConnected ? gt`Update available: ${{ serverVersion: serverVersionLabel(versionMismatch.serverVersion) }} → ${{ clientVersion: versionMismatch.clientVersion }}` : lastKnownVersion}`
       : ""
   }`;
 

@@ -37,7 +37,7 @@ export function TimelineScrollButtons(props: {
   if (!showEnd && !prompt) return null;
   return (
     <div
-      className="chat-scroll-to-bottom pointer-events-none absolute z-30 flex flex-wrap items-center justify-center gap-2 py-1.5"
+      className="chat-scroll-to-bottom pointer-events-none absolute z-30 flex select-none flex-wrap items-center justify-center gap-2 py-1.5"
       style={{ bottom: props.bottom }}
     >
       {prompt && (

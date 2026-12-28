@@ -145,6 +145,7 @@ import {
   NetworkAccessDescription,
 } from "./AuthorizedClientsSettings";
 import { useSettingsScope } from "./SettingsScopeContext";
+import { SharedThreadsSettings } from "./SharedThreadsSettings";
 import { ACCESS_SETTINGS_SECTION_ID, AccessSettingsSection } from "./AccessSettingsSection";
 import {
   AccessClientsSettings,
@@ -1196,6 +1197,9 @@ This forgets their pairings, credentials, and cached threads here. Switch them o
               canWrite={canWriteAccess}
             />
           ) : null}
+          {accessEnvironment?.connection.phase === "connected" ? (
+            <SharedThreadsSettings environmentId={accessEnvironmentId} />
+          ) : null}
           <SettingsSection
             {...searchableSetting("connections-environment")}
             title={
@@ -1268,9 +1272,11 @@ This forgets their pairings, credentials, and cached threads here. Switch them o
                     <ServerUpdateProgress state={primaryServerUpdateState} />
                   ) : (
                     [
-                      primaryServerConfig
-                        ? serverVersionLabel(primaryServerConfig.environment.serverVersion)
-                        : null,
+                      primaryServerConfig === null
+                        ? null
+                        : primaryEnvironment?.connection.phase === "connected"
+                          ? serverVersionLabel(primaryServerConfig.environment.serverVersion)
+                          : gt`Last known host version ${{ version: serverVersionLabel(primaryServerConfig.environment.serverVersion) }}`,
                       primaryEnvironment?.displayUrl ?? null,
                     ]
                       .filter((value): value is string => value !== null)

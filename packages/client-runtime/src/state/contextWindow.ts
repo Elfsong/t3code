@@ -9,16 +9,15 @@ import type { ServerProvider } from "@t3tools/contracts/server";
 import { resolveIdleCompaction, type ServerSettings } from "@t3tools/contracts/settings";
 import {
   CLAUDE_RESUME_COMPACTION_NEVER_ANSWER,
-  COMPACTION_SUGGESTION_MIN_TOKENS,
   isClaudeResumeCompactionQuestion,
+  resumeCompactionAvailableAtMs,
 } from "@t3tools/shared/claudeCompaction";
 import * as DateTime from "effect/DateTime";
 
 import { resolvePendingHandoff } from "../handoff.ts";
 import type { ThreadStructure, ThreadStructureTurnItem } from "./models.ts";
 
-// Fallback TTL for providers that report none: Claude's 1h cache plus slack.
-const RESUME_COMPACTION_FALLBACK_MS = 70 * 60_000;
+export { resumeCompactionAvailableAtMs };
 
 // A typed `/compact`, with or without instructions, is already the compaction. Queueing a
 // bare one ahead of it would run an uninstructed compaction first and charge for two.
@@ -274,23 +273,6 @@ export function hasDismissedResumeCompaction(
         answer === CLAUDE_RESUME_COMPACTION_NEVER_ANSWER,
     );
   });
-}
-
-export function resumeCompactionAvailableAtMs(input: {
-  readonly usedTokens: number | null | undefined;
-  readonly maxTokens: number | null | undefined;
-  readonly updatedAt: string | null | undefined;
-  readonly promptCacheTtlMs?: number | undefined;
-}): number | null {
-  const minTokens =
-    input.maxTokens != null && input.maxTokens > 0
-      ? input.maxTokens / 2
-      : COMPACTION_SUGGESTION_MIN_TOKENS;
-  if ((input.usedTokens ?? 0) < minTokens) return null;
-
-  const updatedAt = Date.parse(input.updatedAt ?? "");
-  if (!Number.isFinite(updatedAt)) return null;
-  return updatedAt + (input.promptCacheTtlMs ?? RESUME_COMPACTION_FALLBACK_MS);
 }
 
 export function shouldOfferResumeCompaction(input: {
