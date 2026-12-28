@@ -80,7 +80,7 @@ const notes = [
   "",
   `Download \`T4-v${build}.dmg\`, open it and drag T4 to Applications. The app is not notarized, so`,
   "the first time right-click it and choose Open, or run",
-  "`xattr -dr com.apple.quarantine /Applications/T4.app`.",
+  "`xattr -dr com.apple.quarantine '/Applications/T4 (Beta).app'`.",
   "",
   previous === undefined ? "## Recent changes" : `## Changes since build ${previous}`,
   "",
