@@ -51,15 +51,16 @@ const { status } = NodeChildProcess.spawnSync(
 );
 if (status !== 0) NodeFS.writeFileSync(buildFile, before);
 else {
+  const dmg = `T4-v${build}.dmg`;
   // release/ shows only the newest installer; earlier ones and build leftovers are in release/old.
+  // One left from packaging this same number before must not replace the installer just built.
   for (const name of NodeFS.readdirSync(NodePath.join(root, "release"))) {
-    if (name === "old") continue;
+    if (name === "old" || name === dmg) continue;
     NodeFS.renameSync(
       NodePath.join(root, "release", name),
       NodePath.join(root, "release/old", name),
     );
   }
-  const dmg = `T4-v${build}.dmg`;
   NodeFS.renameSync(NodePath.join(root, "release/old", dmg), NodePath.join(root, "release", dmg));
   console.log(`T4 build ${build}: commit fork/build.json`);
 }
