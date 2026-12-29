@@ -123,8 +123,8 @@ const TARGETED = {
   "scripts/dev-runner.ts": [
     ['path.join(NodeOS.homedir(), ".t3")', 'path.join(NodeOS.homedir(), ".t4")'],
     [
-      'path.join(yield* HostProcess.HomeDirectory, ".t3")',
-      'path.join(yield* HostProcess.HomeDirectory, ".t4")',
+      'path.resolve(yield* HostProcess.HomeDirectory, ".t3")',
+      'path.resolve(yield* HostProcess.HomeDirectory, ".t4")',
     ],
     [
       'path.join(yield* HostProcess.HomeDirectory, ".t3", "userdata"',
@@ -173,6 +173,7 @@ const TARGETED = {
   "apps/desktop/src/app/DesktopEnvironment.test.ts": [["/Users/alice/.t3/", "/Users/alice/.t4/"]],
   "scripts/dev-runner.test.ts": [
     ['homeFor("~/.t3")', 'homeFor("~/.t4")'],
+    ['homeFor("~/.t3/")', 'homeFor("~/.t4/")'],
     ['homeFor("/home/dev/.t3/")', 'homeFor("/home/dev/.t4/")'],
     ['path.join(home, ".t3", "userdata"', 'path.join(home, ".t4", "userdata"'],
   ],
