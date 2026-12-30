@@ -63,7 +63,11 @@ export function ThreadDetailsTasks({
       title={gt`Tasks`}
       actions={count}
     >
-      <ul data-thread-details-task-list className="flex max-h-48 flex-col overflow-y-auto text-xs">
+      <ul
+        data-thread-details-task-list
+        aria-keyshortcuts="Space Shift+Space"
+        className="flex max-h-48 flex-col overflow-y-auto text-xs"
+      >
         {plan.steps.map((step) => (
           <li key={step.id} className="flex min-w-0 items-start gap-2 px-2.5 py-1">
             <span

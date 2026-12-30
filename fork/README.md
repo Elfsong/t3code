@@ -78,6 +78,10 @@ website (`apps/marketing`, not deployed by T4), contributor docs (`AGENTS.md`, `
 The icons are placeholders. Replace them by editing the generator or dropping real artwork into
 the same paths.
 
+`assets/{nightly,prod}/Assets.car` is what macOS 26 and newer show instead of the `.icns`. The generator
+does not write it: compile it from the `app-icon.icon` beside it with the `actool` command in
+`assets/README.md`. Never take upstream's copy in a merge; it holds the T3 mark.
+
 ## GPU workers on a Merlin devbox
 
 A devbox can have GPU workers attached (`mlx worker launch`). T4 lists them on the devbox with
