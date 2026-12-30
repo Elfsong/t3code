@@ -45,6 +45,7 @@ import {
 import type { Project } from "@t3tools/contracts/project";
 import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { ScheduledTask, ScheduledTaskUpsertInput } from "@t3tools/contracts/scheduledTask";
+import { SECRET_FILE_NOTE } from "@t3tools/contracts/secretRequest";
 import type { ServerProvider } from "@t3tools/contracts/server";
 import * as ProviderContinuationRequests from "@t3tools/provider-core/server/ProviderContinuationRequests";
 import { checkpointWorkspace } from "@t3tools/provider-testing/replayWorkspace";
@@ -2162,7 +2163,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
         assert.deepEqual(
           yield* Fiber.join(waiting),
           delivery === "file"
-            ? { status: "saved", file: "/private/test-file" }
+            ? { status: "saved", file: "/private/test-file", note: SECRET_FILE_NOTE }
             : { status: "saved", secretRef: ref },
         );
       }).pipe(
